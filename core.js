@@ -11,6 +11,7 @@ var DEFAULT_HABITS = [
   { id: 'quran', name: 'آية وتفسير', points: 2, kind: 'ayah' },
   { id: 'istighfar', name: '١٠٠ استغفار', points: 1, kind: 'counter' },
   { id: 'dua', name: 'دعاء اليوم', points: 1, kind: 'dua' },
+  { id: 'prayers', name: 'الصلوات الخمس', points: 3, kind: 'prayers' },
   { id: 'sleep', name: 'أنام قبل ١٢', points: 2 },
   { id: 'water', name: '٨ كوبايات مية', points: 1 },
   { id: 'walk', name: 'مشي ٢٠ دقيقة', points: 2 },
@@ -54,7 +55,7 @@ function load() {
       if (d && Array.isArray(d.habits) && d.habits.length && d.days) return normalize(d);
     }
   } catch (e) {}
-  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, theme: 'auto' };
+  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, prayers: { cfg: {}, log: {} }, theme: 'auto' };
 }
 function normalize(d) {
   return {
@@ -70,8 +71,20 @@ function normalize(d) {
     cards: d.cards && typeof d.cards === 'object' ? d.cards : {},
     money: d.money && typeof d.money === 'object' ? d.money : { entries: [] },
     khatma: d.khatma && typeof d.khatma === 'object' ? d.khatma : { perDay: 4, log: {} },
+    prayers: d.prayers && typeof d.prayers === 'object' ? d.prayers : { cfg: {}, log: {} },
     theme: d.theme === 'dark' || d.theme === 'light' ? d.theme : 'auto'
   };
+}
+/* add new built-in habits to older saved data, once */
+function migrate(st) {
+  var has = st.habits.some(function (h) { return h.kind === 'prayers'; });
+  if (!has) {
+    var h = { id: 'prayers', name: 'الصلوات الخمس', points: 3, kind: 'prayers' };
+    var at = -1;
+    st.habits.forEach(function (x, i) { if (x.kind === 'dua') at = i; });
+    if (at >= 0) st.habits.splice(at + 1, 0, h); else st.habits.push(h);
+  }
+  return st;
 }
 function prune() {
   var cut = new Date(); cut.setDate(cut.getDate() - 400);
@@ -85,7 +98,7 @@ function save() {
   catch (e) { App.canStore = false; }
 }
 App.save = save;
-App.state = load();
+App.state = migrate(load());
 
 App.total = function () { return App.state.habits.reduce(function (s, h) { return s + h.points; }, 0); };
 App.ptsOf = function (k) {
@@ -138,17 +151,6 @@ function bar(title, sub, opts) {
 function homeHTML() {
   var today = new Date(), tk = key(today);
   var max = App.total(), done = App.ptsOf(tk);
-  var week = [], i, sw = startOfWeek(today);
-  for (i = 0; i < 7; i++) { var d = new Date(sw.getFullYear(), sw.getMonth(), sw.getDate()); d.setDate(sw.getDate() + i); week.push(d); }
-
-  var elapsed = week.filter(function (d) { var k = key(d); return k >= App.state.start && k <= tk; });
-  var completed = week.filter(function (d) { var k = key(d); return k >= App.state.start && k < tk; });
-  var weekTotal = elapsed.reduce(function (s, d) { return s + App.ptsOf(key(d)); }, 0);
-  var weekMax = elapsed.length * max;
-  var missed = App.state.habits.map(function (h) {
-    return { h: h, count: completed.filter(function (d) { return !(App.state.days[key(d)] || {})[h.id]; }).length };
-  }).filter(function (x) { return x.count > 0; }).sort(function (a, b) { return b.count - a.count || b.h.points - a.h.points; });
-
   var st = App.streak();
   var html = bar('يومي', DAYS[(today.getDay() + 1) % 7] + ' ' + shortDate(today),
     { chip: '<div class="chip">ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</div>' });
@@ -176,7 +178,14 @@ function homeHTML() {
     if (!App.state.habits.length) html += '<div class="empty">مفيش عادات. دوس «تعديل» وأضف واحدة.</div>';
     App.state.habits.forEach(function (h) {
       var on = !!(App.state.days[tk] || {})[h.id];
-      var label = h.kind === 'hadith' ? 'افتح حديث اليوم' : h.kind === 'ayah' ? 'افتح الآية والتفسير' : h.kind === 'dua' ? 'افتح دعاء اليوم' : h.kind === 'counter' ? 'افتح العداد' : h.kind === 'timer' ? 'افتح مؤقت التركيز' : h.kind === 'cards' ? 'افتح كلمات النهارده' : '';
+      var label = h.kind === 'hadith' ? 'افتح حديث اليوم'
+        : h.kind === 'ayah' ? 'افتح الآية والتفسير'
+        : h.kind === 'dua' ? 'افتح دعاء اليوم'
+        : h.kind === 'counter' ? 'افتح العداد'
+        : h.kind === 'timer' ? 'افتح مؤقت التركيز'
+        : h.kind === 'cards' ? 'افتح كلمات النهارده'
+        : h.kind === 'prayers' ? (App.prayerHint ? App.prayerHint() : 'افتح الصلوات')
+        : '';
       html += '<div class="row" data-on="' + (on ? 1 : 0) + '">' +
         '<button class="tick" data-act="toggle" data-id="' + esc(h.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="علّم على ' + esc(h.name) + '"><span aria-hidden="true">' + (on ? '✓' : '') + '</span></button>' +
         '<button class="open" data-act="open" data-id="' + esc(h.id) + '" data-kind="' + esc(h.kind || '') + '">' +
@@ -186,10 +195,44 @@ function homeHTML() {
     });
   }
   html += '</div>';
+  return html;
+}
 
-  html += '<div class="sh"><h2>أدوات</h2></div><div class="tools">' + [
-    ['#/timer', 'مؤقت', '⏱'], ['#/cards', 'كلمات', '🔤'], ['#/money', 'مصاريف', '💸'],
-    ['#/khatma', 'ختمة', '📖'], ['#/share', 'صورة الأسبوع', '📷'], ['#/settings', 'الإعدادات', '⚙️']
+App.screens.quran = function () {
+  var html = bar('القرآن', 'حديث وآية ودعاء وسور');
+  var items = [
+    ['#/hadith', 'حديث اليوم', 'حديث مختلف كل يوم بمصدره', '📜'],
+    ['#/ayah', 'آية وتفسير', 'آية من القرآن مع التفسير', '📖'],
+    ['#/dua', 'دعاء اليوم', 'دعاء بدليله', '🤲'],
+    ['#/surahs', 'اختار سورة', 'اقرأ سورة آية آية', '📚']
+  ];
+  html += '<div class="list">' + items.map(function (x) {
+    return '<button class="row tap" data-act="go" data-to="' + x[0] + '">' +
+      '<span class="ic">' + x[3] + '</span>' +
+      '<span class="n">' + x[1] + '<small>' + x[2] + '</small></span>' +
+      '<span class="arw">›</span></button>';
+  }).join('') + '</div>';
+  html += '<p class="note">كل المحتوى جوه التطبيق، شغال من غير نت.</p>';
+  return html;
+};
+
+App.screens.tools = function () {
+  var today = new Date(), tk = key(today);
+  var max = App.total();
+  var week = [], i, sw = startOfWeek(today);
+  for (i = 0; i < 7; i++) { var d = new Date(sw.getFullYear(), sw.getMonth(), sw.getDate()); d.setDate(sw.getDate() + i); week.push(d); }
+  var elapsed = week.filter(function (d) { var k = key(d); return k >= App.state.start && k <= tk; });
+  var completed = week.filter(function (d) { var k = key(d); return k >= App.state.start && k < tk; });
+  var weekTotal = elapsed.reduce(function (s, d) { return s + App.ptsOf(key(d)); }, 0);
+  var weekMax = elapsed.length * max;
+  var missed = App.state.habits.map(function (h) {
+    return { h: h, count: completed.filter(function (d) { return !(App.state.days[key(d)] || {})[h.id]; }).length };
+  }).filter(function (x) { return x.count > 0; }).sort(function (a, b) { return b.count - a.count || b.h.points - a.h.points; });
+
+  var html = bar('أدوات', 'كل حاجة في مكانها');
+  html += '<div class="tools">' + [
+    ['#/timer', 'مؤقت التركيز', '⏱'], ['#/cards', 'فلاش كاردز', '🔤'], ['#/money', 'المصاريف', '💸'],
+    ['#/khatma', 'خطة الختمة', '📖'], ['#/share', 'صورة الأسبوع', '📷'], ['#/settings', 'الإعدادات', '⚙️']
   ].map(function (x) {
     return '<button class="tool" data-act="go" data-to="' + x[0] + '"><span class="ti">' + x[2] + '</span><span>' + x[1] + '</span></button>';
   }).join('') + '</div>';
@@ -212,22 +255,32 @@ function homeHTML() {
     html += '<div class="mrow"><span>' + esc(x.h.name) + '</span><span class="v">' + (x.count === 1 ? 'فات يوم' : 'فات ' + ar(x.count) + ' أيام') + '</span></div>';
   });
   html += '</div>';
-
-  html += '<div class="btns"><button class="btn" data-act="export">تصدير البيانات</button><button class="btn" data-act="import">استيراد</button><button class="btn primary" id="installBtn" data-act="install" hidden>أضف على الشاشة الرئيسية</button></div>';
-  html += '<p class="note">' + (App.canStore ? 'كل حاجة محفوظة على الجهاز ده لوحده. مفيش حاجة بتتبعت لأي حد.' : 'المتصفح مش بيسمح بالحفظ هنا. افتح التطبيق من لينك عادي أو من الشاشة الرئيسية.') + '</p>';
   return html;
+};
+
+function tabbar(name) {
+  var I = {
+    home: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 11.4 12 5l8 6.4"/><path d="M6.6 10.4V19h10.8v-8.6"/></svg>',
+    quran: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/></svg>',
+    tools: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.6"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.1"/><circle cx="10" cy="17" r="2.1"/></svg>'
+  };
+  var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
+  return '<nav class="tabbar" aria-label="التنقل">' + tabs.map(function (t) {
+    return '<button class="tab' + (name === t[2] ? ' on' : '') + '" data-act="go" data-to="' + t[0] + '"' + (name === t[2] ? ' aria-current="page"' : '') + '>' +
+      '<span class="ic" aria-hidden="true">' + I[t[2]] + '</span><span class="lb">' + t[1] + '</span></button>';
+  }).join('') + '</nav>';
 }
+var ROOTS = { home: 1, quran: 1, tools: 1, settings: 1 };
 
 function render() {
   var r = route();
   var screen = r.name === 'home' ? null : App.screens[r.name];
   var host = document.getElementById('app');
-  if (screen) {
-    var out = screen(r.arg);
-    host.innerHTML = out;
-  } else {
-    host.innerHTML = homeHTML();
-  }
+  host.innerHTML = screen ? screen(r.arg) : homeHTML();
+  var isRoot = r.name === 'home' || ROOTS[r.name];
+  if (isRoot) host.innerHTML += tabbar(r.name);
+  document.body.classList.toggle('with-bar', !!isRoot);
   window.scrollTo(0, 0);
   if (deferred) { var b = document.getElementById('installBtn'); if (b) b.hidden = false; }
 }
@@ -272,7 +325,7 @@ document.getElementById('sheetOk').addEventListener('click', function () {
   try {
     var data = JSON.parse(unb64(raw));
     if (!data || !Array.isArray(data.habits) || !data.days) throw new Error('bad');
-    App.state = normalize(data); save(); closeSheet(); if (App.applyTheme) App.applyTheme(); render(); App.toast('اتحمّلت البيانات');
+    App.state = migrate(normalize(data)); save(); closeSheet(); if (App.applyTheme) App.applyTheme(); render(); App.toast('اتحمّلت البيانات');
   } catch (err) { App.toast('النص مش مفهوم'); }
 });
 
@@ -291,6 +344,7 @@ document.getElementById('app').addEventListener('click', function (e) {
     else if (kind === 'counter') App.go('#/counter/' + id);
     else if (kind === 'timer') App.go('#/timer');
     else if (kind === 'cards') App.go('#/cards');
+    else if (kind === 'prayers') App.go('#/prayers');
     else App.toggle(id);
     return;
   }

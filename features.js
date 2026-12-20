@@ -28,6 +28,7 @@ function unTickHabit(kind) {
   var k = tk(), day = App.state.days[k];
   if (day && day[h.id]) { delete day[h.id]; if (!Object.keys(day).length) delete App.state.days[k]; App.save(); }
 }
+App.tickHabit = tickHabit; App.unTickHabit = unTickHabit;
 function sum(o) { var s = 0; Object.keys(o || {}).forEach(function (k) { s += +o[k] || 0; }); return s; }
 function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return d; }
 function dayName(d) { return App.DAYS[(d.getDay() + 1) % 7]; }
@@ -52,7 +53,7 @@ applyTheme();
 
 App.screens.settings = function () {
   var mode = App.state.theme || 'auto';
-  var html = bar('الإعدادات', 'الشكل والبيانات');
+  var html = bar('الإعدادات', 'الشكل والمواقيت والبيانات');
   html += '<div class="sh"><h2>الوضع الليلي</h2></div><div class="card pad">' +
     '<div class="seg">' +
     ['auto', 'light', 'dark'].map(function (m) {
@@ -60,6 +61,29 @@ App.screens.settings = function () {
       return '<button class="segbtn" data-act="theme" data-mode="' + m + '" data-on="' + (mode === m ? 1 : 0) + '">' + label + '</button>';
     }).join('') +
     '</div><p class="hint">«زي الجهاز» معناه يمشي على إعداد الموبايل لوحده.</p></div>';
+
+  if (App.prayerCfg && App.METHODS && App.prayerNames) {
+    var c = App.prayerCfg();
+    html += '<div class="sh"><h2>مواقيت الصلاة</h2><span class="s">' + (c.auto ? 'موقعك' : 'القاهرة') + '</span></div>';
+    html += '<div class="card pad">';
+    html += '<div class="field"><label>طريقة الحساب</label><div class="chips wrap">' +
+      Object.keys(App.METHODS).map(function (k) {
+        return '<button class="chip-btn" data-act="pmethod" data-m="' + k + '" data-on="' + (c.method === k ? 1 : 0) + '">' + esc(App.METHODS[k].name) + '</button>';
+      }).join('') + '</div></div>';
+    html += '<div class="kv"><span>مذهب العصر</span><span class="seg small">' +
+      [['shafi', 'شافعي'], ['hanafi', 'حنفي']].map(function (x) {
+        return '<button class="segbtn" data-act="pasr" data-v="' + x[0] + '" data-on="' + (c.asr === x[0] ? 1 : 0) + '">' + x[1] + '</button>';
+      }).join('') + '</span></div>';
+    App.prayerNames.forEach(function (n) {
+      var v = c.off[n[0]] || 0;
+      html += '<div class="kv"><span>' + n[1] + '</span><span class="step2"><button data-act="poff" data-p="' + n[0] + '" data-d="-1" aria-label="قلل دقيقة">−</button><b>' + (v > 0 ? '+' : '') + ar(v) + '</b><button data-act="poff" data-p="' + n[0] + '" data-d="1" aria-label="زود دقيقة">+</button></span></div>';
+    });
+    html += '</div>';
+    html += '<div class="btns two"><button class="btn" data-act="pgeo">استخدم موقعي</button><button class="btn ghost" data-act="pcairo">القاهرة</button></div>';
+    html += '<p class="note">الحساب بيحصل جوه التطبيق من غير نت. لو مسجدك بيختلف عن الحساب، زوّد أو قلل دقايق لكل صلاة على حدة.</p>';
+  }
+
+  html += '<div class="sh"><h2>البيانات</h2></div>';
   html += '<div class="btns"><button class="btn" data-act="export">تصدير البيانات</button><button class="btn" data-act="import">استيراد</button></div>';
   html += '<div class="btns"><button class="btn primary" id="installBtn" data-act="install" hidden>أضف على الشاشة الرئيسية</button></div>';
   html += '<p class="note">كل حاجة محفوظة على الجهاز ده لوحده. مفيش حاجة بتتبعت لأي حد.</p>';
