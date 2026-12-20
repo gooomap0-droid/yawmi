@@ -229,12 +229,20 @@ App.screens.tools = function () {
     return { h: h, count: completed.filter(function (d) { return !(App.state.days[key(d)] || {})[h.id]; }).length };
   }).filter(function (x) { return x.count > 0; }).sort(function (a, b) { return b.count - a.count || b.h.points - a.h.points; });
 
+  var IC = {
+    timer: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.6M9.5 3.5h5"/></svg>',
+    cards: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="7.5" y="4.5" width="12" height="15" rx="2.4"/><path d="M4.5 7.5v12a2 2 0 0 0 2 2h9"/></svg>',
+    money: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="11" rx="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg>',
+    khatma: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/></svg>',
+    share: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="M4.5 16.5 9 12l3.2 3.2 2.3-2.2 4.6 4.4"/><circle cx="8.5" cy="9.5" r="1.3"/></svg>',
+    prayers: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 19.5h14M7 19.5v-6.8a5 5 0 0 1 10 0v6.8"/><path d="M12 7.7V4.5"/></svg>'
+  };
   var html = bar('أدوات', 'كل حاجة في مكانها');
   html += '<div class="tools">' + [
-    ['#/timer', 'مؤقت التركيز', '⏱'], ['#/cards', 'فلاش كاردز', '🔤'], ['#/money', 'المصاريف', '💸'],
-    ['#/khatma', 'خطة الختمة', '📖'], ['#/share', 'صورة الأسبوع', '📷'], ['#/settings', 'الإعدادات', '⚙️']
+    ['#/timer', 'مؤقت التركيز', 'timer'], ['#/cards', 'فلاش كاردز', 'cards'], ['#/money', 'المصاريف', 'money'],
+    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers']
   ].map(function (x) {
-    return '<button class="tool" data-act="go" data-to="' + x[0] + '"><span class="ti">' + x[2] + '</span><span>' + x[1] + '</span></button>';
+    return '<button class="tool" data-act="go" data-to="' + x[0] + '"><span class="ti" aria-hidden="true">' + IC[x[2]] + '</span><span>' + x[1] + '</span></button>';
   }).join('') + '</div>';
 
   html += '<div class="sh"><h2>الأسبوع ده</h2><span class="s">' + shortDate(week[0]) + ' إلى ' + shortDate(week[6]) + '</span></div><div class="list">';
