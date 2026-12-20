@@ -93,20 +93,28 @@ function fmt(h) {
 }
 function nowHours() { var d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
 function nextInfo() {
-  var now = nowHours(), t = timesFor(new Date()), list = NAMES.map(function (n) { return [n[0], n[1], t[n[0]]]; });
-  for (var i = 0; i < list.length; i++) {
-    if (list[i][2] > now + 0.5 / 60) return { id: list[i][0], name: list[i][1], at: list[i][2], today: true };
+  var now = nowHours(), t = timesFor(new Date());
+  for (var i = 0; i < NAMES.length; i++) {
+    var at = t[NAMES[i][0]];
+    if (at > now + 0.5 / 60) return { id: NAMES[i][0], name: NAMES[i][1], at: at, today: true, left: at - now };
   }
   var tm = new Date(); tm.setDate(tm.getDate() + 1);
   var t2 = timesFor(tm);
-  return { id: 'fajr', name: 'الفجر', at: t2.fajr, today: false };
+  return { id: 'fajr', name: 'الفجر', at: t2.fajr, today: false, left: (24 - now) + t2.fajr };
+}
+function unit(n, one, two, few, many) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return few;
+  return many;
 }
 function leftText(h) {
   var mins = Math.max(0, Math.round(h * 60));
-  var hh = Math.floor(mins / 60), mm = mins % 60;
-  if (hh && mm) return ar(hh) + ' ساعة و' + ar(mm) + ' دقيقة';
-  if (hh) return ar(hh) + ' ساعة';
-  return ar(mm) + ' دقيقة';
+  var hh = Math.floor(mins / 60), mm = mins % 60, parts = [];
+  if (hh) parts.push(ar(hh) + ' ' + unit(hh, 'ساعة', 'ساعتين', 'ساعات', 'ساعة'));
+  if (mm) parts.push(ar(mm) + ' ' + unit(mm, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة'));
+  if (!parts.length) return 'أقل من دقيقة';
+  return parts.join(' و');
 }
 App.prayerTimes = timesFor;
 App.prayerCfg = cfg;
@@ -114,7 +122,7 @@ App.METHODS = METHODS;
 App.prayerNames = NAMES;
 App.prayerHint = function () {
   var n = nextInfo();
-  return 'افتح الصلوات · ' + n.name + ' ' + fmt(n.at) + ' (باقي ' + leftText(n.at - nowHours()) + ')';
+  return 'افتح الصلوات · ' + n.name + (n.today ? '' : ' بكرة') + ' ' + fmt(n.at) + ' (باقي ' + leftText(n.left) + ')';
 };
 
 /* tick the habit only when all five are done */
@@ -134,8 +142,8 @@ App.screens.prayers = function () {
 
   html += '<div class="card pad next-p">' +
     '<div class="np-k">الصلاة الجاية</div>' +
-    '<div class="np-v">' + esc(n.name) + ' <b>' + fmt(n.at) + '</b></div>' +
-    '<div class="np-s">باقي ' + leftText(n.at - nowHours()) + (n.today ? '' : ' (بكرة)') + '</div></div>';
+    '<div class="np-v">' + esc(n.name) + ' <b>' + fmt(n.at) + '</b>' + (n.today ? '' : ' <span class="np-day">بكرة</span>') + '</div>' +
+    '<div class="np-s">باقي ' + leftText(n.left) + '</div></div>';
 
   html += '<div class="sh"><h2>النهارده</h2><span class="s">دوس على الصلاة لما تخلصها</span></div><div class="list">';
   NAMES.forEach(function (x) {
