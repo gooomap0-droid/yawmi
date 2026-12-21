@@ -72,7 +72,7 @@ function normalize(d) {
     money: d.money && typeof d.money === 'object' ? d.money : { entries: [] },
     khatma: d.khatma && typeof d.khatma === 'object' ? d.khatma : { perDay: 4, log: {} },
     prayers: d.prayers && typeof d.prayers === 'object' ? d.prayers : { cfg: {}, log: {} },
-    theme: d.theme === 'dark' || d.theme === 'light' ? d.theme : 'light'
+    theme: d.theme === 'dark' || d.theme === 'light' || d.theme === 'auto' ? d.theme : 'light'
   };
 }
 /* add new built-in habits to older saved data, once */
@@ -428,7 +428,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '46';
+var APP_VER = '47';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
