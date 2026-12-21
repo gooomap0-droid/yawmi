@@ -366,7 +366,13 @@ function tabbar(name) {
 }
 var ROOTS = { home: 1, quran: 1, tools: 1, settings: 1 };
 
-function render() {
+function renderKeep(sel) {
+  var y = window.scrollY || document.documentElement.scrollTop || 0;
+  render(true);
+  window.scrollTo(0, y);
+  if (sel) { var el = document.querySelector(sel); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }
+}
+function render(keepScroll) {
   var r = route();
   var screen = r.name === 'home' ? null : App.screens[r.name];
   var host = document.getElementById('app');
@@ -374,7 +380,7 @@ function render() {
   var isRoot = r.name === 'home' || ROOTS[r.name];
   if (isRoot) host.innerHTML += tabbar(r.name);
   document.body.classList.toggle('with-bar', !!isRoot);
-  window.scrollTo(0, 0);
+  if (!keepScroll) window.scrollTo(0, 0);
   if (deferred) { var b = document.getElementById('installBtn'); if (b) b.hidden = false; }
 }
 App.render = render;
@@ -448,18 +454,18 @@ document.getElementById('app').addEventListener('click', function (e) {
     else App.toggle(id);
     return;
   }
-  if (act === 'edit') { App.editing = !App.editing; render(); return; }
+  if (act === 'edit') { App.editing = !App.editing; renderKeep(); return; }
   if (act === 'add') {
     var target = secList(sec);
     target.push({ id: uid(), name: 'عادة جديدة', points: 1, kind: null });
-    save(); render();
+    save(); renderKeep();
     var ins = document.querySelectorAll('input[data-name][data-sec="' + sec + '"]');
     if (ins.length) { var last = ins[ins.length - 1]; last.focus(); last.select(); }
     return;
   }
   if (act === 'wp' || act === 'wm') {
     secList(sec).forEach(function (h) { if (h.id === id) h.points = clampPts(h.points + (act === 'wp' ? 1 : -1)); });
-    save(); render(); return;
+    save(); renderKeep('[data-act="' + act + '"][data-sec="' + sec + '"][data-id="' + id + '"]'); return;
   }
   if (act === 'del') {
     var st = secStore(sec);
@@ -470,7 +476,7 @@ document.getElementById('app').addEventListener('click', function (e) {
       App.state.habits = App.state.habits.filter(function (h) { return h.id !== id; });
       Object.keys(App.state.days).forEach(function (k) { delete App.state.days[k][id]; });
     }
-    save(); render(); return;
+    save(); renderKeep(); return;
   }
   if (act === 'export') { openSheet('export'); return; }
   if (act === 'import') { openSheet('import'); return; }
@@ -521,7 +527,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '55';
+var APP_VER = '56';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
