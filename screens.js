@@ -85,13 +85,68 @@ App.actions['ayah-prev'] = function () { state.ayahOff--; App.render(); };
 App.actions['ayah-today'] = function () { state.ayahOff = 0; App.render(); };
 
 /* ---------------- dua ---------------- */
+function duaPool() {
+  var seen = {}, q = [], s = [];
+  C.duas.forEach(function (d) { seen[d.s + ':' + d.a] = 1; q.push({ kind: 'quran', t: d.t, f: d.f, sn: d.sn, s: d.s, a: d.a }); });
+  C.duaList.forEach(function (d) {
+    if (d.kind === 'sunnah') { s.push(d); return; }
+    if (!d.f || seen[d.s + ':' + d.a]) return;
+    seen[d.s + ':' + d.a] = 1; q.push(d);
+  });
+  var out = [], n = Math.max(q.length, s.length), i;
+  for (i = 0; i < n; i++) { if (s[i]) out.push(s[i]); if (q[i]) out.push(q[i]); }
+  return out;
+}
+function srcTags(d) {
+  return '<span class="tag">' + esc(d.src) + '</span>' + (d.grade ? '<span class="tag">' + esc(d.grade) + '</span>' : '');
+}
+function duaCard(d, left, right, withTafsir) {
+  return '<div class="card text-card">' +
+    '<div class="kicker"><span>' + esc(left || '') + '</span><span>' + esc(right || '') + '</span></div>' +
+    '<p class="hadith">' + esc(d.t) + '</p>' +
+    (withTafsir && d.f ? '<div class="tafsir"><span class="lab">التفسير الميسر</span>' + esc(d.f) + '</div>' : '') +
+    srcLine(d.src, d.grade ? '<span class="tag">' + esc(d.grade) + '</span>' : '') +
+    '</div>';
+}
 App.screens.dua = function () {
-  var v = pick(C.duas, state.duaOff);
-  var html = bar('دعاء اليوم', 'دعاء من القرآن');
-  html += verseCard(v, state.duaOff === 0 ? 'دعاء النهارده' : 'دعاء تاني');
+  var pool = duaPool();
+  var d = pick(pool, state.duaOff);
+  var idx = ((App.dayIndex() + state.duaOff) % pool.length + pool.length) % pool.length;
+  var isQ = d.kind === 'quran';
+  var lab = state.duaOff === 0 ? 'دعاء النهارده' : 'دعاء تاني';
+  var html = bar('دعاء اليوم', isQ ? 'دعاء من القرآن' : 'دعاء من السنة');
+  if (isQ && d.f) html += verseCard(d, lab);
+  else html += duaCard(d, lab, (idx + 1) + ' من ' + pool.length, true);
   html += pager('dua-prev', 'dua-next', 'dua-today', state.duaOff);
   html += markBtn('dua');
-  html += '<p class="note">الأدعية هنا كلها أدعية قرآنية، منقولة من نص المصحف حرفيًا، مع تفسيرها من «التفسير الميسر».</p>';
+  html += '<div class="btns"><button class="btn block" data-act="go" data-to="#/duas">كل الأدعية مصنّفة</button></div>';
+  html += '<p class="note">كل دعاء هنا بمصدره: من القرآن بنص المصحف مع التفسير الميسر، ومن السنة من الصحيحين والسنن بأرقام الأحاديث.</p>';
+  return html;
+};
+
+/* ---------------- all duas ---------------- */
+App.screens.duas = function () {
+  var html = bar('الأدعية', 'أدعية القرآن والسنة، مصنّفة');
+  html += '<div class="list">';
+  C.duaCats.forEach(function (c) {
+    var n = C.duaList.filter(function (x) { return x.cat === c.id; }).length;
+    html += '<button class="row tap" data-act="go" data-to="#/dua-cat/' + esc(c.id) + '">' +
+      '<span class="n">' + esc(c.name) + '<small>' + esc(c.sub) + '</small></span>' +
+      '<span class="pts">' + n + '</span><span class="arw">›</span></button>';
+  });
+  html += '</div>';
+  html += '<p class="note">كل دعاء بمصدره: الكتاب ورقم الحديث، أو السورة والآية. النصوص منقولة حرفيًا من المصدر.</p>';
+  return html;
+};
+App.screens['dua-cat'] = function (arg) {
+  var c = C.duaCats.filter(function (x) { return x.id === arg; })[0];
+  if (!c) { App.go('#/duas'); return ''; }
+  var list = C.duaList.filter(function (x) { return x.cat === c.id; });
+  var html = bar(c.name, list.length + ' أدعية · ' + c.sub);
+  list.forEach(function (d) {
+    html += duaCard(d, d.when || '', d.kind === 'quran' ? 'قرآن' : 'سنة', false);
+  });
+  html += '<div class="btns"><button class="btn block" data-act="go" data-to="#/duas">باقي الأقسام</button></div>';
   return html;
 };
 App.actions['dua-next'] = function () { state.duaOff++; App.render(); };

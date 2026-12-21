@@ -200,11 +200,20 @@ function homeHTML() {
 
 App.screens.quran = function () {
   var html = bar('القرآن', 'حديث وآية ودعاء وسور');
+  var sv = function (d) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+  var QI = {
+    hadith: sv('<path d="M7 4.5h9.5A1.5 1.5 0 0 1 18 6v13.5H8.5A2.5 2.5 0 0 1 6 17V6"/><path d="M6 17a2 2 0 0 1 2-2h10"/>'),
+    ayah: sv('<path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/>'),
+    dua: sv('<path d="M5 19.5h14M7 19.5v-6.8a5 5 0 0 1 10 0v6.8"/><path d="M12 7.7V4.5"/>'),
+    duas: sv('<circle cx="12" cy="5" r="1.4"/><circle cx="7" cy="9.5" r="1.4"/><circle cx="17" cy="9.5" r="1.4"/><circle cx="7" cy="15" r="1.4"/><circle cx="17" cy="15" r="1.4"/><path d="M12 13.2v6.3"/>'),
+    surahs: sv('<rect x="4.5" y="4.5" width="6" height="15" rx="1.6"/><rect x="13.5" y="4.5" width="6" height="15" rx="1.6"/>')
+  };
   var items = [
-    ['#/hadith', 'حديث اليوم', 'حديث مختلف كل يوم بمصدره', '📜'],
-    ['#/ayah', 'آية وتفسير', 'آية من القرآن مع التفسير', '📖'],
-    ['#/dua', 'دعاء اليوم', 'دعاء بدليله', '🤲'],
-    ['#/surahs', 'اختار سورة', 'اقرأ سورة آية آية', '📚']
+    ['#/hadith', 'حديث اليوم', 'حديث مختلف كل يوم بمصدره', QI.hadith],
+    ['#/ayah', 'آية وتفسير', 'آية من القرآن مع التفسير', QI.ayah],
+    ['#/dua', 'دعاء اليوم', 'دعاء بدليله', QI.dua],
+    ['#/duas', 'كل الأدعية', 'مصنّفة: سفر، رزق، كرب...', QI.duas],
+    ['#/surahs', 'اختار سورة', 'اقرأ سورة آية آية', QI.surahs]
   ];
   html += '<div class="list">' + items.map(function (x) {
     return '<button class="row tap" data-act="go" data-to="' + x[0] + '">' +
