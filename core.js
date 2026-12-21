@@ -206,8 +206,8 @@ function secBlock(sec, title, withEdit) {
   var html = '<div class="sh sec">' +
     '<button class="sech" data-act="sec" data-sec="' + sec + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
     '<h2>' + esc(title) + '</h2>' +
-    '<span class="cnt">' + ar(n) + ' من ' + ar(list.length) + '</span>' +
     '<svg class="car' + (open ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<span class="cnt">' + ar(n) + ' من ' + ar(list.length) + '</span>' +
     '</button>' +
     (withEdit ? '<button class="btn ghost editb" data-act="edit">' + (App.editing ? 'تم' : 'تعديل') + '</button>' : '') +
     '</div>';
@@ -508,7 +508,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '50';
+var APP_VER = '51';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
