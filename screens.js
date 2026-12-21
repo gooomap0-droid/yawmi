@@ -318,7 +318,7 @@ App.screens.adhkar = function (arg) {
     '<div class="grow"><h1>أذكار الصباح والمساء</h1><div class="sub">' +
     (full
       ? '<span class="adhpill done">خلصت ' + (part === 'e' ? 'أذكار المساء' : 'أذكار الصباح') + '</span>'
-      : '<span class="adhpill">تم ' + ar(done) + ' من ' + ar(list.length) + '</span>') +
+      : '<span class="adhpill">تم ' + done + ' من ' + list.length + '</span>') +
     '</div></div></div>';
   html += '<div class="seg adhseg">' +
     '<button class="segbtn" data-act="go" data-to="#/adhkar/m" data-on="' + (part === 'm' ? 1 : 0) + '">صباح</button>' +
