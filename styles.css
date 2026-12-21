@@ -97,6 +97,8 @@ input{font:inherit;color:inherit}
 .adht{font-size:16px;line-height:1.9;color:var(--ink)}
 .adhtap.on .adht{color:var(--muted)}
 .adhmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adhpill{display:inline-block;font-size:12.5px;font-weight:600;color:var(--teal);background:var(--teal-2);border-radius:999px;padding:2px 10px;line-height:1.5}
+.adhpill.done{color:var(--card);background:var(--teal)}
 .adhcnt{font-size:12px;color:var(--teal);background:var(--teal-2);border-radius:999px;padding:2px 9px;white-space:nowrap}
 .adhtap.on .adhcnt{background:var(--card);color:var(--muted)}
 .adhref{font-size:11.5px;color:var(--muted)}
