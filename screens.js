@@ -291,4 +291,77 @@ App.actions['reset'] = function (t) {
   var id = t.getAttribute('data-id');
   setCount(id, 0, true);
 };
+
+/* ---------------- adhkar: morning / evening ---------------- */
+function adhkarData() { return window.YAWMI_ADHKAR || { morning: [], evening: [] }; }
+function adhkarDay() {
+  var k = App.key(new Date());
+  var st = App.state.adhkar || (App.state.adhkar = {});
+  var d = st[k] || (st[k] = { m: {}, e: {} });
+  if (!d.m) d.m = {};
+  if (!d.e) d.e = {};
+  return d;
+}
+function adhkarLeft(part, it) {
+  var d = adhkarDay(), v = d[part][it.id];
+  return typeof v === 'number' ? v : it.n;
+}
+App.screens.adhkar = function (arg) {
+  var D = adhkarData();
+  var hour = new Date().getHours();
+  var part = arg === 'e' || arg === 'm' ? arg : (hour >= 15 ? 'e' : 'm');
+  var list = part === 'e' ? D.evening : D.morning;
+  var done = 0;
+  list.forEach(function (it) { if (adhkarLeft(part, it) === 0) done++; });
+  var html = bar('أذكار الصباح والمساء', done >= list.length && list.length
+    ? 'خلصت ' + (part === 'e' ? 'أذكار المساء' : 'أذكار الصباح')
+    : ar(done) + ' من ' + ar(list.length));
+  html += '<div class="seg adhseg">' +
+    '<button class="segbtn" data-act="go" data-to="#/adhkar/m" data-on="' + (part === 'm' ? 1 : 0) + '">صباح</button>' +
+    '<button class="segbtn" data-act="go" data-to="#/adhkar/e" data-on="' + (part === 'e' ? 1 : 0) + '">مساء</button>' +
+    '</div>';
+  html += '<div class="list adhlist">';
+  list.forEach(function (it) {
+    var left = adhkarLeft(part, it);
+    var badge = left === 0 ? 'خلص ✓'
+      : it.n > 1 ? 'باقي ' + ar(left) + ' من ' + ar(it.n)
+      : 'مرة واحدة';
+    html += '<button class="adhtap' + (left === 0 ? ' on' : '') + '" data-act="adhtap" data-part="' + part + '" data-id="' + esc(it.id) + '">' +
+      '<span class="adht">' + esc(it.t) + '</span>' +
+      '<span class="adhmeta"><span class="adhcnt">' + badge + '</span>' +
+      '<span class="adhref">حصن المسلم ' + ar(it.ref) + (it.q ? ' · ' + it.q : '') + '</span></span>' +
+      '</button>';
+  });
+  html += '</div>';
+  html += '<p class="note">النصوص منقولة حرفيًا من حصن المسلم، والعدد المكتوب على كل ذكر هو عدد مراته في المصدر. دوس على الذكر بعد كل مرة.</p>';
+  return html;
+};
+App.actions['adhtap'] = function (t) {
+  var part = t.getAttribute('data-part') === 'e' ? 'e' : 'm';
+  var id = t.getAttribute('data-id');
+  var D = adhkarData();
+  var list = part === 'e' ? D.evening : D.morning;
+  var it = list.filter(function (x) { return x.id === id; })[0];
+  if (!it) return;
+  var d = adhkarDay();
+  var left = adhkarLeft(part, it);
+  if (left > 0) { d[part][id] = left - 1; App.save(); }
+  if (left - 1 === 0) adhkarComplete(part);
+  App.render();
+};
+function adhkarComplete(part) {
+  var D = adhkarData();
+  var list = part === 'e' ? D.evening : D.morning;
+  if (!list.length) return;
+  var all = list.every(function (it) { return adhkarLeft(part, it) === 0; });
+  if (!all) return;
+  var h = App.state.habits.filter(function (x) { return x.kind === 'adhkar'; })[0];
+  if (!h) return;
+  var k = App.key(new Date());
+  var day = App.state.days[k] || (App.state.days[k] = {});
+  if (day[h.id]) return;
+  day[h.id] = 1;
+  App.save();
+  App.toast('خلصت الأذكار ✓ اتعلّمت العادة');
+}
 })();
