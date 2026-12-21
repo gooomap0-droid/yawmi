@@ -194,7 +194,7 @@ function route() {
   var h = (location.hash || '#/').replace(/^#/, '');
   if (h === '' || h === '/') return { name: 'home' };
   var parts = h.replace(/^\//, '').split('/');
-  return { name: parts[0], arg: parts[1] };
+  return { name: parts[0], arg: parts[1], arg2: parts[2] ? decodeURIComponent(parts[2]) : undefined };
 }
 
 function bar(title, sub, opts) {
@@ -389,7 +389,7 @@ function render(keepScroll) {
   var r = route();
   var screen = r.name === 'home' ? null : App.screens[r.name];
   var host = document.getElementById('app');
-  host.innerHTML = screen ? screen(r.arg) : homeHTML();
+  host.innerHTML = screen ? screen(r.arg, r.arg2) : homeHTML();
   var isRoot = r.name === 'home' || ROOTS[r.name];
   if (isRoot) host.innerHTML += tabbar(r.name);
   document.body.classList.toggle('with-bar', !!isRoot);
@@ -541,7 +541,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '57';
+var APP_VER = '58';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
