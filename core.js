@@ -55,7 +55,7 @@ function load() {
       if (d && Array.isArray(d.habits) && d.habits.length && d.days) return normalize(d);
     }
   } catch (e) {}
-  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, prayers: { cfg: {}, log: {} }, theme: 'auto' };
+  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, prayers: { cfg: {}, log: {} }, theme: 'light' };
 }
 function normalize(d) {
   return {
@@ -72,7 +72,7 @@ function normalize(d) {
     money: d.money && typeof d.money === 'object' ? d.money : { entries: [] },
     khatma: d.khatma && typeof d.khatma === 'object' ? d.khatma : { perDay: 4, log: {} },
     prayers: d.prayers && typeof d.prayers === 'object' ? d.prayers : { cfg: {}, log: {} },
-    theme: d.theme === 'dark' || d.theme === 'light' ? d.theme : 'auto'
+    theme: d.theme === 'dark' || d.theme === 'light' ? d.theme : 'light'
   };
 }
 /* add new built-in habits to older saved data, once */
@@ -428,7 +428,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '45';
+var APP_VER = '46';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
