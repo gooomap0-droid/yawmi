@@ -120,7 +120,7 @@ function migrate(st) {
   st.habits.forEach(function (h) {
     if (h.id === 'english' && h.kind === 'cards' && /كلمات/.test(h.name || '')) h.name = '٥ تعبيرات إنجليزي';
   });
-  st.habits.forEach(function (h) { if (h.name === 'صلة رحم') h.name = 'صلة رحم بالهاتف'; });
+  st.habits.forEach(function (h) { if (h.name === 'صلة رحم' || h.name === 'مكالمة ٥ دقايق مع الأهل') h.name = 'صلة رحم بالهاتف'; });
   var hasAdh = st.habits.some(function (h) { return h.kind === 'adhkar'; });
   if (!hasAdh) {
     var ha = { id: 'adhkar', name: 'أذكار الصباح والمساء', points: 3, kind: 'adhkar' };
@@ -521,7 +521,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '52';
+var APP_VER = '53';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
