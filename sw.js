@@ -1,5 +1,5 @@
 /* يومي — offline shell */
-var CACHE = 'yawmi-v44';
+var CACHE = 'yawmi-v45';
 var ASSETS = [
   './',
   './index.html',
@@ -50,6 +50,12 @@ function isShell(url) {
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
+
+  // cross-origin requests (analytics beacon, third-party script) go straight
+  // to the network: cache-first here would replay a cached beacon and lose hits
+  var origin;
+  try { origin = new URL(req.url).origin; } catch (e) { return; }
+  if (origin !== self.location.origin) return;
 
   // shell + navigation: network first, so a new build lands on the next open
   if (req.mode === 'navigate' || isShell(req.url)) {
