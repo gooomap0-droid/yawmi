@@ -440,7 +440,8 @@ App.screens.read = function () {
     return html;
   }
   App.readErr = false;
-  html += '<div class="mushaf"><div class="qbody">';
+  var CORN = '<svg class="qcorn" viewBox="0 0 44 44" aria-hidden="true"><path d="M40 8c0-2.2-1.8-4-4-4H12C6.5 4 4 6.5 4 12v22" fill="none" stroke="currentColor" stroke-width="1"/><path d="M33 11c0-1.7-1.3-3-3-3H17c-2.8 0-5 2.2-5 5v11" fill="none" stroke="currentColor" stroke-width=".7"/></svg>';
+  html += '<div class="mushaf">' + CORN.replace('qcorn', 'qcorn tl') + CORN.replace('qcorn', 'qcorn tr') + CORN.replace('qcorn', 'qcorn bl') + CORN.replace('qcorn', 'qcorn br') + '<div class="qbody">';
   var lastS = 0;
   rows.forEach(function (r) {
     var s = r[0], ay = r[1], tx = r[2];

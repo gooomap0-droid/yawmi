@@ -288,10 +288,14 @@ body.with-bar #app{padding-bottom:86px}
 @font-face{font-family:'Amiri Quran';src:url('fonts/AmiriQuran.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 .mushaf{position:relative;background:#fbf6e9;border:1px solid #8a6f3c;border-radius:2px;padding:10px 9px;margin-top:10px}
 .mushaf:after{content:'';position:absolute;inset:4px;border:1px solid #c6ae79;border-radius:1px;pointer-events:none}
-.mushaf .qbody{position:relative;z-index:1;font-family:'Amiri Quran',serif;font-size:22px;line-height:2.02;text-align:justify;direction:rtl;color:#191512;padding:6px 2px}
-.mushaf .qbody p{margin:0 0 4px;text-align:justify}
-.orn{display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;margin:0 .18em;vertical-align:-.26em;font-family:'Amiri Quran',serif;font-size:.6em;line-height:1;color:#fbf6e9;background:#a8863f;
-  clip-path:polygon(50% 0%,62% 16%,82% 16%,82% 36%,100% 50%,82% 64%,82% 84%,62% 84%,50% 100%,38% 84%,18% 84%,18% 64%,0% 50%,18% 36%,18% 16%,38% 16%)}
+.qcorn{position:absolute;width:17px;height:17px;color:#b39a63;z-index:1;pointer-events:none}
+.qcorn.tl{top:5px;right:5px}
+.qcorn.tr{top:5px;left:5px;transform:scaleX(-1)}
+.qcorn.bl{bottom:5px;right:5px;transform:scaleY(-1)}
+.qcorn.br{bottom:5px;left:5px;transform:scale(-1,-1)}
+.mushaf .qbody{position:relative;z-index:1;font-family:'Amiri Quran',serif;font-size:22px;line-height:1.88;text-align:justify;direction:rtl;color:#191512;padding:6px 2px}
+.mushaf .qbody p{margin:0 0 2px;text-align:justify}
+.orn{display:inline-flex;align-items:center;justify-content:center;width:2.1em;height:2.1em;font-size:.5em;line-height:1;margin:0 .12em;vertical-align:-.22em;color:#a08a58;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M22.70 12.00 L21.91 13.30 L20.31 14.23 L19.30 15.03 L19.45 16.30 L19.93 18.09 L19.56 19.56 L18.09 19.93 L16.30 19.45 L15.03 19.30 L14.23 20.31 L13.30 21.91 L12.00 22.70 L10.70 21.91 L9.77 20.31 L8.97 19.30 L7.70 19.45 L5.91 19.93 L4.44 19.56 L4.07 18.09 L4.55 16.30 L4.70 15.03 L3.69 14.23 L2.09 13.30 L1.30 12.00 L2.09 10.70 L3.69 9.77 L4.70 8.97 L4.55 7.70 L4.07 5.91 L4.44 4.44 L5.91 4.07 L7.70 4.55 L8.97 4.70 L9.77 3.69 L10.70 2.09 L12.00 1.30 L13.30 2.09 L14.23 3.69 L15.03 4.70 L16.30 4.55 L18.09 4.07 L19.56 4.44 L19.93 5.91 L19.45 7.70 L19.30 8.97 L20.31 9.77 L21.91 10.70Z' fill='none' stroke='%23a08a58' stroke-width='1.05' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E") center/100% 100% no-repeat}
 .qsura{display:flex;align-items:center;gap:6px;margin:8px 0 10px;padding:5px 6px;background:#f3e7c8;border-top:2px solid #3f3423;border-bottom:2px solid #3f3423;box-shadow:inset 0 0 0 1px #8a6f3c}
 .qcart{flex:1;text-align:center;background:#fbf6e9;border:1px solid #8a6f3c;border-radius:999px;padding:3px 10px;box-shadow:inset 0 0 0 2px #f3e7c8,inset 0 0 0 3px #b9a06a}
 .qcart .nm{font-family:'Amiri Quran',serif;font-size:19px;color:#241d12}
@@ -301,7 +305,7 @@ body.with-bar #app{padding-bottom:86px}
 [data-theme="dark"] .mushaf{background:#15130f;border-color:#6b5836}
 [data-theme="dark"] .mushaf:after{border-color:#4a3d24}
 [data-theme="dark"] .mushaf .qbody{color:#efe7d6}
-[data-theme="dark"] .orn{background:#b99a55;color:#15130f}
+[data-theme="dark"] .orn{color:#c3ab74;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M22.70 12.00 L21.91 13.30 L20.31 14.23 L19.30 15.03 L19.45 16.30 L19.93 18.09 L19.56 19.56 L18.09 19.93 L16.30 19.45 L15.03 19.30 L14.23 20.31 L13.30 21.91 L12.00 22.70 L10.70 21.91 L9.77 20.31 L8.97 19.30 L7.70 19.45 L5.91 19.93 L4.44 19.56 L4.07 18.09 L4.55 16.30 L4.70 15.03 L3.69 14.23 L2.09 13.30 L1.30 12.00 L2.09 10.70 L3.69 9.77 L4.70 8.97 L4.55 7.70 L4.07 5.91 L4.44 4.44 L5.91 4.07 L7.70 4.55 L8.97 4.70 L9.77 3.69 L10.70 2.09 L12.00 1.30 L13.30 2.09 L14.23 3.69 L15.03 4.70 L16.30 4.55 L18.09 4.07 L19.56 4.44 L19.93 5.91 L19.45 7.70 L19.30 8.97 L20.31 9.77 L21.91 10.70Z' fill='none' stroke='%23a08a58' stroke-width='1.05' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E")}
 [data-theme="dark"] .qsura{background:#241f16;border-color:#6b5836;box-shadow:inset 0 0 0 1px #4a3d24}
 [data-theme="dark"] .qcart{background:#15130f;border-color:#6b5836;box-shadow:inset 0 0 0 2px #241f16,inset 0 0 0 3px #4a3d24}
 [data-theme="dark"] .qcart .nm{color:#efe7d6}
@@ -309,4 +313,4 @@ body.with-bar #app{padding-bottom:86px}
 [data-theme="dark"] .qmed i{color:#d8c8a3}
 [data-theme="dark"] .qbism{color:#efe7d6}
 .qpos{text-align:center;font-size:12.5px;color:var(--muted);margin:-2px 0 2px}
-@media (max-width:360px){.mushaf .qbody{font-size:21px;line-height:2.15}}
+@media (max-width:360px){.mushaf .qbody{font-size:21px;line-height:1.95}}
