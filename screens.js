@@ -410,7 +410,7 @@ App.actions['adhcount'] = function (t) {
   var left = adhkarLeft(part, it);
   if (left > 0) { d[part][id] = left - 1; App.save(); }
   if (left - 1 === 0) adhkarComplete(part);
-  renderKeep();
+  App.renderKeep();
 };
 function adhkarComplete(part) {
   var list = adhkarList(part);
