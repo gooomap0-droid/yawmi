@@ -16,9 +16,16 @@ var DEFAULT_HABITS = [
   { id: 'water', name: '٨ كوبايات مية', points: 1 },
   { id: 'walk', name: 'مشي ٢٠ دقيقة', points: 2 },
   { id: 'money', name: 'أسجل مصروفي', points: 1 },
-  { id: 'family', name: 'صلة رحم', points: 2 },
+  { id: 'family', name: 'صلة رحم بالهاتف', points: 2 },
   { id: 'english', name: '٥ تعبيرات إنجليزي', points: 2, kind: 'cards' }
 ];
+
+var DEFAULT_WEEK = [
+  { id: 'sadaqa', name: 'صدقة', points: 1 },
+  { id: 'visit', name: 'زيارة صلة رحم', points: 2 },
+  { id: 'kahf', name: 'سورة الكهف', points: 2 }
+];
+var DEFAULT_MONTH = [];
 
 var App = window.App = {
   screens: {},
@@ -45,6 +52,36 @@ App.ar = ar; App.pts = pts; App.key = key; App.shortDate = shortDate; App.startO
 App.uid = uid; App.esc = esc; App.dayIndex = dayIndex;
 App.DAYS = DAYS;
 
+function secDefault(defs) {
+  return { habits: defs.map(function (h) { return { id: h.id, name: h.name, points: h.points }; }), done: {} };
+}
+function normSec(s, defs) {
+  s = s && typeof s === 'object' ? s : {};
+  var list = Array.isArray(s.habits) ? s.habits : defs;
+  return {
+    habits: list.map(function (h) {
+      return { id: String((h && h.id) || uid()), name: String((h && h.name) || 'عادة'), points: clampPts(h && h.points) };
+    }),
+    done: s.done && typeof s.done === 'object' ? s.done : {}
+  };
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function weekKey() { var s = new Date(); s.setDate(s.getDate() - ((s.getDay() + 1) % 7)); return key(s); }
+function monthKey() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+function secList(sec) { return sec === 'w' ? App.state.week.habits : sec === 'm' ? App.state.month.habits : App.state.habits; }
+function secStore(sec) { return sec === 'w' ? App.state.week : sec === 'm' ? App.state.month : null; }
+function secPeriod(sec) { return sec === 'w' ? weekKey() : sec === 'm' ? monthKey() : key(new Date()); }
+function secDone(sec) {
+  var st = secStore(sec);
+  if (!st) return App.state.days[secPeriod(sec)] || {};
+  return st.done[secPeriod(sec)] || {};
+}
+function secDoneWrite(sec) {
+  var st = secStore(sec), k = secPeriod(sec);
+  if (!st) return App.state.days[k] || (App.state.days[k] = {});
+  return st.done[k] || (st.done[k] = {});
+}
+
 function load() {
   try {
     var raw = localStorage.getItem(STORE);
@@ -53,7 +90,7 @@ function load() {
       if (d && Array.isArray(d.habits) && d.habits.length && d.days) return normalize(d);
     }
   } catch (e) {}
-  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, prayers: { cfg: {}, log: {} }, theme: 'light' };
+  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, prayers: { cfg: {}, log: {} }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
 }
 function normalize(d) {
   return {
@@ -70,7 +107,10 @@ function normalize(d) {
     money: d.money && typeof d.money === 'object' ? d.money : { entries: [] },
     khatma: d.khatma && typeof d.khatma === 'object' ? d.khatma : { perDay: 4, log: {} },
     prayers: d.prayers && typeof d.prayers === 'object' ? d.prayers : { cfg: {}, log: {} },
-    theme: d.theme === 'dark' || d.theme === 'light' || d.theme === 'auto' ? d.theme : 'light'
+    theme: d.theme === 'dark' || d.theme === 'light' || d.theme === 'auto' ? d.theme : 'light',
+    week: normSec(d.week, DEFAULT_WEEK),
+    month: normSec(d.month, DEFAULT_MONTH),
+    open: { d: d.open && d.open.d ? 1 : 0, w: d.open && d.open.w ? 1 : 0, m: d.open && d.open.m ? 1 : 0 }
   };
 }
 /* add new built-in habits to older saved data, once */
@@ -92,6 +132,9 @@ function prune() {
   var min = key(cut);
   Object.keys(App.state.days).forEach(function (k) { if (k < min) delete App.state.days[k]; });
   Object.keys(App.state.counters).forEach(function (k) { if (k < min) delete App.state.counters[k]; });
+  Object.keys(App.state.week.done).forEach(function (k) { if (k < min) delete App.state.week.done[k]; });
+  var mmin = min.slice(0, 7);
+  Object.keys(App.state.month.done).forEach(function (k) { if (k < mmin) delete App.state.month.done[k]; });
 }
 function save() {
   prune();
@@ -119,11 +162,14 @@ App.streak = function () {
   }
   return n;
 };
-App.toggle = function (id) {
-  var k = key(new Date());
-  var day = App.state.days[k] || (App.state.days[k] = {});
-  if (day[id]) delete day[id]; else day[id] = 1;
-  if (!Object.keys(day).length) delete App.state.days[k];
+App.toggle = function (id, sec) {
+  sec = sec === 'w' || sec === 'm' ? sec : 'd';
+  var map = secDoneWrite(sec), k = secPeriod(sec);
+  if (map[id]) delete map[id]; else map[id] = 1;
+  if (!Object.keys(map).length) {
+    if (sec === 'd') delete App.state.days[k];
+    else delete secStore(sec).done[k];
+  }
   save(); render();
 };
 App.go = function (h) { location.hash = h; };
@@ -152,6 +198,56 @@ function bar(title, sub, opts) {
   return '<div class="bar">' + (opts.back ? left : '') + head + right + '</div>';
 }
 
+function secBlock(sec, title, withEdit) {
+  var list = secList(sec), done = secDone(sec);
+  var open = !!App.editing || !!App.state.open[sec];
+  var n = 0;
+  list.forEach(function (h) { if (done[h.id]) n++; });
+  var html = '<div class="sh sec">' +
+    '<button class="sech" data-act="sec" data-sec="' + sec + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    '<h2>' + esc(title) + '</h2>' +
+    '<span class="cnt">' + ar(n) + ' من ' + ar(list.length) + '</span>' +
+    '<span class="car' + (open ? ' on' : '') + '" aria-hidden="true">‹</span>' +
+    '</button>' +
+    (withEdit ? '<button class="btn ghost editb" data-act="edit">' + (App.editing ? 'تم' : 'تعديل') + '</button>' : '') +
+    '</div>';
+  if (!open) return html;
+  html += '<div class="list">';
+  if (App.editing) {
+    list.forEach(function (h) {
+      html += '<div class="row-edit" data-id="' + esc(h.id) + '">' +
+        '<input value="' + esc(h.name) + '" data-name="' + esc(h.id) + '" data-sec="' + sec + '" aria-label="اسم العادة">' +
+        '<div class="step"><button data-act="wm" data-sec="' + sec + '" data-id="' + esc(h.id) + '" aria-label="قلل">−</button><b>' + ar(h.points) + '</b><button data-act="wp" data-sec="' + sec + '" data-id="' + esc(h.id) + '" aria-label="زود">+</button></div>' +
+        '<button class="del" data-act="del" data-sec="' + sec + '" data-id="' + esc(h.id) + '">حذف</button></div>';
+    });
+    html += '<button class="add" data-act="add" data-sec="' + sec + '">+ أضف عادة</button>';
+  } else {
+    if (!list.length) html += '<div class="empty">مفيش حاجات هنا. دوس «تعديل» وأضف واحدة.</div>';
+    list.forEach(function (h) {
+      var on = !!done[h.id];
+      var tick = '<button class="tick" data-act="toggle" data-sec="' + sec + '" data-id="' + esc(h.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="علّم على ' + esc(h.name) + '"><span aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
+      var body;
+      if (sec === 'd') {
+        var label = h.kind === 'hadith' ? 'افتح حديث اليوم'
+          : h.kind === 'ayah' ? 'افتح الآية والتفسير'
+          : h.kind === 'dua' ? 'افتح دعاء اليوم'
+          : h.kind === 'counter' ? 'افتح العداد'
+          : h.kind === 'timer' ? 'افتح مؤقت التركيز'
+          : h.kind === 'cards' ? 'افتح تعبيرات النهارده'
+          : h.kind === 'prayers' ? (App.prayerHint ? App.prayerHint() : 'افتح الصلوات')
+          : '';
+        body = '<button class="open" data-act="open" data-id="' + esc(h.id) + '" data-kind="' + esc(h.kind || '') + '">' +
+          '<span class="n">' + esc(h.name) + (label ? '<small>' + label + '</small>' : '') + '</span></button>';
+      } else {
+        body = '<button class="open" data-act="toggle" data-sec="' + sec + '" data-id="' + esc(h.id) + '"><span class="n">' + esc(h.name) + '</span></button>';
+      }
+      html += '<div class="row" data-on="' + (on ? 1 : 0) + '">' + tick + body + '<span class="pts">' + ar(h.points) + '</span></div>';
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
 function homeHTML() {
   var today = new Date(), tk = key(today);
   var max = App.total(), done = App.ptsOf(tk);
@@ -168,37 +264,9 @@ function homeHTML() {
     '<div class="txt"><div class="k">نقط النهارده</div><div class="v">' +
     (max && done >= max ? 'النهارده كامل' : 'باقي ' + pts(max - done)) + '</div></div></div>';
 
-  html += '<div class="sh"><h2>خطة اليوم</h2><button class="btn ghost" data-act="edit" style="padding:6px 10px;min-height:0;font-size:13.5px;color:var(--teal)">' + (App.editing ? 'تم' : 'تعديل') + '</button></div>';
-  html += '<div class="list">';
-  if (App.editing) {
-    App.state.habits.forEach(function (h) {
-      html += '<div class="row-edit" data-id="' + esc(h.id) + '">' +
-        '<input value="' + esc(h.name) + '" data-name="' + esc(h.id) + '" aria-label="اسم العادة">' +
-        '<div class="step"><button data-act="wm" data-id="' + esc(h.id) + '" aria-label="قلل">−</button><b>' + ar(h.points) + '</b><button data-act="wp" data-id="' + esc(h.id) + '" aria-label="زود">+</button></div>' +
-        '<button class="del" data-act="del" data-id="' + esc(h.id) + '">حذف</button></div>';
-    });
-    html += '<button class="add" data-act="add">+ أضف عادة</button>';
-  } else {
-    if (!App.state.habits.length) html += '<div class="empty">مفيش عادات. دوس «تعديل» وأضف واحدة.</div>';
-    App.state.habits.forEach(function (h) {
-      var on = !!(App.state.days[tk] || {})[h.id];
-      var label = h.kind === 'hadith' ? 'افتح حديث اليوم'
-        : h.kind === 'ayah' ? 'افتح الآية والتفسير'
-        : h.kind === 'dua' ? 'افتح دعاء اليوم'
-        : h.kind === 'counter' ? 'افتح العداد'
-        : h.kind === 'timer' ? 'افتح مؤقت التركيز'
-        : h.kind === 'cards' ? 'افتح تعبيرات النهارده'
-        : h.kind === 'prayers' ? (App.prayerHint ? App.prayerHint() : 'افتح الصلوات')
-        : '';
-      html += '<div class="row" data-on="' + (on ? 1 : 0) + '">' +
-        '<button class="tick" data-act="toggle" data-id="' + esc(h.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="علّم على ' + esc(h.name) + '"><span aria-hidden="true">' + (on ? '✓' : '') + '</span></button>' +
-        '<button class="open" data-act="open" data-id="' + esc(h.id) + '" data-kind="' + esc(h.kind || '') + '">' +
-        '<span class="n">' + esc(h.name) + (label ? '<small>' + label + '</small>' : '') + '</span>' +
-        '</button>' +
-        '<span class="pts">' + ar(h.points) + '</span></div>';
-    });
-  }
-  html += '</div>';
+  html += secBlock('d', 'مهام يومية', true);
+  html += secBlock('w', 'مهام أسبوعية', false);
+  html += secBlock('m', 'مهام شهرية', false);
   html += '<p class="credit">made by ARTS</p>';
   return html;
 }
@@ -348,7 +416,13 @@ document.getElementById('app').addEventListener('click', function (e) {
   if (!t) return;
   var act = t.getAttribute('data-act');
   var id = t.getAttribute('data-id');
-  if (act === 'toggle') { App.toggle(id); return; }
+  var sec = t.getAttribute('data-sec') || 'd';
+  if (act === 'sec') {
+    if (App.editing) return;
+    App.state.open[sec] = App.state.open[sec] ? 0 : 1;
+    save(); render(); return;
+  }
+  if (act === 'toggle') { App.toggle(id, sec); return; }
   if (act === 'open') {
     var kind = t.getAttribute('data-kind');
     if (kind === 'hadith') App.go('#/hadith');
@@ -363,19 +437,26 @@ document.getElementById('app').addEventListener('click', function (e) {
   }
   if (act === 'edit') { App.editing = !App.editing; render(); return; }
   if (act === 'add') {
-    App.state.habits.push({ id: uid(), name: 'عادة جديدة', points: 1, kind: null });
+    var target = secList(sec);
+    target.push({ id: uid(), name: 'عادة جديدة', points: 1, kind: null });
     save(); render();
-    var ins = document.querySelectorAll('input[data-name]');
+    var ins = document.querySelectorAll('input[data-name][data-sec="' + sec + '"]');
     if (ins.length) { var last = ins[ins.length - 1]; last.focus(); last.select(); }
     return;
   }
   if (act === 'wp' || act === 'wm') {
-    App.state.habits.forEach(function (h) { if (h.id === id) h.points = clampPts(h.points + (act === 'wp' ? 1 : -1)); });
+    secList(sec).forEach(function (h) { if (h.id === id) h.points = clampPts(h.points + (act === 'wp' ? 1 : -1)); });
     save(); render(); return;
   }
   if (act === 'del') {
-    App.state.habits = App.state.habits.filter(function (h) { return h.id !== id; });
-    Object.keys(App.state.days).forEach(function (k) { delete App.state.days[k][id]; });
+    var st = secStore(sec);
+    if (st) {
+      st.habits = st.habits.filter(function (h) { return h.id !== id; });
+      Object.keys(st.done).forEach(function (k) { delete st.done[k][id]; });
+    } else {
+      App.state.habits = App.state.habits.filter(function (h) { return h.id !== id; });
+      Object.keys(App.state.days).forEach(function (k) { delete App.state.days[k][id]; });
+    }
     save(); render(); return;
   }
   if (act === 'export') { openSheet('export'); return; }
@@ -395,7 +476,8 @@ document.getElementById('app').addEventListener('input', function (e) {
   var el = e.target;
   if (!el.getAttribute || !el.getAttribute('data-name')) return;
   var id = el.getAttribute('data-name');
-  App.state.habits.forEach(function (h) { if (h.id === id) h.name = el.value.slice(0, 60); });
+  var sec = el.getAttribute('data-sec') || 'd';
+  secList(sec).forEach(function (h) { if (h.id === id) h.name = el.value.slice(0, 60); });
   save();
 });
 
@@ -426,7 +508,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '48';
+var APP_VER = '49';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
