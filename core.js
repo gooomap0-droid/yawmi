@@ -15,10 +15,8 @@ var DEFAULT_HABITS = [
   { id: 'sleep', name: 'أنام قبل ١٢', points: 2 },
   { id: 'water', name: '٨ كوبايات مية', points: 1 },
   { id: 'walk', name: 'مشي ٢٠ دقيقة', points: 2 },
-  { id: 'js', name: 'درس JavaScript ٢٥ دقيقة', points: 3 },
-  { id: 'code', name: '١٥ دقيقة كود بإيدي', points: 2, kind: 'timer' },
   { id: 'money', name: 'أسجل مصروفي', points: 1 },
-  { id: 'family', name: 'مكالمة ٥ دقايق مع الأهل', points: 2 },
+  { id: 'family', name: 'صلة رحم', points: 2 },
   { id: 'english', name: '٥ تعبيرات إنجليزي', points: 2, kind: 'cards' }
 ];
 
@@ -428,7 +426,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '47';
+var APP_VER = '48';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
