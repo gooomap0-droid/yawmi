@@ -397,6 +397,7 @@ function render(keepScroll) {
   if (!keepScroll) window.scrollTo(0, 0);
   if (deferred) { var b = document.getElementById('installBtn'); if (b) b.hidden = false; }
 }
+App.renderKeep = renderKeep;
 App.render = render;
 
 /* ---------- sheet ---------- */
@@ -541,7 +542,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '58';
+var APP_VER = '59';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
