@@ -427,7 +427,8 @@ App.screens.read = function () {
   var cur = App.readPage || p.start;
   cur = Math.max(p.start, Math.min(p.end, cur));
   App.readPage = cur;
-  var html = bar('ورد النهارده', 'صفحة ' + cur + ' من ' + p.start + ' إلى ' + p.end, { back: true });
+  var html = bar('ورد النهارده', 'من صفحة ' + p.start + ' إلى ' + p.end, { back: true });
+  html += '<div class="qpos">صفحة ' + (cur - p.start + 1) + ' من ' + p.size + '</div>';
   var rows = qpageRows(cur);
   if (!rows) {
     if (!App.readErr) {
