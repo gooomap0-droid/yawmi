@@ -440,7 +440,8 @@ App.screens.read = function () {
     return html;
   }
   App.readErr = false;
-  html += '<div class="mushaf"><div class="qbody">';
+  var CORN = '<svg class="qcorn" viewBox="0 0 44 44" aria-hidden="true"><path d="M42 6c0-2-2-4-4-4H10C5 2 2 5 2 10v26" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M34 10c0-1.4-1.2-2.6-2.6-2.6H16c-2.4 0-4.4 2-4.4 4.4V24" fill="none" stroke="currentColor" stroke-width=".8"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg>';
+  html += '<div class="mushaf">' + CORN.replace('qcorn', 'qcorn tl') + CORN.replace('qcorn', 'qcorn tr') + CORN.replace('qcorn', 'qcorn bl') + CORN.replace('qcorn', 'qcorn br') + '<div class="qbody">';
   var lastS = 0;
   rows.forEach(function (r) {
     var s = r[0], ay = r[1], tx = r[2];
@@ -448,11 +449,14 @@ App.screens.read = function () {
       if (lastS) html += '</p>';
       lastS = s;
       var m = (window.QS && window.QS[s]) || { n: '', c: 0, t: '' };
-      html += '<div class="qsura"><span class="nm">سورة ' + m.n + '</span>' +
-        (m.c ? '<span class="meta">' + m.t + ' · ' + m.c + ' آية</span>' : '') + '</div><p>';
+      html += '<div class="qsura"><span class="qr"></span>' +
+        (m.c ? '<span class="qmed">' + m.t + '</span>' : '') +
+        '<span class="nm">سورة ' + m.n + '</span>' +
+        (m.c ? '<span class="qmed">' + m.c + ' آية</span>' : '') +
+        '<span class="qr"></span></div><p>';
       if (s !== 1 && s !== 9) html += '<span class="qbism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span> ';
     }
-    html += '<span class="ay">' + tx + ' <span class="orn">\u06dd</span>' + ar(ay) + '</span> ';
+    html += '<span class="ay">' + tx + ' \u06dd' + ar(ay) + '</span> ';
   });
   html += '</p></div></div>';
   html += '<div class="btns two">' +
