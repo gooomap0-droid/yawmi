@@ -36,7 +36,7 @@ function pad(n) { return (n < 10 ? '0' : '') + n; }
 
 /* ---------- theme ---------- */
 function applyTheme() {
-  var mode = App.state.theme || 'auto';
+  var mode = App.state.theme || 'light';
   var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   var meta = document.querySelector('meta[name="theme-color"]');
@@ -45,14 +45,14 @@ function applyTheme() {
 App.applyTheme = applyTheme;
 if (window.matchMedia) {
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
-  var onChange = function () { if ((App.state.theme || 'auto') === 'auto') { applyTheme(); App.render(); } };
+  var onChange = function () { if ((App.state.theme || 'light') === 'auto') { applyTheme(); App.render(); } };
   if (mq.addEventListener) mq.addEventListener('change', onChange);
   else if (mq.addListener) mq.addListener(onChange);
 }
 applyTheme();
 
 App.screens.settings = function () {
-  var mode = App.state.theme || 'auto';
+  var mode = App.state.theme || 'light';
   var html = bar('الإعدادات', 'الشكل والمواقيت والبيانات');
   html += '<div class="sh"><h2>الوضع الليلي</h2></div><div class="card pad">' +
     '<div class="seg">' +
@@ -90,7 +90,7 @@ App.screens.settings = function () {
   return html;
 };
 App.actions['theme'] = function (t) {
-  App.state.theme = t.getAttribute('data-mode') || 'auto';
+  App.state.theme = t.getAttribute('data-mode') || 'light';
   App.save(); applyTheme(); App.render();
 };
 
