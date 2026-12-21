@@ -283,3 +283,19 @@ body.with-bar #app{padding-bottom:86px}
 
 /* quiet credit line */
 .credit{text-align:center;color:var(--muted);font-size:11.5px;letter-spacing:.2px;margin:20px 0 4px;opacity:.8;direction:ltr;unicode-bidi:isolate}
+
+/* ---------- mushaf reader ---------- */
+@font-face{font-family:'Amiri Quran';src:url('fonts/AmiriQuran.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+.mushaf{background:#fdf9ef;border:1px solid #e2d6ba;border-radius:14px;padding:14px 12px;margin-top:14px}
+.mushaf .qbody{font-family:'Amiri Quran',serif;font-size:21px;line-height:2.2;text-align:justify;direction:rtl;color:#1e1a16}
+.mushaf .qbody p{margin:0 0 10px;text-align:justify}
+.mushaf .orn{font-size:.9em;margin:0 2px}
+.qsura{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #d9c8a1;background:#f6efdd;border-radius:10px;padding:8px 10px;margin:10px 0 12px}
+.qsura .nm{font-family:'Amiri Quran',serif;font-size:19px;color:#3a3020}
+.qsura .meta{font-size:11px;color:#6f6247}
+.qbism{display:block;text-align:center;margin:2px 0 8px}
+[data-theme="dark"] .mushaf{background:#171614;border-color:#3a352d}
+[data-theme="dark"] .mushaf .qbody{color:#efe9dd}
+[data-theme="dark"] .qsura{background:#221f1a;border-color:#3f382c}
+[data-theme="dark"] .qsura .nm{color:#efe9dd}
+[data-theme="dark"] .qsura .meta{color:#a99e86}

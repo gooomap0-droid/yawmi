@@ -1,5 +1,5 @@
 /* يومي — offline shell */
-var CACHE = 'yawmi-v12';
+var CACHE = 'yawmi-v13';
 var ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,9 @@ var ASSETS = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
+  './quran/surahs.js',
+  './fonts/AmiriQuran.ttf'
 ];
 
 self.addEventListener('install', function (event) {
@@ -49,6 +51,7 @@ self.addEventListener('fetch', function (event) {
         caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
         return res;
       }).catch(function () {
+        if (req.url.indexOf('/quran/') !== -1) return new Response('', { status: 504, statusText: 'offline' });
         return caches.match('./index.html');
       });
     })

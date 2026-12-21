@@ -359,7 +359,8 @@ App.screens.khatma = function () {
       '<div class="kv"><span>ورد النهارده</span><b>' + (p.size > 0 ? 'من صفحة ' + p.start + ' إلى ' + p.end : '—') + '</b></div>' +
       '<div class="kv"><span>تقدمك في الورد</span><b>' + p.done + ' من ' + p.size + ' صفحات</b></div>' +
       (p.remaining > 0
-        ? '<div class="btns"><button class="btn primary block" data-act="kdone">خلصت ورد النهارده</button></div>'
+        ? '<div class="btns"><button class="btn block" data-act="kopen">افتح ورد النهارده واقرا</button></div>' +
+        '<div class="btns"><button class="btn primary block" data-act="kdone">خلصت ورد النهارده</button></div>'
         : '<div class="btns"><button class="btn block" disabled>خلصت ورد النهارده</button></div>' +
           '<div class="hint" style="text-align:center;margin-top:8px">ورد النهارده خلص، تقبل الله. بكرة ورد جديد لوحده.</div>') +
       '</div>';
@@ -394,6 +395,80 @@ App.actions['kundo'] = function () {
   if (!s.log[k]) delete s.log[k];
   App.save(); App.render();
 };
+
+
+/* ---------- quran reader ---------- */
+var QCH = 10, QMEM = {};
+function qchunkOf(page) { return Math.ceil(page / QCH); }
+function qfile(c) { return 'quran/p' + ('00' + c).slice(-3) + '.js'; }
+function qensure(page) {
+  var c = qchunkOf(page);
+  if (QMEM[c]) return Promise.resolve(QMEM[c]);
+  return new Promise(function (res, rej) {
+    var sc = document.createElement('script');
+    sc.src = qfile(c);
+    sc.onload = function () {
+      var d = window.QP && window.QP[c];
+      if (d) { QMEM[c] = d; res(d); } else { rej(new Error('empty')); }
+    };
+    sc.onerror = function () { rej(new Error('net')); };
+    document.head.appendChild(sc);
+  });
+}
+function qpageRows(page) { var d = QMEM[qchunkOf(page)]; return d ? d[(page - 1) % QCH] : null; }
+App.readPage = 0; App.readErr = false;
+
+App.screens.read = function () {
+  var p = khatmaPortion();
+  if (!p.size) {
+    return bar('ورد النهارده', '', { back: true }) +
+      '<div class="card pad center"><div class="hint">مفيش ورد مفتوح دلوقتي. زوّد «صفحات في اليوم» في خطة الختمة.</div></div>';
+  }
+  var cur = App.readPage || p.start;
+  cur = Math.max(p.start, Math.min(p.end, cur));
+  App.readPage = cur;
+  var html = bar('ورد النهارده', 'صفحة ' + cur + ' من ' + p.start + ' إلى ' + p.end, { back: true });
+  var rows = qpageRows(cur);
+  if (!rows) {
+    if (!App.readErr) {
+      qensure(cur).then(function () { App.readErr = false; App.render(); }, function () { App.readErr = true; App.render(); });
+    }
+    html += '<div class="card pad center"><div class="hint">' +
+      (App.readErr ? 'الصفحة محتاجة نت أول مرة عشان تتنزّل، وبعد كده بتتخزن وتشتغل من غير نت.' : 'بيتحمّل…') + '</div>' +
+      (App.readErr ? '<div class="btns"><button class="btn" data-act="qretry">جرّب تاني</button></div>' : '') + '</div>';
+    return html;
+  }
+  App.readErr = false;
+  html += '<div class="mushaf"><div class="qbody">';
+  var lastS = 0;
+  rows.forEach(function (r) {
+    var s = r[0], ay = r[1], tx = r[2];
+    if (s !== lastS) {
+      if (lastS) html += '</p>';
+      lastS = s;
+      var m = (window.QS && window.QS[s]) || { n: '', c: 0, t: '' };
+      html += '<div class="qsura"><span class="nm">سورة ' + m.n + '</span>' +
+        (m.c ? '<span class="meta">' + m.t + ' · ' + m.c + ' آية</span>' : '') + '</div><p>';
+      if (s !== 1 && s !== 9) html += '<span class="qbism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span> ';
+    }
+    html += '<span class="ay">' + tx + ' <span class="orn">\u06dd</span>' + ar(ay) + '</span> ';
+  });
+  html += '</p></div></div>';
+  html += '<div class="btns two">' +
+    '<button class="btn" data-act="qprev"' + (cur <= p.start ? ' disabled' : '') + '>الصفحة اللي فاتت</button>' +
+    '<button class="btn" data-act="qnext"' + (cur >= p.end ? ' disabled' : '') + '>الصفحة اللي جاية</button></div>';
+  if (cur >= p.end) {
+    html += p.remaining > 0
+      ? '<div class="btns"><button class="btn primary block" data-act="kdone">خلصت ورد النهارده</button></div>'
+      : '<div class="card pad center" style="margin-top:14px"><div class="hint">ورد النهارده خلص، تقبل الله. بكرة ورد جديد لوحده.</div></div>';
+  }
+  html += '<p class="note">مصحف المدينة، 604 صفحة. الصفحة اللي بتفتحها بتتخزن على الجهاز، فمش بتتنزّل تاني.</p>';
+  return html;
+};
+App.actions['kopen'] = function () { var p = khatmaPortion(); App.readPage = p.start; App.readErr = false; App.go('#/read'); };
+App.actions['qprev'] = function () { var p = khatmaPortion(); App.readPage = Math.max(p.start, (App.readPage || p.start) - 1); App.render(); };
+App.actions['qnext'] = function () { var p = khatmaPortion(); App.readPage = Math.min(p.end, (App.readPage || p.start) + 1); App.render(); };
+App.actions['qretry'] = function () { App.readErr = false; App.render(); };
 
 /* ---------- weekly share image ---------- */
 function weekData() {
