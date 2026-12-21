@@ -11,6 +11,7 @@ var DEFAULT_HABITS = [
   { id: 'quran', name: 'آية وتفسير', points: 2, kind: 'ayah' },
   { id: 'istighfar', name: '١٠٠ استغفار', points: 1, kind: 'counter' },
   { id: 'dua', name: 'دعاء اليوم', points: 1, kind: 'dua' },
+  { id: 'adhkar', name: 'أذكار الصباح والمساء', points: 3, kind: 'adhkar' },
   { id: 'prayers', name: 'الصلوات الخمس', points: 3, kind: 'prayers' },
   { id: 'sleep', name: 'أنام قبل ١٢', points: 2 },
   { id: 'water', name: '٨ كوبايات مية', points: 1 },
@@ -90,7 +91,7 @@ function load() {
       if (d && Array.isArray(d.habits) && d.habits.length && d.days) return normalize(d);
     }
   } catch (e) {}
-  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, prayers: { cfg: {}, log: {} }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
+  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
 }
 function normalize(d) {
   return {
@@ -110,7 +111,8 @@ function normalize(d) {
     theme: d.theme === 'dark' || d.theme === 'light' || d.theme === 'auto' ? d.theme : 'light',
     week: normSec(d.week, DEFAULT_WEEK),
     month: normSec(d.month, DEFAULT_MONTH),
-    open: { d: d.open && d.open.d ? 1 : 0, w: d.open && d.open.w ? 1 : 0, m: d.open && d.open.m ? 1 : 0 }
+    open: { d: d.open && d.open.d ? 1 : 0, w: d.open && d.open.w ? 1 : 0, m: d.open && d.open.m ? 1 : 0 },
+    adhkar: d.adhkar && typeof d.adhkar === 'object' ? d.adhkar : {}
   };
 }
 /* add new built-in habits to older saved data, once */
@@ -118,6 +120,14 @@ function migrate(st) {
   st.habits.forEach(function (h) {
     if (h.id === 'english' && h.kind === 'cards' && /كلمات/.test(h.name || '')) h.name = '٥ تعبيرات إنجليزي';
   });
+  st.habits.forEach(function (h) { if (h.name === 'صلة رحم') h.name = 'صلة رحم بالهاتف'; });
+  var hasAdh = st.habits.some(function (h) { return h.kind === 'adhkar'; });
+  if (!hasAdh) {
+    var ha = { id: 'adhkar', name: 'أذكار الصباح والمساء', points: 3, kind: 'adhkar' };
+    var atd = -1;
+    st.habits.forEach(function (x, i) { if (x.kind === 'dua') atd = i; });
+    if (atd >= 0) st.habits.splice(atd + 1, 0, ha); else st.habits.push(ha);
+  }
   var has = st.habits.some(function (h) { return h.kind === 'prayers'; });
   if (!has) {
     var h = { id: 'prayers', name: 'الصلوات الخمس', points: 3, kind: 'prayers' };
@@ -135,6 +145,7 @@ function prune() {
   Object.keys(App.state.week.done).forEach(function (k) { if (k < min) delete App.state.week.done[k]; });
   var mmin = min.slice(0, 7);
   Object.keys(App.state.month.done).forEach(function (k) { if (k < mmin) delete App.state.month.done[k]; });
+  Object.keys(App.state.adhkar || {}).forEach(function (k) { if (k < min) delete App.state.adhkar[k]; });
 }
 function save() {
   prune();
@@ -231,6 +242,7 @@ function secBlock(sec, title, withEdit) {
         var label = h.kind === 'hadith' ? 'افتح حديث اليوم'
           : h.kind === 'ayah' ? 'افتح الآية والتفسير'
           : h.kind === 'dua' ? 'افتح دعاء اليوم'
+          : h.kind === 'adhkar' ? 'افتح أذكار الصباح والمساء'
           : h.kind === 'counter' ? 'افتح العداد'
           : h.kind === 'timer' ? 'افتح مؤقت التركيز'
           : h.kind === 'cards' ? 'افتح تعبيرات النهارده'
@@ -428,6 +440,7 @@ document.getElementById('app').addEventListener('click', function (e) {
     if (kind === 'hadith') App.go('#/hadith');
     else if (kind === 'ayah') App.go('#/ayah');
     else if (kind === 'dua') App.go('#/dua');
+    else if (kind === 'adhkar') App.go('#/adhkar');
     else if (kind === 'counter') App.go('#/counter/' + id);
     else if (kind === 'timer') App.go('#/timer');
     else if (kind === 'cards') App.go('#/cards');
@@ -508,7 +521,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '51';
+var APP_VER = '52';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
