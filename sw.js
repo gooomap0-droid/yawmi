@@ -1,5 +1,5 @@
 /* يومي — offline shell */
-var CACHE = 'yawmi-v10';
+var CACHE = 'yawmi-v12';
 var ASSETS = [
   './',
   './index.html',
