@@ -448,12 +448,15 @@ App.screens.read = function () {
       if (lastS) html += '</p>';
       lastS = s;
       var m = (window.QS && window.QS[s]) || { n: '', c: 0, t: '' };
-      html += '<div class="qsura">' +
-        (m.c ? '<span class="qmed"><i>' + m.t + '</i></span>' : '') +
-        '<span class="qcart"><span class="nm">سُورَةُ ' + m.n + '</span></span>' +
-        (m.c ? '<span class="qmed"><i>آياتها ' + ar(m.c) + '</i></span>' : '') +
-        '</div><p>';
-      if (s !== 1 && s !== 9) html += '<span class="qbism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span> ';
+      if (ay === 1) {
+        html += '<div class="qsura">' +
+          (m.c ? '<span class="qmed"><i>' + m.t + '</i></span>' : '') +
+          '<span class="qcart"><span class="nm">سُورَةُ ' + m.n + '</span></span>' +
+          (m.c ? '<span class="qmed"><i>آياتها ' + ar(m.c) + '</i></span>' : '') +
+          '</div>';
+        if (s !== 1 && s !== 9) html += '<div class="qbism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+      }
+      html += '<p>';
     }
     html += '<span class="ay">' + tx + ' <span class="orn">' + ar(ay) + '</span></span> ';
   });
