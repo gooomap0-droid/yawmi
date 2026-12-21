@@ -146,12 +146,12 @@ function bar(title, sub, opts) {
   opts = opts || {};
   var right = opts.chip || '';
   var left = opts.back ? '<button class="back" data-act="back" aria-label="رجوع">›</button>' : '';
-  var me = opts.me ? '<button class="me" data-act="meface" aria-label="صورة ARTS"><img src="arts-face.jpg" alt=""></button><span class="madeby">made by ARTS</span>' : '';
-  return '<div class="bar">' + (opts.back ? left : '') +
-    '<div class="grow">' + (opts.me
-      ? '<div class="titlerow"><h1>' + esc(title) + '</h1>' + me + '</div>'
-      : '<h1>' + esc(title) + '</h1>') + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' +
-    right + '</div>';
+  var me = '<button class="me" data-act="meface" aria-label="صورة ARTS"><img src="arts-face.jpg" alt=""></button><span class="madeby">made by ARTS</span>';
+  var head = opts.me
+    ? '<div class="grow idhead"><div class="idrow">' + me + '</div>' +
+      '<div class="subrow"><h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>'
+    : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
+  return '<div class="bar">' + (opts.back ? left : '') + head + right + '</div>';
 }
 
 function homeHTML() {
@@ -428,7 +428,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '41';
+var APP_VER = '43';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
