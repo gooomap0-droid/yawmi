@@ -325,10 +325,10 @@ function adhkarIndex() {
   [['m', 'أذكار الصباح', 'الصبح', m], ['e', 'أذكار المساء', 'بعد العصر', e]].forEach(function (x) {
     var full = x[3].total && x[3].done >= x[3].total;
     html += '<button class="adhsec' + (x[0] === 'e' ? ' eve' : '') + (full ? ' full' : '') + '" data-act="go" data-to="#/adhkar/' + x[0] + '">' +
-      '<span class="adhsec-t">' + x[1] + '</span>' +
-      '<span class="adhsec-s">' + x[2] + '</span>' +
-      '<span class="adhsec-n">' + x[3].total + ' ذكر</span>' +
-      '<span class="adhsec-p">' + (full ? 'خلص ✓' : 'تم ' + x[3].done + ' من ' + x[3].total) + '</span>' +
+      '<span class="adhsec-main"><span class="adhsec-t">' + x[1] + '</span>' +
+      '<span class="adhsec-s">' + x[2] + '</span></span>' +
+      '<span class="adhsec-side"><span class="adhsec-n">' + x[3].total + ' ذكر</span>' +
+      '<span class="adhsec-p">' + (full ? 'خلص ✓' : 'تم ' + x[3].done + ' من ' + x[3].total) + '</span></span>' +
       '</button>';
   });
   html += '</div>';
@@ -370,6 +370,8 @@ function adhkarRead(part, id, list, st, full) {
   list.forEach(function (it, i) { if (it.id === id) idx = i; });
   if (idx < 0) return adhkarIndex();
   var it = list[idx];
+  var tail = it.t.slice(-30);
+  var showCount = !(tail.indexOf('مرات') >= 0 || tail.indexOf('مرة') >= 0);
   var left = adhkarLeft(part, it);
   var pct = it.n ? Math.round(((it.n - left) / it.n) * 100) : 100;
   var R = 27, C = 2 * Math.PI * R;
@@ -383,7 +385,7 @@ function adhkarRead(part, id, list, st, full) {
   html += '<button class="mushaf' + (left === 0 ? ' on' : '') + '" data-act="adhcount" data-part="' + part + '" data-id="' + esc(it.id) + '">' +
     '<span class="mushaf-t">' + esc(it.t) + '</span>' +
     '<span class="mushaf-rule"></span>' +
-    '<span class="mushaf-c">' + adhkarCount(it.n) + '</span>' +
+    (showCount ? '<span class="mushaf-c">' + adhkarCount(it.n) + '</span>' : '') +
     '<span class="mushaf-ref">حصن المسلم ' + ar(it.ref) + (it.q ? ' · ' + it.q : '') + '</span>' +
     '</button>';
   html += '<div class="adhbar">' +
