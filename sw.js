@@ -1,5 +1,5 @@
 /* يومي — offline shell */
-var CACHE = 'yawmi-v22';
+var CACHE = 'yawmi-v23';
 var ASSETS = [
   './',
   './index.html',
@@ -40,9 +40,34 @@ self.addEventListener('activate', function (event) {
   );
 });
 
+function isShell(url) {
+  var u = url.split('?')[0];
+  return /\/(index\.html|styles\.css|core\.js|screens\.js|features\.js|deck\.js|content\.js|prayers\.js|manifest\.webmanifest)$/.test(u);
+}
+
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
+
+  // shell + navigation: network first, so a new build lands on the next open
+  if (req.mode === 'navigate' || isShell(req.url)) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' }).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+          return hit || caches.match('./index.html');
+        });
+      })
+    );
+    return;
+  }
+
+  // quran chunks, font, icons: cache first
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;

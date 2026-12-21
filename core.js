@@ -407,8 +407,46 @@ window.addEventListener('appinstalled', function () { deferred = null; var b = d
 document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 window.addEventListener('hashchange', render);
 
+var APP_VER = '23';
+function yawmiHardRefresh() {
+  try {
+    if (sessionStorage.getItem('yawmi-refresh') === '1') return;
+    sessionStorage.setItem('yawmi-refresh', '1');
+  } catch (e) {}
+  var jobs = [];
+  if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+    jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+      return Promise.all(rs.map(function (r) { return r.unregister(); }));
+    }));
+  }
+  if (window.caches && caches.keys) {
+    jobs.push(caches.keys().then(function (ks) {
+      return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+    }));
+  }
+  Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+}
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      reg.update().catch(function () {});
+    }).catch(function () {});
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      try { if (sessionStorage.getItem('yawmi-refresh') === '1') return; } catch (e) {}
+      yawmiHardRefresh();
+    });
+    // version probe: if the deployed build is newer than this one, drop the cache once and reload
+    fetch('sw.js?probe=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = /yawmi-v(\d+)/.exec(t);
+      if (m && m[1] !== APP_VER) yawmiHardRefresh();
+      else setTimeout(function () { try { sessionStorage.removeItem('yawmi-refresh'); } catch (e) {} }, 4000);
+    }).catch(function () {});
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); }).catch(function () {});
+    }
+  });
 }
 
 document.addEventListener('DOMContentLoaded', function () { render(); });
