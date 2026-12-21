@@ -339,17 +339,17 @@ App.screens.khatma = function () {
   var days = s.perDay ? Math.ceil(left / s.perDay) : 0;
   var fin = daysAgo(-days);
   var pct = read / TOTAL_PAGES;
-  var html = bar('خطة الختمة', 'القرآن ٦٠٤ صفحة');
+  var html = bar('خطة الختمة', 'القرآن 604 صفحة');
   html += '<div class="card pad center">' +
-    '<div class="clock small">' + ar(read) + '<span class="of2"> / ' + ar(TOTAL_PAGES) + '</span></div>' +
+    '<div class="clock small">' + read + '<span class="of2"> / ' + TOTAL_PAGES + '</span></div>' +
     '<div class="cbar"><span style="width:' + (pct * 100).toFixed(1) + '%"></span></div>' +
-    '<div class="hint">' + (left === 0 ? 'خلصت الختمة، تقبل الله' : 'فاضل ' + ar(left) + ' صفحة') + '</div></div>';
+    '<div class="hint">' + (left === 0 ? 'خلصت الختمة، تقبل الله' : 'فاضل ' + left + ' صفحة') + '</div></div>';
   html += '<div class="card pad"><div class="kv"><span>صفحات في اليوم</span>' +
-    '<span class="step2"><button data-act="kminus">−</button><b>' + ar(s.perDay) + '</b><button data-act="kplus">+</button></span></div>' +
-    '<div class="kv"><span>لو مشيت كده تخلص</span><b>' + (left === 0 ? 'خلصت' : dayName(fin) + ' ' + ar(fin.getDate()) + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][fin.getMonth()]) + '</b></div>' +
-    '<div class="kv"><span>النهارده</span><b>' + ar(s.log[tk()] || 0) + ' صفحة</b></div></div>';
+    '<span class="step2"><button data-act="kminus">−</button><b>' + s.perDay + '</b><button data-act="kplus">+</button></span></div>' +
+    '<div class="kv"><span>لو مشيت كده تخلص</span><b>' + (left === 0 ? 'خلصت' : dayName(fin) + ' ' + fin.getDate() + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][fin.getMonth()]) + '</b></div>' +
+    '<div class="kv"><span>النهارده</span><b>' + (s.log[tk()] || 0) + ' صفحة</b></div></div>';
   html += '<div class="btns two"><button class="btn" data-act="kadd" data-n="1">+ صفحة</button>' +
-    '<button class="btn" data-act="kadd" data-n="5">+ ٥ صفحات</button></div>' +
+    '<button class="btn" data-act="kadd" data-n="5">+ 5 صفحات</button></div>' +
     '<div class="btns"><button class="btn ghost" data-act="kundo">رجّع صفحة</button></div>';
   html += '<p class="note">العدّاد بيسجل اللي قرأته النهارده، وبيتحفظ لوحده. المشروع ده تقديري، مش وعد.</p>';
   return html;
@@ -358,7 +358,7 @@ App.actions['kplus'] = function () { var s = K(); s.perDay = Math.min(40, s.perD
 App.actions['kminus'] = function () { var s = K(); s.perDay = Math.max(1, s.perDay - 1); App.save(); App.render(); };
 App.actions['kadd'] = function (t) {
   var n = +t.getAttribute('data-n') || 1, s = K(), k = tk();
-  s.log[k] = (s.log[k] || 0) + n; App.save(); App.render(); App.toast('اتسجلت ' + ar(n) + ' صفحة');
+  s.log[k] = (s.log[k] || 0) + n; App.save(); App.render(); App.toast('اتسجلت ' + n + ' صفحة');
 };
 App.actions['kundo'] = function () {
   var s = K(), k = tk();
