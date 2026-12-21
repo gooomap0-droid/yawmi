@@ -313,9 +313,13 @@ App.screens.adhkar = function (arg) {
   var list = part === 'e' ? D.evening : D.morning;
   var done = 0;
   list.forEach(function (it) { if (adhkarLeft(part, it) === 0) done++; });
-  var html = bar('أذكار الصباح والمساء', done >= list.length && list.length
-    ? 'خلصت ' + (part === 'e' ? 'أذكار المساء' : 'أذكار الصباح')
-    : ar(done) + ' من ' + ar(list.length));
+  var full = done >= list.length && list.length;
+  var html = '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
+    '<div class="grow"><h1>أذكار الصباح والمساء</h1><div class="sub">' +
+    (full
+      ? '<span class="adhpill done">خلصت ' + (part === 'e' ? 'أذكار المساء' : 'أذكار الصباح') + '</span>'
+      : '<span class="adhpill">تم ' + ar(done) + ' من ' + ar(list.length) + '</span>') +
+    '</div></div></div>';
   html += '<div class="seg adhseg">' +
     '<button class="segbtn" data-act="go" data-to="#/adhkar/m" data-on="' + (part === 'm' ? 1 : 0) + '">صباح</button>' +
     '<button class="segbtn" data-act="go" data-to="#/adhkar/e" data-on="' + (part === 'e' ? 1 : 0) + '">مساء</button>' +
