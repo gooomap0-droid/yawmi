@@ -286,11 +286,11 @@ body.with-bar #app{padding-bottom:86px}
 
 /* ---------- mushaf reader ---------- */
 @font-face{font-family:'Amiri Quran';src:url('fonts/AmiriQuran.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-.mushaf{position:relative;background:#fbf6e9;border:2px solid #3f3423;border-radius:2px;padding:10px 9px;margin-top:10px}
-.mushaf:after{content:'';position:absolute;inset:4px;border:1px solid #8a6f3c;border-radius:1px;pointer-events:none}
+.mushaf{position:relative;background:#fbf6e9;border:1px solid #8a6f3c;border-radius:2px;padding:10px 9px;margin-top:10px}
+.mushaf:after{content:'';position:absolute;inset:4px;border:1px solid #c6ae79;border-radius:1px;pointer-events:none}
 .mushaf .qbody{position:relative;z-index:1;font-family:'Amiri Quran',serif;font-size:22px;line-height:2.02;text-align:justify;direction:rtl;color:#191512;padding:6px 2px}
 .mushaf .qbody p{margin:0 0 4px;text-align:justify}
-.orn{display:inline-flex;align-items:center;justify-content:center;width:1.16em;height:1.16em;margin:0 .16em;vertical-align:-.2em;font-family:'Amiri Quran',serif;font-size:.56em;line-height:1;color:#fbf6e9;background:#a8863f;
+.orn{display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;margin:0 .18em;vertical-align:-.26em;font-family:'Amiri Quran',serif;font-size:.6em;line-height:1;color:#fbf6e9;background:#a8863f;
   clip-path:polygon(50% 0%,62% 16%,82% 16%,82% 36%,100% 50%,82% 64%,82% 84%,62% 84%,50% 100%,38% 84%,18% 84%,18% 64%,0% 50%,18% 36%,18% 16%,38% 16%)}
 .qsura{display:flex;align-items:center;gap:6px;margin:8px 0 10px;padding:5px 6px;background:#f3e7c8;border-top:2px solid #3f3423;border-bottom:2px solid #3f3423;box-shadow:inset 0 0 0 1px #8a6f3c}
 .qcart{flex:1;text-align:center;background:#fbf6e9;border:1px solid #8a6f3c;border-radius:999px;padding:3px 10px;box-shadow:inset 0 0 0 2px #f3e7c8,inset 0 0 0 3px #b9a06a}
