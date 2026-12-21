@@ -292,7 +292,7 @@ App.actions['reset'] = function (t) {
   setCount(id, 0, true);
 };
 
-/* ---------------- adhkar: morning / evening ---------------- */
+/* ---------------- adhkar: index, section, reading page ---------------- */
 function adhkarData() { return window.YAWMI_ADHKAR || { morning: [], evening: [] }; }
 function adhkarDay() {
   var k = App.key(new Date());
@@ -306,19 +306,46 @@ function adhkarLeft(part, it) {
   var d = adhkarDay(), v = d[part][it.id];
   return typeof v === 'number' ? v : it.n;
 }
-App.screens.adhkar = function (arg) {
-  var D = adhkarData();
-  var hour = new Date().getHours();
-  var part = arg === 'e' || arg === 'm' ? arg : (hour >= 15 ? 'e' : 'm');
-  var list = part === 'e' ? D.evening : D.morning;
-  var done = 0;
-  list.forEach(function (it) { if (adhkarLeft(part, it) === 0) done++; });
-  var full = done >= list.length && list.length;
+function adhkarList(part) { var D = adhkarData(); return part === 'e' ? D.evening : D.morning; }
+function adhkarName(part) { return part === 'e' ? 'أذكار المساء' : 'أذكار الصباح'; }
+function adhkarDone(part) {
+  var l = adhkarList(part), n = 0;
+  l.forEach(function (it) { if (adhkarLeft(part, it) === 0) n++; });
+  return { done: n, total: l.length };
+}
+function adhkarCount(n) {
+  return n === 1 ? 'مرة واحدة' : n === 2 ? 'مرتين' : n === 3 ? 'ثلاث مرات' : n === 4 ? 'أربع مرات'
+    : n === 7 ? 'سبع مرات' : n === 10 ? 'عشر مرات' : n === 100 ? 'مئة مرة' : ar(n) + ' مرات';
+}
+function adhkarIndex() {
+  var m = adhkarDone('m'), e = adhkarDone('e');
   var html = '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
-    '<div class="grow"><h1>أذكار الصباح والمساء</h1><div class="sub">' +
-    (full
-      ? '<span class="adhpill done">خلصت ' + (part === 'e' ? 'أذكار المساء' : 'أذكار الصباح') + '</span>'
-      : '<span class="adhpill">تم ' + done + ' من ' + list.length + '</span>') +
+    '<div class="grow"><h1>الأذكار</h1><div class="sub">تم ' + (m.done + e.done) + ' من ' + (m.total + e.total) + '</div></div></div>';
+  html += '<div class="adhgrid">';
+  [['m', 'أذكار الصباح', 'الصبح', m], ['e', 'أذكار المساء', 'بعد العصر', e]].forEach(function (x) {
+    var full = x[3].total && x[3].done >= x[3].total;
+    html += '<button class="adhsec' + (x[0] === 'e' ? ' eve' : '') + (full ? ' full' : '') + '" data-act="go" data-to="#/adhkar/' + x[0] + '">' +
+      '<span class="adhsec-t">' + x[1] + '</span>' +
+      '<span class="adhsec-s">' + x[2] + '</span>' +
+      '<span class="adhsec-n">' + x[3].total + ' ذكر</span>' +
+      '<span class="adhsec-p">' + (full ? 'خلص ✓' : 'تم ' + x[3].done + ' من ' + x[3].total) + '</span>' +
+      '</button>';
+  });
+  html += '</div>';
+  html += '<p class="note">النصوص منقولة حرفيًا من حصن المسلم. افتح القسم ودوس على الذكر لقراءته وعدّه.</p>';
+  return html;
+}
+App.screens.adhkar = function (arg, arg2) {
+  var part = arg === 'e' || arg === 'm' ? arg : null;
+  if (!part) return adhkarIndex();
+  var list = adhkarList(part);
+  var st = adhkarDone(part);
+  var full = st.total && st.done >= st.total;
+  if (arg2) return adhkarRead(part, arg2, list, st, full);
+  var html = '<div class="bar"><button class="back" data-act="go" data-to="#/adhkar" aria-label="رجوع">›</button>' +
+    '<div class="grow"><h1>' + adhkarName(part) + '</h1><div class="sub">' +
+    (full ? '<span class="adhpill done">خلصت ' + adhkarName(part) + '</span>'
+      : '<span class="adhpill">تم ' + st.done + ' من ' + st.total + '</span>') +
     '</div></div></div>';
   html += '<div class="seg adhseg">' +
     '<button class="segbtn" data-act="go" data-to="#/adhkar/m" data-on="' + (part === 'm' ? 1 : 0) + '">صباح</button>' +
@@ -327,35 +354,66 @@ App.screens.adhkar = function (arg) {
   html += '<div class="list adhlist">';
   list.forEach(function (it) {
     var left = adhkarLeft(part, it);
-    var badge = left === 0 ? 'خلص ✓'
-      : it.n > 1 ? 'باقي ' + ar(left) + ' من ' + ar(it.n)
-      : 'مرة واحدة';
-    html += '<button class="adhtap' + (left === 0 ? ' on' : '') + '" data-act="adhtap" data-part="' + part + '" data-id="' + esc(it.id) + '">' +
+    var badge = left === 0 ? 'خلص ✓' : it.n > 1 ? 'باقي ' + ar(left) + ' من ' + ar(it.n) : 'مرة واحدة';
+    html += '<button class="adhtap' + (left === 0 ? ' on' : '') + '" data-act="go" data-to="#/adhkar/' + part + '/' + encodeURIComponent(it.id) + '">' +
       '<span class="adht">' + esc(it.t) + '</span>' +
       '<span class="adhmeta"><span class="adhcnt">' + badge + '</span>' +
       '<span class="adhref">حصن المسلم ' + ar(it.ref) + (it.q ? ' · ' + it.q : '') + '</span></span>' +
       '</button>';
   });
   html += '</div>';
-  html += '<p class="note">النصوص منقولة حرفيًا من حصن المسلم، والعدد المكتوب على كل ذكر هو عدد مراته في المصدر. دوس على الذكر بعد كل مرة.</p>';
+  html += '<p class="note">النصوص منقولة حرفيًا من حصن المسلم، والعدد المكتوب على كل ذكر هو عدد مراته في المصدر.</p>';
   return html;
 };
-App.actions['adhtap'] = function (t) {
+function adhkarRead(part, id, list, st, full) {
+  var idx = -1;
+  list.forEach(function (it, i) { if (it.id === id) idx = i; });
+  if (idx < 0) return adhkarIndex();
+  var it = list[idx];
+  var left = adhkarLeft(part, it);
+  var pct = it.n ? Math.round(((it.n - left) / it.n) * 100) : 100;
+  var R = 27, C = 2 * Math.PI * R;
+  var dash = (C * pct / 100).toFixed(1);
+  var prev = idx > 0 ? list[idx - 1].id : null;
+  var next = idx < list.length - 1 ? list[idx + 1].id : null;
+  var html = '<div class="adhread">';
+  html += '<div class="bar"><button class="back" data-act="go" data-to="#/adhkar/' + part + '" aria-label="رجوع">›</button>' +
+    '<div class="grow"><h1>' + adhkarName(part) + '</h1><div class="sub"><span class="adhpill">' +
+    (idx + 1) + ' من ' + list.length + '</span></div></div></div>';
+  html += '<button class="mushaf' + (left === 0 ? ' on' : '') + '" data-act="adhcount" data-part="' + part + '" data-id="' + esc(it.id) + '">' +
+    '<span class="mushaf-t">' + esc(it.t) + '</span>' +
+    '<span class="mushaf-rule"></span>' +
+    '<span class="mushaf-c">' + adhkarCount(it.n) + '</span>' +
+    '<span class="mushaf-ref">حصن المسلم ' + ar(it.ref) + (it.q ? ' · ' + it.q : '') + '</span>' +
+    '</button>';
+  html += '<div class="adhbar">' +
+    (prev ? '<button class="adharr" data-act="go" data-to="#/adhkar/' + part + '/' + encodeURIComponent(prev) + '" aria-label="السابق">‹</button>'
+      : '<span class="adharr off">‹</span>') +
+    '<button class="adhbig' + (left === 0 ? ' on' : '') + '" data-act="adhcount" data-part="' + part + '" data-id="' + esc(it.id) + '">' +
+    '<svg viewBox="0 0 64 64" class="adhring"><circle cx="32" cy="32" r="' + R + '" class="bgc"></circle>' +
+    '<circle cx="32" cy="32" r="' + R + '" class="fgc" stroke-dasharray="' + dash + ' ' + C.toFixed(1) + '"></circle></svg>' +
+    '<span class="adhn">' + (left === 0 ? '✓' : ar(left)) + '</span>' +
+    '</button>' +
+    (next ? '<button class="adharr" data-act="go" data-to="#/adhkar/' + part + '/' + encodeURIComponent(next) + '" aria-label="التالي">›</button>'
+      : '<span class="adharr off">›</span>') +
+    '</div>';
+  html += '</div>';
+  return html;
+}
+App.actions['adhcount'] = function (t) {
   var part = t.getAttribute('data-part') === 'e' ? 'e' : 'm';
   var id = t.getAttribute('data-id');
-  var D = adhkarData();
-  var list = part === 'e' ? D.evening : D.morning;
+  var list = adhkarList(part);
   var it = list.filter(function (x) { return x.id === id; })[0];
   if (!it) return;
   var d = adhkarDay();
   var left = adhkarLeft(part, it);
   if (left > 0) { d[part][id] = left - 1; App.save(); }
   if (left - 1 === 0) adhkarComplete(part);
-  App.render();
+  renderKeep();
 };
 function adhkarComplete(part) {
-  var D = adhkarData();
-  var list = part === 'e' ? D.evening : D.morning;
+  var list = adhkarList(part);
   if (!list.length) return;
   var all = list.every(function (it) { return adhkarLeft(part, it) === 0; });
   if (!all) return;
