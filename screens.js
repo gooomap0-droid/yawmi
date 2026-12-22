@@ -318,7 +318,7 @@ function adhkarCount(n) {
     : n === 7 ? 'سبع مرات' : n === 10 ? 'عشر مرات' : n === 100 ? 'مئة مرة' : ar(n) + ' مرات';
 }
 function adhHomeBtn() {
-  return '<button class="back adhhome" data-act="go" data-to="#/adhkar" aria-label="القائمة الرئيسية">' +
+  return '<button class="back adhhome" data-act="go" data-to="#/" aria-label="المهام اليومية">' +
     '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
     '</button>';
 }
