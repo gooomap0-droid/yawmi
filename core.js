@@ -97,7 +97,21 @@ function load() {
       }
     } catch (e) {}
   }
-  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, tasbih: { items: [], log: {}, haptics: true }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
+  var _st = key(new Date());
+  return { v: 1, start: _st, habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null, created: _st }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, tasbih: { items: [], log: {}, haptics: true }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
+}
+/* تاريخ بداية العادة: العادات الأصلية من بداية الاستخدام، واللي المستخدم ضافها من يوم ما اتضافت.
+   ده اللي بيمنع إن عادة جديدة تتحسب عليها أيام قبل ما توجد. */
+function habitCreated(h, d) {
+  if (h.created) return h.created;
+  var st = d.start || key(new Date());
+  var isBuiltin = DEFAULT_HABITS.some(function (x) { return x.id === h.id; }) || !!h.kind;
+  if (isBuiltin) return st;
+  var first = null, days = d.days || {};
+  Object.keys(days).forEach(function (k) {
+    if (days[k] && days[k][h.id] && (!first || k < first)) first = k;
+  });
+  return first || key(new Date());
 }
 function normalize(d) {
   var out = {
@@ -105,7 +119,7 @@ function normalize(d) {
     start: d.start || key(new Date()),
     habits: d.habits.map(function (h) {
       var def = DEFAULT_HABITS.filter(function (x) { return x.id === h.id; })[0];
-      return { id: String(h.id || uid()), name: String(h.name || 'عادة'), points: clampPts(h.points), kind: h.kind || (def ? def.kind || null : null) };
+      return { id: String(h.id || uid()), name: String(h.name || 'عادة'), points: clampPts(h.points), kind: h.kind || (def ? def.kind || null : null), created: habitCreated(h, d) };
     }),
     days: d.days && typeof d.days === 'object' ? d.days : {},
     counters: d.counters && typeof d.counters === 'object' ? d.counters : {},
@@ -134,14 +148,14 @@ function migrate(st) {
   st.habits.forEach(function (h) { if (h.name === 'صلة رحم' || h.name === 'مكالمة ٥ دقايق مع الأهل') h.name = 'صلة رحم بالهاتف'; });
   var hasAdh = st.habits.some(function (h) { return h.kind === 'adhkar'; });
   if (!hasAdh) {
-    var ha = { id: 'adhkar', name: 'أذكار الصباح والمساء', points: 3, kind: 'adhkar' };
+    var ha = { id: 'adhkar', name: 'أذكار الصباح والمساء', points: 3, kind: 'adhkar', created: st.start };
     var atd = -1;
     st.habits.forEach(function (x, i) { if (x.kind === 'dua') atd = i; });
     if (atd >= 0) st.habits.splice(atd + 1, 0, ha); else st.habits.push(ha);
   }
   var has = st.habits.some(function (h) { return h.kind === 'prayers'; });
   if (!has) {
-    var h = { id: 'prayers', name: 'الصلوات الخمس', points: 3, kind: 'prayers' };
+    var h = { id: 'prayers', name: 'الصلوات الخمس', points: 3, kind: 'prayers', created: st.start };
     var at = -1;
     st.habits.forEach(function (x, i) { if (x.kind === 'dua') at = i; });
     if (at >= 0) st.habits.splice(at + 1, 0, h); else st.habits.push(h);
@@ -168,18 +182,23 @@ App.save = save;
 App.state = migrate(load());
 
 App.total = function () { return App.state.habits.reduce(function (s, h) { return s + h.points; }, 0); };
+/* أقصى نقاط ممكنة في يوم معيّن — العادات اللي اتضافت بعد اليوم ده مش محسوبة عليه */
+App.maxOn = function (k) {
+  return App.state.habits.reduce(function (s, h) { return s + ((h.created || App.state.start) <= k ? h.points : 0); }, 0);
+};
 App.ptsOf = function (k) {
   var day = App.state.days[k] || {}, sum = 0;
   App.state.habits.forEach(function (h) { if (day[h.id]) sum += h.points; });
   return sum;
 };
 App.streak = function () {
-  var max = App.total(); if (!max) return 0;
-  var d = new Date();
-  if (App.ptsOf(key(d)) * 2 < max) d.setDate(d.getDate() - 1);
+  var d = new Date(), m0 = App.maxOn(key(d));
+  if (!m0) return 0;
+  if (App.ptsOf(key(d)) * 2 < m0) d.setDate(d.getDate() - 1);
   var n = 0;
   while (key(d) >= App.state.start) {
-    if (App.ptsOf(key(d)) * 2 < max) break;
+    var m = App.maxOn(key(d));
+    if (!m || App.ptsOf(key(d)) * 2 < m) break;
     n++; d.setDate(d.getDate() - 1);
     if (n > 3650) break;
   }
@@ -327,9 +346,10 @@ App.screens.tools = function () {
   var elapsed = week.filter(function (d) { var k = key(d); return k >= App.state.start && k <= tk; });
   var completed = week.filter(function (d) { var k = key(d); return k >= App.state.start && k < tk; });
   var weekTotal = elapsed.reduce(function (s, d) { return s + App.ptsOf(key(d)); }, 0);
-  var weekMax = elapsed.length * max;
+  var weekMax = elapsed.reduce(function (s, d) { return s + App.maxOn(key(d)); }, 0);
   var missed = App.state.habits.map(function (h) {
-    return { h: h, count: completed.filter(function (d) { return !(App.state.days[key(d)] || {})[h.id]; }).length };
+    var since = h.created || App.state.start;
+    return { h: h, count: completed.filter(function (d) { var k = key(d); return k >= since && !(App.state.days[k] || {})[h.id]; }).length };
   }).filter(function (x) { return x.count > 0; }).sort(function (a, b) { return b.count - a.count || b.h.points - a.h.points; });
 
   var IC = {
@@ -353,12 +373,12 @@ App.screens.tools = function () {
 
   html += '<div class="sh"><h2>الأسبوع ده</h2><span class="s">' + shortDate(week[0]) + ' إلى ' + shortDate(week[6]) + '</span></div><div class="list">';
   week.forEach(function (d, idx) {
-    var k = key(d), v = App.ptsOf(k), future = k > tk, before = k < App.state.start;
+    var k = key(d), v = App.ptsOf(k), dm = App.maxOn(k), future = k > tk, before = k < App.state.start;
     var vText = '', mText = '';
     if (before) { vText = ''; mText = ''; }
     else if (future) { vText = 'لسه'; mText = ''; }
-    else if (k === tk) { vText = ar(v) + ' من ' + ar(max); mText = (max && v >= max) ? 'كامل' : 'باقي ' + ar(max - v); }
-    else { vText = ar(v) + ' من ' + ar(max); mText = (max && v >= max) ? 'كامل' : 'فاتك ' + ar(max - v); }
+    else if (k === tk) { vText = ar(v) + ' من ' + ar(dm); mText = (dm && v >= dm) ? 'كامل' : 'باقي ' + ar(dm - v); }
+    else { vText = ar(v) + ' من ' + ar(dm); mText = (dm && v >= dm) ? 'كامل' : 'فاتك ' + ar(dm - v); }
     html += '<div class="wrow' + (k === tk ? ' today' : '') + '"><span class="d">' + DAYS[idx] + ' ' + ar(d.getDate()) + '</span><span class="v">' + vText + '</span><span class="m">' + mText + '</span></div>';
   });
   html += '</div><p class="note">النتيجة: ' + ar(weekTotal) + ' من ' + ar(weekMax) + ' نقطة في ' + (elapsed.length === 1 ? 'يوم واحد' : ar(elapsed.length) + ' أيام') + '.</p>';
@@ -480,7 +500,9 @@ document.getElementById('app').addEventListener('click', function (e) {
   if (act === 'edit') { App.editing = !App.editing; renderKeep(); return; }
   if (act === 'add') {
     var target = secList(sec);
-    target.push({ id: uid(), name: 'عادة جديدة', points: 1, kind: null });
+    var newH = { id: uid(), name: 'عادة جديدة', points: 1, kind: null };
+    if (sec === 'd') newH.created = key(new Date());
+    target.push(newH);
     save(); renderKeep();
     var ins = document.querySelectorAll('input[data-name][data-sec="' + sec + '"]');
     if (ins.length) { var last = ins[ins.length - 1]; last.focus(); last.select(); }
@@ -550,7 +572,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '78';
+var APP_VER = '79';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
