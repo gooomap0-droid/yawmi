@@ -113,7 +113,7 @@ App.screens.tasbih = function () {
         var on = (s.haptics ? '1' : '0') === x[0];
         return '<button class="segbtn" data-act="tbvib" data-v="' + x[0] + '" data-on="' + (on ? 1 : 0) + '">' + x[1] + '</button>';
       }).join('') + '</span></div>' +
-      '<div class="tbrow2"><button class="btn ghost small" data-act="tbvibtest">جرّب الهزة</button></div>' +
+      '<div class="tbrow" style="margin:10px 0 2px"><button class="btn ghost tiny" data-act="tbvibtest">جرّب الهزة</button></div>' +
       '<p class="hint">هزة قصيرة مع كل عدّة، وهزة أطول لما توصل للهدف. لو مش بتحبها اقفلها من هنا.</p>' +
       (s.haptics && !vibOK() ? '<p class="hint warn">المتصفح ده مش بيدعم الهزة، فالتطبيق مش هيقدر يهزّ. جرّب من Chrome على الأندرويد.</p>' : '') +
       (s.haptics && s.vibBlocked ? '<p class="hint warn">المتصفح رفض يشغّل الهزة على الجهاز ده. اتأكد إن اهتزاز اللمس شغال في إعدادات الموبايل.</p>' : '') +
