@@ -332,8 +332,7 @@ App.screens.tools = function () {
   var html = bar('أدوات', 'كل حاجة في مكانها');
   html += '<div class="tools">' + [
     ['#/timer', 'مؤقت التركيز', 'timer'], ['#/cards', 'فلاش كاردز', 'cards'], ['#/money', 'المصاريف', 'money'],
-    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'],
-    ['#/ramadan', 'رمضان', 'moon']
+    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers']
   ].map(function (x) {
     return '<button class="tool" data-act="go" data-to="' + x[0] + '"><span class="ti" aria-hidden="true">' + IC[x[2]] + '</span><span>' + x[1] + '</span></button>';
   }).join('') + '</div>';
@@ -364,15 +363,16 @@ function tabbar(name) {
     home: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 11.4 12 5l8 6.4"/><path d="M6.6 10.4V19h10.8v-8.6"/></svg>',
     quran: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/></svg>',
     tools: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.6"/></svg>',
+    ramadan: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>',
     settings: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.1"/><circle cx="10" cy="17" r="2.1"/></svg>'
   };
-  var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
+  var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/ramadan', 'رمضان', 'ramadan'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
   return '<nav class="tabbar" aria-label="التنقل">' + tabs.map(function (t) {
     return '<button class="tab' + (name === t[2] ? ' on' : '') + '" data-act="go" data-to="' + t[0] + '"' + (name === t[2] ? ' aria-current="page"' : '') + '>' +
       '<span class="ic" aria-hidden="true">' + I[t[2]] + '</span><span class="lb">' + t[1] + '</span></button>';
   }).join('') + '</nav>';
 }
-var ROOTS = { home: 1, quran: 1, tools: 1, settings: 1 };
+var ROOTS = { home: 1, quran: 1, ramadan: 1, tools: 1, settings: 1 };
 
 function renderKeep(sel) {
   var y = window.scrollY || document.documentElement.scrollTop || 0;
@@ -536,7 +536,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '67';
+var APP_VER = '68';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
