@@ -84,17 +84,23 @@ function secDoneWrite(sec) {
 }
 
 function load() {
-  try {
-    var raw = localStorage.getItem(STORE);
-    if (raw) {
+  var raw = null;
+  try { raw = localStorage.getItem(STORE); } catch (e) {}
+  if (!raw) { try { raw = localStorage.getItem(STORE + '.bak'); } catch (e) {} }
+  if (raw) {
+    try {
       var d = JSON.parse(raw);
-      if (d && Array.isArray(d.habits) && d.habits.length && d.days) return normalize(d);
-    }
-  } catch (e) {}
+      if (d && Array.isArray(d.habits) && d.habits.length && d.days) {
+        /* نسخة أمان من آخر حالة سليمة، قبل أي قراءة أو تحويل */
+        try { localStorage.setItem(STORE + '.bak', raw); } catch (e) {}
+        return normalize(d);
+      }
+    } catch (e) {}
+  }
   return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
 }
 function normalize(d) {
-  return {
+  var out = {
     v: 1,
     start: d.start || key(new Date()),
     habits: d.habits.map(function (h) {
@@ -112,8 +118,12 @@ function normalize(d) {
     week: normSec(d.week, DEFAULT_WEEK),
     month: normSec(d.month, DEFAULT_MONTH),
     open: { d: d.open && d.open.d ? 1 : 0, w: d.open && d.open.w ? 1 : 0, m: d.open && d.open.m ? 1 : 0 },
-    adhkar: d.adhkar && typeof d.adhkar === 'object' ? d.adhkar : {}
+    adhkar: d.adhkar && typeof d.adhkar === 'object' ? d.adhkar : {},
+    ramadan: d.ramadan && typeof d.ramadan === 'object' ? d.ramadan : {}
   };
+  /* أي حقل تاني محفوظ بيتنقل زي ما هو — عشان تحديث التطبيق ما يمسحش تقدّم المستخدم */
+  Object.keys(d).forEach(function (k) { if (!(k in out)) out[k] = d[k]; });
+  return out;
 }
 /* add new built-in habits to older saved data, once */
 function migrate(st) {
@@ -537,7 +547,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '72';
+var APP_VER = '73';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
