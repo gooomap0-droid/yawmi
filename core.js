@@ -181,7 +181,7 @@ App.toggle = function (id, sec) {
     if (sec === 'd') delete App.state.days[k];
     else delete secStore(sec).done[k];
   }
-  save(); renderKeep('[data-act="toggle"][data-sec="' + sec + '"][data-id="' + id + '"]');
+  save(); renderKeep();
 };
 App.go = function (h) { location.hash = h; };
 App.toast = function (msg) {
@@ -453,7 +453,7 @@ document.getElementById('app').addEventListener('click', function (e) {
   if (act === 'sec') {
     if (App.editing) return;
     App.state.open[sec] = App.state.open[sec] ? 0 : 1;
-    save(); renderKeep('[data-act="sec"][data-sec="' + sec + '"]'); return;
+    save(); renderKeep(); return;
   }
   if (act === 'toggle') { App.toggle(id, sec); return; }
   if (act === 'open') {
@@ -542,7 +542,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '63';
+var APP_VER = '64';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
