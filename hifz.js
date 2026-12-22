@@ -113,7 +113,7 @@ App.screens.hifz = function () {
   if (!p) {
     html += '<div class="card pad"><div class="hint" style="margin:0 0 10px">اختار سورة، وحدد كام آية تحفظها في اليوم. التطبيق يقسّم السورة على أيام، ويجدول لك مراجعة بعد يوم، ٣ أيام، أسبوع، وشهر.</div>' +
       '<div class="tblab">السورة</div>' + surahPicker() +
-      '<div class="tblab">كام آية في اليوم</div>' + perStepper(App.hfPer || 5) +
+      '<div class="tblab">كام آية في اليوم</div>' + perStepper(App.hfPer || 1) +
       '<div class="btns" style="margin-top:12px"><button class="btn primary block" data-act="hf-start">ابدأ الخطة</button></div>' +
       '<p class="hint">المصحف محفوظ في التطبيق، فتقدر تفتح الآيات من غير نت.</p></div>';
     return html;
@@ -164,7 +164,7 @@ App.screens.hifz = function () {
   /* الخطة */
   html += '<div class="sh"><h2>الخطة</h2></div><div class="card pad">' +
     '<div class="tblab">السورة</div>' + surahPicker(p.s) +
-    '<div class="tblab">كام آية في اليوم</div>' + perStepper(p.per) +
+    '<div class="tblab">كام آية في اليوم</div>' + perStepper(App.hfPer || p.per) +
     '<div class="btns" style="margin-top:12px"><button class="btn block" data-act="hf-apply">تطبيق الخطة</button></div>' +
     '<p class="hint">تغيير العدد بيعيد تقسيم السورة من أولها، واللي حفظته بيفضل محفوظ.</p></div>';
   html += '<p class="note">المراجعة بترجعلك بعد يوم، ٣ أيام، أسبوع، شهر، وتلات شهور — ولو غلطت فيها بترجع تاني بعد يوم.</p>';
@@ -181,7 +181,7 @@ function surahPicker(cur) {
   return o + '</select>';
 }
 function perStepper(n) {
-  return '<div class="tbrow"><button class="step" data-act="hf-per" data-n="-1" aria-label="قلل">−</button>' +
+  return '<div class="tbrow" data-hfcur="' + (+n || 1) + '"><button class="step" data-act="hf-per" data-n="-1" aria-label="قلل">−</button>' +
     '<b class="hfn">' + ar(n) + '</b>' +
     '<button class="step" data-act="hf-per" data-n="1" aria-label="زود">+</button></div>';
 }
@@ -220,22 +220,25 @@ function unitScreen(u) {
 /* ---------- الأكشنز ---------- */
 App.actions['hf-per'] = function (el) {
   var d = +el.getAttribute('data-n') || 0;
-  App.hfPer = Math.max(1, Math.min(20, (App.hfPer || 5) + d));
+  var box = el.parentNode;
+  var cur = box ? (+box.getAttribute('data-hfcur') || 1) : (App.hfPer || 1);
+  App.hfPer = Math.max(1, Math.min(20, cur + d));
   App.renderKeep();
 };
 App.actions['hf-start'] = function () {
   var sel = document.getElementById('hf-surah');
   var n = sel ? +sel.value : 0;
   if (!n) { App.toast('اختار سورة الأول'); return; }
-  App.hfPer = App.hfPer || 5;
-  planFor(n, App.hfPer);
+  planFor(n, App.hfPer || 1);
+  App.hfPer = null;
   App.toast('الخطة جاهزة');
 };
 App.actions['hf-apply'] = function () {
   var sel = document.getElementById('hf-surah');
   var n = sel ? +sel.value : 0;
   if (!n) { App.toast('اختار سورة الأول'); return; }
-  planFor(n, App.hfPer || 5);
+  planFor(n, App.hfPer || (S().plan ? S().plan.per : 1));
+  App.hfPer = null;
   App.toast('اتظبطت الخطة');
 };
 function planFor(surah, per) {
