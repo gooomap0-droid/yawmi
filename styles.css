@@ -406,3 +406,6 @@ body.with-bar #app{padding-bottom:86px}
 .adhn{font-size:24px;font-weight:700;color:var(--ink)}
 .adhbig.on .adhn{color:var(--teal)}
 @media (max-width:330px){.adhsec{padding:14px 12px}.adhsec-t{font-size:16px}.adhn{font-size:22px}}
+
+/* keep focus after a local update without showing a ring on touch */
+.adhbig:focus:not(:focus-visible),.adhtap:focus:not(:focus-visible),.step button:focus:not(:focus-visible),.sech:focus:not(:focus-visible),.adharr:focus:not(:focus-visible),.mushaf:focus:not(:focus-visible){outline:none}
