@@ -4,6 +4,11 @@
 var App = window.App;
 var ar = App.ar, esc = App.esc, key = App.key;
 
+function bar(title, sub) {
+  return '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
+    '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div></div>';
+}
+
 function S() {
   var s = App.state.tasbih;
   if (!s || typeof s !== 'object') s = App.state.tasbih = {};
@@ -81,7 +86,7 @@ App.screens.tasbih = function () {
   var s = S(), c = dayCounts(s), tot = totalToday();
   var unit = tot === 1 ? ' عدّة' : (tot >= 2 && tot <= 10 ? ' عدّات' : ' عدّة');
   var sub = s.items.length ? 'إجمالي النهارده ' + ar(tot) + unit : 'اكتب ذكرك وحدد العدد';
-  var html = bar('المسبحة', sub, { back: true });
+  var html = bar('المسبحة', sub);
 
   if (App.tbForm) html += formHTML();
   else if (!s.items.length) {
