@@ -340,12 +340,13 @@ App.screens.tools = function () {
     share: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="M4.5 16.5 9 12l3.2 3.2 2.3-2.2 4.6 4.4"/><circle cx="8.5" cy="9.5" r="1.3"/></svg>',
     moon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>',
     calendar: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="14.5" rx="2.4"/><path d="M3.5 10h17M8 3.5v3.5M16 3.5v3.5"/></svg>',
-    prayers: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 19.5h14M7 19.5v-6.8a5 5 0 0 1 10 0v6.8"/><path d="M12 7.7V4.5"/></svg>'
+    prayers: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 19.5h14M7 19.5v-6.8a5 5 0 0 1 10 0v6.8"/><path d="M12 7.7V4.5"/></svg>',
+    tasbih: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="16.6" cy="7.4" r="1.7"/><circle cx="18.4" cy="12" r="1.7"/><circle cx="16.6" cy="16.6" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/><circle cx="7.4" cy="16.6" r="1.7"/><circle cx="5.6" cy="12" r="1.7"/><circle cx="7.4" cy="7.4" r="1.7"/><circle cx="12" cy="21.4" r="1.7"/></svg>'
   };
   var html = bar('أدوات', 'كل حاجة في مكانها');
   html += '<div class="tools">' + [
     ['#/timer', 'مؤقت التركيز', 'timer'], ['#/cards', 'فلاش كاردز', 'cards'], ['#/money', 'المصاريف', 'money'],
-    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'], ['#/holidays', 'الإجازات الرسمية', 'calendar']
+    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/holidays', 'الإجازات الرسمية', 'calendar']
   ].map(function (x) {
     return '<button class="tool" data-act="go" data-to="' + x[0] + '"><span class="ti" aria-hidden="true">' + IC[x[2]] + '</span><span>' + x[1] + '</span></button>';
   }).join('') + '</div>';
@@ -377,16 +378,15 @@ function tabbar(name) {
     quran: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/></svg>',
     tools: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.6"/></svg>',
     ramadan: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>',
-    tasbih: '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="16.6" cy="7.4" r="1.7"/><circle cx="18.4" cy="12" r="1.7"/><circle cx="16.6" cy="16.6" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/><circle cx="7.4" cy="16.6" r="1.7"/><circle cx="5.6" cy="12" r="1.7"/><circle cx="7.4" cy="7.4" r="1.7"/><circle cx="12" cy="21.4" r="1.7"/></svg>',
     settings: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.1"/><circle cx="10" cy="17" r="2.1"/></svg>'
   };
-  var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/ramadan', 'رمضان', 'ramadan'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
+  var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/ramadan', 'رمضان', 'ramadan'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
   return '<nav class="tabbar" aria-label="التنقل">' + tabs.map(function (t) {
     return '<button class="tab' + (name === t[2] ? ' on' : '') + '" data-act="go" data-to="' + t[0] + '"' + (name === t[2] ? ' aria-current="page"' : '') + '>' +
       '<span class="ic" aria-hidden="true">' + I[t[2]] + '</span><span class="lb">' + t[1] + '</span></button>';
   }).join('') + '</nav>';
 }
-var ROOTS = { home: 1, quran: 1, ramadan: 1, tasbih: 1, tools: 1, settings: 1 };
+var ROOTS = { home: 1, quran: 1, ramadan: 1, tools: 1, settings: 1 };
 
 function renderKeep(sel) {
   var y = window.scrollY || document.documentElement.scrollTop || 0;
@@ -550,7 +550,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '74';
+var APP_VER = '75';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
