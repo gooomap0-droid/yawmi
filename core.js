@@ -97,7 +97,7 @@ function load() {
       }
     } catch (e) {}
   }
-  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
+  return { v: 1, start: key(new Date()), habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, tasbih: { items: [], log: {}, haptics: true }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
 }
 function normalize(d) {
   var out = {
@@ -119,7 +119,8 @@ function normalize(d) {
     month: normSec(d.month, DEFAULT_MONTH),
     open: { d: d.open && d.open.d ? 1 : 0, w: d.open && d.open.w ? 1 : 0, m: d.open && d.open.m ? 1 : 0 },
     adhkar: d.adhkar && typeof d.adhkar === 'object' ? d.adhkar : {},
-    ramadan: d.ramadan && typeof d.ramadan === 'object' ? d.ramadan : {}
+    ramadan: d.ramadan && typeof d.ramadan === 'object' ? d.ramadan : {},
+    tasbih: d.tasbih && typeof d.tasbih === 'object' ? d.tasbih : { items: [], log: {}, haptics: true }
   };
   /* أي حقل تاني محفوظ بيتنقل زي ما هو — عشان تحديث التطبيق ما يمسحش تقدّم المستخدم */
   Object.keys(d).forEach(function (k) { if (!(k in out)) out[k] = d[k]; });
@@ -156,6 +157,7 @@ function prune() {
   var mmin = min.slice(0, 7);
   Object.keys(App.state.month.done).forEach(function (k) { if (k < mmin) delete App.state.month.done[k]; });
   Object.keys(App.state.adhkar || {}).forEach(function (k) { if (k < min) delete App.state.adhkar[k]; });
+  Object.keys((App.state.tasbih && App.state.tasbih.log) || {}).forEach(function (k) { if (k < min) delete App.state.tasbih.log[k]; });
 }
 function save() {
   prune();
@@ -375,15 +377,16 @@ function tabbar(name) {
     quran: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/></svg>',
     tools: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.6"/></svg>',
     ramadan: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>',
+    tasbih: '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="16.6" cy="7.4" r="1.7"/><circle cx="18.4" cy="12" r="1.7"/><circle cx="16.6" cy="16.6" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/><circle cx="7.4" cy="16.6" r="1.7"/><circle cx="5.6" cy="12" r="1.7"/><circle cx="7.4" cy="7.4" r="1.7"/><circle cx="12" cy="21.4" r="1.7"/></svg>',
     settings: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.1"/><circle cx="10" cy="17" r="2.1"/></svg>'
   };
-  var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/ramadan', 'رمضان', 'ramadan'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
+  var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/ramadan', 'رمضان', 'ramadan'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
   return '<nav class="tabbar" aria-label="التنقل">' + tabs.map(function (t) {
     return '<button class="tab' + (name === t[2] ? ' on' : '') + '" data-act="go" data-to="' + t[0] + '"' + (name === t[2] ? ' aria-current="page"' : '') + '>' +
       '<span class="ic" aria-hidden="true">' + I[t[2]] + '</span><span class="lb">' + t[1] + '</span></button>';
   }).join('') + '</nav>';
 }
-var ROOTS = { home: 1, quran: 1, ramadan: 1, tools: 1, settings: 1 };
+var ROOTS = { home: 1, quran: 1, ramadan: 1, tasbih: 1, tools: 1, settings: 1 };
 
 function renderKeep(sel) {
   var y = window.scrollY || document.documentElement.scrollTop || 0;
@@ -547,7 +550,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '73';
+var APP_VER = '74';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
