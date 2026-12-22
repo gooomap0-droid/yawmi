@@ -22,6 +22,7 @@ function S() {
 }
 function tk() { return key(new Date()); }
 function daysWord(n) { return n === 1 ? 'بكرة' : n === 2 ? 'بعد يومين' : 'بعد ' + ar(n) + ' أيام'; }
+function ayahWord(n) { return n === 1 ? 'آية' : n === 2 ? 'آيتين' : n <= 10 ? 'آيات' : 'آية'; }
 function addDays(k, n) {
   var p = String(k).split('-');
   var d = new Date(+p[0], +p[1] - 1, +p[2]);
@@ -76,7 +77,8 @@ var MEM = {};
 function chunkOf(p) { return Math.ceil(p / 10); }
 function loadChunk(c) {
   return new Promise(function (res) {
-    if (MEM[c] || !window.QP) { if (!MEM[c] && window.QP && window.QP[c]) MEM[c] = window.QP[c]; return res(); }
+    if (MEM[c]) return res();
+    if (window.QP && window.QP[c]) { MEM[c] = window.QP[c]; return res(); }
     var sc = document.createElement('script');
     sc.src = 'quran/p' + ('00' + c).slice(-3) + '.js';
     sc.onload = function () { MEM[c] = window.QP && window.QP[c]; res(); };
@@ -199,7 +201,7 @@ function unitScreen(u) {
     return html;
   }
   var rows = App.hfText;
-  if (!rows) {
+  if (!rows || !rows.length) {
     if (!App.hfErr) {
       ayahText(u.s, u.a1, u.a2).then(function (r) { App.hfText = r; App.hfErr = !r.length; App.render(); });
     }
