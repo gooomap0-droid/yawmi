@@ -9,6 +9,14 @@ var DAY = 86400000;
 function midnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function daysTo(d) { return Math.round((midnight(d) - midnight(new Date())) / DAY); }
 
+/* زكاة الفطر — القيمة في مكان واحد؛ لما دار الإفتاء تعلن قيمة ١٤٤٨ غيّر الرقمين دول وبس */
+var ZAKAT = {
+  year: '١٤٤٧ / ٢٠٢٦',
+  amount: 35,
+  announced: '١٨ فبراير ٢٠٢٦',
+  current: false   /* خليها true لما القيمة تبقى قيمة رمضان اللي إحنا فيه */
+};
+
 var DUAS = [
   {
     id: 'iftar',
@@ -35,6 +43,8 @@ function st() {
   if (!s || typeof s !== 'object') s = App.state.ramadan = {};
   if (!s.fast || typeof s.fast !== 'object') s.fast = {};
   if (!s.khatma || typeof s.khatma !== 'object') s.khatma = {};
+  if (!s.zakat || typeof s.zakat !== 'object') s.zakat = { n: 1 };
+  if (typeof s.zakat.n !== 'number' || s.zakat.n < 1) s.zakat.n = 1;
   return s;
 }
 function inWindow(d) {
@@ -122,6 +132,28 @@ App.screens.ramadan = function () {
   }
   html += '</div>';
 
+  /* زكاة الفطر */
+  var z = s.zakat, total = z.n * ZAKAT.amount;
+  html += '<div class="sh"><h2>زكاة الفطر</h2></div>';
+  html += '<div class="card rmzakat">' +
+    (ZAKAT.current
+      ? '<div class="rmz-h">قيمة ' + ZAKAT.year + ': ' + ar(ZAKAT.amount) + ' ج.م للفرد</div>'
+      : '<div class="rmz-h">لسه ما أُعلنتش قيمة ' + ZAKAT.year + '</div>' +
+        '<div class="rmz-s">آخر قيمة معلنة: ' + ar(ZAKAT.amount) + ' ج.م للفرد (' + ZAKAT.year + ') — أُعلنت ' + ZAKAT.announced + ' بالتنسيق مع مجمع البحوث الإسلامية، على رأي أبي حنيفة وجماعة من المالكية، ومع استحباب الزيادة.</div>') +
+    '<div class="rmz-calc">' +
+    '<div class="rmz-row"><span>عدد الأفراد</span><span class="step2">' +
+    '<button data-act="rmz" data-d="-1" aria-label="قلل">−</button><b>' + ar(z.n) + '</b><button data-act="rmz" data-d="1" aria-label="زود">+</button></span></div>' +
+    '<div class="rmz-row"><span>الإجمالي</span><b class="rmz-total">' + ar(total) + ' ج.م</b></div>' +
+    '</div>' +
+    (ZAKAT.current ? '' : '<div class="rmz-warn">الحساب بالـ' + ar(ZAKAT.amount) + ' ج.م — دي قيمة السنة اللي فاتت، مش النهائية. لما دار الإفتاء تعلن قيمة ' + ZAKAT.year + ' هتتحدّث هنا.</div>') +
+    '</div>';
+  html += '<div class="card rmzakat"><div class="rmz-h2">الشروط</div><ul class="rmz-list">' +
+    '<li>صاع من غالب قوت البلد عن كل فرد.</li>' +
+    '<li>على كل مسلم عنده فضل عن قوته وقوت عياله يوم العيد.</li>' +
+    '<li>عن نفسه وعمن تلزمه نفقته.</li>' +
+    '<li>تُخرج قبل صلاة العيد.</li>' +
+    '</ul></div>';
+
   /* الأدعية */
   html += '<div class="sh"><h2>أدعية الصيام</h2></div>';
   DUAS.forEach(function (d) {
@@ -143,6 +175,12 @@ App.actions.rmkhatma = function (t) {
   var d = +t.getAttribute('data-d');
   var s = st();
   if (s.khatma[d]) delete s.khatma[d]; else s.khatma[d] = 1;
+  App.save(); App.renderKeep();
+};
+App.actions.rmz = function (t) {
+  var d = +t.getAttribute('data-d');
+  var s = st();
+  s.zakat.n = Math.max(1, Math.min(30, s.zakat.n + d));
   App.save(); App.renderKeep();
 };
 App.ramadanInWindow = inWindow;
