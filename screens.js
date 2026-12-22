@@ -317,6 +317,11 @@ function adhkarCount(n) {
   return n === 1 ? 'مرة واحدة' : n === 2 ? 'مرتين' : n === 3 ? 'ثلاث مرات' : n === 4 ? 'أربع مرات'
     : n === 7 ? 'سبع مرات' : n === 10 ? 'عشر مرات' : n === 100 ? 'مئة مرة' : ar(n) + ' مرات';
 }
+function adhHomeBtn() {
+  return '<button class="back adhhome" data-act="go" data-to="#/adhkar" aria-label="القائمة الرئيسية">' +
+    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+    '</button>';
+}
 function adhkarIndex() {
   var m = adhkarDone('m'), e = adhkarDone('e');
   var html = '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
@@ -346,7 +351,7 @@ App.screens.adhkar = function (arg, arg2) {
     '<div class="grow"><h1>' + adhkarName(part) + '</h1><div class="sub">' +
     (full ? '<span class="adhpill done">خلصت ' + adhkarName(part) + '</span>'
       : '<span class="adhpill">تم ' + st.done + ' من ' + st.total + '</span>') +
-    '</div></div></div>';
+    '</div></div>' + adhHomeBtn() + '</div>';
   html += '<div class="seg adhseg">' +
     '<button class="segbtn" data-act="go" data-to="#/adhkar/m" data-on="' + (part === 'm' ? 1 : 0) + '">صباح</button>' +
     '<button class="segbtn" data-act="go" data-to="#/adhkar/e" data-on="' + (part === 'e' ? 1 : 0) + '">مساء</button>' +
@@ -381,7 +386,7 @@ function adhkarRead(part, id, list, st, full) {
   var html = '<div class="adhread">';
   html += '<div class="bar"><button class="back" data-act="go" data-to="#/adhkar/' + part + '" aria-label="رجوع">›</button>' +
     '<div class="grow"><h1>' + adhkarName(part) + '</h1><div class="sub"><span class="adhpill">' +
-    (idx + 1) + ' من ' + list.length + '</span></div></div></div>';
+    (idx + 1) + ' من ' + list.length + '</span></div></div>' + adhHomeBtn() + '</div>';
   html += '<button class="mushaf' + (left === 0 ? ' on' : '') + '" data-act="adhcount" data-part="' + part + '" data-id="' + esc(it.id) + '">' +
     '<span class="mushaf-t">' + esc(it.t) + '</span>' +
     '<span class="mushaf-rule"></span>' +
