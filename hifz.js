@@ -28,6 +28,10 @@ function addDays(k, n) {
   d.setDate(d.getDate() + n);
   return key(d);
 }
+/* الاختيار بيتحفظ عشان إعادة الرسم ما ترجّعش السورة الأولى */
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'hf-surah') App.hfPick = +e.target.value;
+});
 function smeta(n) {
   var m = (window.QS && window.QS[n]) || null;
   return { name: m ? m.n : 'سورة ' + ar(n), c: m ? m.c : 0 };
@@ -166,6 +170,7 @@ App.screens.hifz = function () {
 };
 
 function surahPicker(cur) {
+  cur = App.hfPick || cur || 1;
   var o = '<select id="hf-surah" class="tbinput hfsel">';
   for (var i = 1; i <= 114; i++) {
     var m = smeta(i);
@@ -235,6 +240,9 @@ function planFor(surah, per) {
   var s = S(), total = smeta(surah).c || 0;
   per = Math.max(1, Math.min(20, per || 5));
   s.plan = { s: surah, per: per, at: tk() };
+  App.hfPick = surah;
+  /* نشيل الأجزاء اللي لسه ما اتحفظتش من نفس السورة عشان التقسيم الجديد ما يتكررش */
+  s.units = s.units.filter(function (u) { return !(u.s === surah && u.stage === 0); });
   var have = {};
   s.units.forEach(function (u) { have[u.id] = true; });
   for (var a = 1; a <= total; a += per) {
