@@ -1,0 +1,150 @@
+/* يومي — صفحة رمضان: عدّاد، إمساكية، صيام، ختمة، أدعية بمصادرها */
+(function () {
+'use strict';
+var App = window.App;
+var ar = App.ar, esc = App.esc;
+
+var START = new Date(2027, 1, 8);           /* الاثنين ٨ فبراير ٢٠٢۷ */
+var DAY = 86400000;
+function midnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function daysTo(d) { return Math.round((midnight(d) - midnight(new Date())) / DAY); }
+
+var DUAS = [
+  {
+    id: 'iftar',
+    title: 'عند الإفطار',
+    text: 'ذَهَـبَ الظَّمَـأُ، وَابْتَلَّـتِ العُـروق، وَثَبَـتَ الأجْـرُ إِنْ شـاءَ الله',
+    src: 'حصن المسلم 176 · أبو داود ٢/٣٠٦، وصححه الألباني في صحيح الجامع ٤/٢٠٩'
+  },
+  {
+    id: 'sayim',
+    title: 'دعاء الصائم عند فطره',
+    text: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ أَنْ تَغْفِرَ لِي',
+    src: 'سنن ابن ماجه 1753 (حسن) — قاله عبد الله بن عمرو عند فطره، والنبي ﷺ قال: «إن للصائم عند فطره لدعوة ما ترد»'
+  },
+  {
+    id: 'qadr',
+    title: 'ليلة القدر',
+    text: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
+    src: 'جامع الترمذي 3513 (صحيح) — علّمها النبي ﷺ لعائشة رضي الله عنها'
+  }
+];
+
+function st() {
+  var s = App.state.ramadan;
+  if (!s || typeof s !== 'object') s = App.state.ramadan = {};
+  if (!s.fast || typeof s.fast !== 'object') s.fast = {};
+  if (!s.khatma || typeof s.khatma !== 'object') s.khatma = {};
+  return s;
+}
+function inWindow(d) {
+  var t = midnight(d).getTime(), s = START.getTime();
+  return t >= s - 30 * DAY && t <= s + 40 * DAY;
+}
+function ramadanDay(d) { return Math.floor((midnight(d) - START) / DAY) + 1; }
+
+function fmtTime(h) {
+  if (isNaN(h) || h === undefined) return '—';
+  var t = Math.round(h * 60) % 1440, hh = Math.floor(t / 60), mm = t % 60;
+  var suffix = hh < 12 ? 'ص' : 'م', h12 = hh % 12; if (h12 === 0) h12 = 12;
+  return ar(h12) + ':' + ar(mm < 10 ? '0' + mm : mm) + ' ' + suffix;
+}
+function imsakiya(date) {
+  var t = App.prayerTimes(date);
+  return [
+    ['الإمساك', t.fajr - 10 / 60],
+    ['الفجر', t.fajr],
+    ['الشروق', t.sunrise],
+    ['الظهر', t.dhuhr],
+    ['العصر', t.asr],
+    ['المغرب (الإفطار)', t.maghrib],
+    ['العشاء', t.isha]
+  ];
+}
+
+App.screens.ramadan = function () {
+  var now = new Date();
+  var n = daysTo(START);
+  var today = ramadanDay(now);
+  var started = n <= 0 && today >= 1 && today <= 30;
+  var s = st();
+  var fastCount = Object.keys(s.fast).filter(function (k) { return s.fast[k]; }).length;
+  var khCount = Object.keys(s.khatma).filter(function (k) { return s.khatma[k]; }).length;
+  var pages = Math.ceil(604 / 30);
+
+  var sub = started
+    ? '<span class="adhpill">اليوم ' + ar(today) + ' من رمضان</span>'
+    : n > 0 ? '<span class="adhpill">باقي ' + ar(n) + ' يوم</span>'
+      : '<span class="adhpill done">خلص رمضان</span>';
+
+  var html = '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
+    '<div class="grow"><h1>رمضان ١٤٤٨</h1><div class="sub">' + sub + '</div></div></div>';
+
+  /* العدّاد */
+  html += '<div class="card rmcount">' +
+    (started
+      ? '<div class="rmbig">' + ar(30 - today + 1) + '</div><div class="rmlab">يوم فاضل في رمضان</div>'
+      : n > 0
+        ? '<div class="rmbig">' + ar(n) + '</div><div class="rmlab">يوم على أول رمضان</div>'
+        : '<div class="rmbig">' + ar(Math.abs(n)) + '</div><div class="rmlab">يوم من آخر رمضان</div>') +
+    '<div class="rmnote">أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.</div>' +
+    '</div>';
+
+  /* الإمساكية */
+  var day = started ? now : (n > 0 ? START : new Date(START.getTime() + 29 * DAY));
+  var rows = imsakiya(day).map(function (r) {
+    return '<div class="rmrow"><span>' + r[0] + '</span><b>' + fmtTime(r[1]) + '</b></div>';
+  }).join('');
+  html += '<div class="sh"><h2>إمساكية ' + (started ? 'النهارده' : (n > 0 ? 'أول يوم' : 'آخر يوم')) + '</h2></div>';
+  html += '<div class="card rmtimes">' + rows + '</div>';
+  html += '<p class="note">محسوبة على الجهاز من مواقيت الصلاة بتاعتك (مدينتك وإعداداتك في شاشة الصلوات)، والإمساك قبل الفجر بعشر دقايق.</p>';
+
+  /* الصيام */
+  html += '<div class="sh"><h2>صيام رمضان</h2><span class="cnt">' + ar(fastCount) + ' من ٣٠</span></div>';
+  html += '<div class="rmgrid">';
+  for (var i = 1; i <= 30; i++) {
+    var on = !!s.fast[i];
+    var isToday = started && i === today;
+    html += '<button class="rmcell' + (on ? ' on' : '') + (i >= 21 ? ' last' : '') + (isToday ? ' today' : '') +
+      '" data-act="rmfast" data-d="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + ar(i) + '</button>';
+  }
+  html += '</div>';
+  html += '<p class="note">العشر الأواخر ملوّنة. النبي ﷺ قال: «التمسوها في الوتر من العشر الأواخر» — يعني ليلة ٢١ و٢٣ و٢٥ و٢٧ و٢٩.</p>';
+
+  /* الختمة */
+  html += '<div class="sh"><h2>ختمة رمضان</h2><span class="cnt">' + ar(khCount) + ' من ٣٠</span></div>';
+  html += '<div class="card rmkhatma"><b>وردك اليومي: ' + ar(pages) + ' صفحة</b>' +
+    '<div class="rmnote">المصحف ٦٠٤ صفحة على ٣٠ يوم. دوس على اليوم لما تخلص وردك.</div></div>';
+  html += '<div class="rmgrid">';
+  for (var j = 1; j <= 30; j++) {
+    var kon = !!s.khatma[j];
+    html += '<button class="rmcell k' + (kon ? ' on' : '') + '" data-act="rmkhatma" data-d="' + j + '" aria-pressed="' + (kon ? 'true' : 'false') + '">' + ar(j) + '</button>';
+  }
+  html += '</div>';
+
+  /* الأدعية */
+  html += '<div class="sh"><h2>أدعية الصيام</h2></div>';
+  DUAS.forEach(function (d) {
+    html += '<div class="card rmdua"><div class="rmdt">' + esc(d.title) + '</div>' +
+      '<div class="rmdx">' + esc(d.text) + '</div>' +
+      '<div class="adhref">' + esc(d.src) + '</div></div>';
+  });
+  html += '<p class="note">مفيش دعاء ثابت عن النبي ﷺ لختم القرآن، فمحطّيتوش. والنصوص كلها منقولة من مصادرها زي ما هي.</p>';
+  return html;
+};
+
+App.actions.rmfast = function (t) {
+  var d = +t.getAttribute('data-d');
+  var s = st();
+  if (s.fast[d]) delete s.fast[d]; else s.fast[d] = 1;
+  App.save(); App.renderKeep();
+};
+App.actions.rmkhatma = function (t) {
+  var d = +t.getAttribute('data-d');
+  var s = st();
+  if (s.khatma[d]) delete s.khatma[d]; else s.khatma[d] = 1;
+  App.save(); App.renderKeep();
+};
+App.ramadanInWindow = inWindow;
+App.ramadanDay = ramadanDay;
+})();
