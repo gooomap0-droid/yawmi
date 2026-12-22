@@ -1,5 +1,5 @@
 /* يومي — offline shell */
-var CACHE = 'yawmi-v65';
+var CACHE = 'yawmi-v66';
 var ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ var ASSETS = [
   './deck.js',
   './features.js',
   './prayers.js',
+  './ramadan.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -45,7 +46,7 @@ self.addEventListener('activate', function (event) {
 
 function isShell(url) {
   var u = url.split('?')[0];
-  return /\/(index\.html|styles\.css|core\.js|screens\.js|features\.js|deck\.js|content\.js|duas\.js|adhkar\.js|prayers\.js|manifest\.webmanifest)$/.test(u);
+  return /\/(index\.html|styles\.css|core\.js|screens\.js|features\.js|deck\.js|content\.js|duas\.js|adhkar\.js|prayers\.js|ramadan\.js|manifest\.webmanifest)$/.test(u);
 }
 
 self.addEventListener('fetch', function (event) {
