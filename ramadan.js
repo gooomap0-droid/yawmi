@@ -11,10 +11,12 @@ function daysTo(d) { return Math.round((midnight(d) - midnight(new Date())) / DA
 
 /* زكاة الفطر — القيمة في مكان واحد؛ لما دار الإفتاء تعلن قيمة ١٤٤٨ غيّر الرقمين دول وبس */
 var ZAKAT = {
-  year: '١٤٤٧ / ٢٠٢٦',
+  /* السنة اللي إحنا بنحسب لها، والسنة اللي القيمة المنشورة بتاعتها */
+  year: '١٤٤٨ / ٢٠٢٧',
+  lastYear: '١٤٤٧ / ٢٠٢٦',
   amount: 35,
   announced: '١٨ فبراير ٢٠٢٦',
-  current: false   /* خليها true لما القيمة تبقى قيمة رمضان اللي إحنا فيه */
+  current: false   /* true لما دار الإفتاء تعلن قيمة year وتتحط في amount */
 };
 
 var DUAS = [
@@ -138,13 +140,13 @@ App.screens.ramadan = function () {
     (ZAKAT.current
       ? '<div class="rmz-h">قيمة ' + ZAKAT.year + ': ' + ar(ZAKAT.amount) + ' ج.م للفرد</div>'
       : '<div class="rmz-h">لسه ما أُعلنتش قيمة ' + ZAKAT.year + '</div>' +
-        '<div class="rmz-s">آخر قيمة معلنة: ' + ar(ZAKAT.amount) + ' ج.م للفرد (' + ZAKAT.year + ') — أُعلنت ' + ZAKAT.announced + ' بالتنسيق مع مجمع البحوث الإسلامية، على رأي أبي حنيفة وجماعة من المالكية، ومع استحباب الزيادة.</div>') +
+        '<div class="rmz-s">آخر قيمة معلنة: ' + ar(ZAKAT.amount) + ' ج.م للفرد (' + ZAKAT.lastYear + ') — أُعلنت ' + ZAKAT.announced + ' بالتنسيق مع مجمع البحوث الإسلامية، على رأي أبي حنيفة وجماعة من المالكية، ومع استحباب الزيادة.</div>') +
     '<div class="rmz-calc">' +
     '<div class="rmz-row"><span>عدد الأفراد</span><span class="step2">' +
     '<button data-act="rmz" data-d="-1" aria-label="قلل">−</button><b>' + ar(z.n) + '</b><button data-act="rmz" data-d="1" aria-label="زود">+</button></span></div>' +
     '<div class="rmz-row"><span>الإجمالي</span><b class="rmz-total">' + ar(total) + ' ج.م</b></div>' +
     '</div>' +
-    (ZAKAT.current ? '' : '<div class="rmz-warn">الحساب بالـ' + ar(ZAKAT.amount) + ' ج.م — دي قيمة السنة اللي فاتت، مش النهائية. لما دار الإفتاء تعلن قيمة ' + ZAKAT.year + ' هتتحدّث هنا.</div>') +
+    (ZAKAT.current ? '' : '<div class="rmz-warn">الحساب بالـ' + ar(ZAKAT.amount) + ' ج.م — دي قيمة سنة ' + ZAKAT.lastYear + '، مش النهائية. لما دار الإفتاء تعلن قيمة ' + ZAKAT.year + ' هتتحدّث هنا.</div>') +
     '</div>';
   html += '<div class="card rmzakat"><div class="rmz-h2">الشروط</div><ul class="rmz-list">' +
     '<li>صاع من غالب قوت البلد عن كل فرد.</li>' +
