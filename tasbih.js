@@ -81,7 +81,7 @@ App.screens.tasbih = function () {
   var s = S(), c = dayCounts(s), tot = totalToday();
   var unit = tot === 1 ? ' عدّة' : (tot >= 2 && tot <= 10 ? ' عدّات' : ' عدّة');
   var sub = s.items.length ? 'إجمالي النهارده ' + ar(tot) + unit : 'اكتب ذكرك وحدد العدد';
-  var html = '<div class="bar"><div class="grow"><h1>المسبحة</h1><div class="sub">' + sub + '</div></div></div>';
+  var html = bar('المسبحة', sub, { back: true });
 
   if (App.tbForm) html += formHTML();
   else if (!s.items.length) {
