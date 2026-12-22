@@ -98,7 +98,7 @@ function load() {
     } catch (e) {}
   }
   var _st = key(new Date());
-  return { v: 1, start: _st, habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null, created: _st }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, tasbih: { items: [], log: {}, haptics: true }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
+  return { v: 1, start: _st, habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null, created: _st }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, tasbih: { items: [], log: {}, haptics: true }, hifz: { plan: null, units: [], log: {} }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
 }
 /* تاريخ بداية العادة: العادات الأصلية من بداية الاستخدام، واللي المستخدم ضافها من يوم ما اتضافت.
    ده اللي بيمنع إن عادة جديدة تتحسب عليها أيام قبل ما توجد. */
@@ -134,7 +134,8 @@ function normalize(d) {
     open: { d: d.open && d.open.d ? 1 : 0, w: d.open && d.open.w ? 1 : 0, m: d.open && d.open.m ? 1 : 0 },
     adhkar: d.adhkar && typeof d.adhkar === 'object' ? d.adhkar : {},
     ramadan: d.ramadan && typeof d.ramadan === 'object' ? d.ramadan : {},
-    tasbih: d.tasbih && typeof d.tasbih === 'object' ? d.tasbih : { items: [], log: {}, haptics: true }
+    tasbih: d.tasbih && typeof d.tasbih === 'object' ? d.tasbih : { items: [], log: {}, haptics: true },
+    hifz: d.hifz && typeof d.hifz === 'object' ? d.hifz : { plan: null, units: [], log: {} }
   };
   /* أي حقل تاني محفوظ بيتنقل زي ما هو — عشان تحديث التطبيق ما يمسحش تقدّم المستخدم */
   Object.keys(d).forEach(function (k) { if (!(k in out)) out[k] = d[k]; });
@@ -172,6 +173,7 @@ function prune() {
   Object.keys(App.state.month.done).forEach(function (k) { if (k < mmin) delete App.state.month.done[k]; });
   Object.keys(App.state.adhkar || {}).forEach(function (k) { if (k < min) delete App.state.adhkar[k]; });
   Object.keys((App.state.tasbih && App.state.tasbih.log) || {}).forEach(function (k) { if (k < min) delete App.state.tasbih.log[k]; });
+  Object.keys((App.state.hifz && App.state.hifz.log) || {}).forEach(function (k) { if (k < min) delete App.state.hifz.log[k]; });
 }
 function save() {
   prune();
@@ -361,12 +363,13 @@ App.screens.tools = function () {
     moon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>',
     calendar: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="14.5" rx="2.4"/><path d="M3.5 10h17M8 3.5v3.5M16 3.5v3.5"/></svg>',
     prayers: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 19.5h14M7 19.5v-6.8a5 5 0 0 1 10 0v6.8"/><path d="M12 7.7V4.5"/></svg>',
+    hifz: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/><path d="M15.6 5.8v4.4l1.5-1 1.5 1V6"/></svg>',
     tasbih: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="16.6" cy="7.4" r="1.7"/><circle cx="18.4" cy="12" r="1.7"/><circle cx="16.6" cy="16.6" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/><circle cx="7.4" cy="16.6" r="1.7"/><circle cx="5.6" cy="12" r="1.7"/><circle cx="7.4" cy="7.4" r="1.7"/><circle cx="12" cy="21.4" r="1.7"/></svg>'
   };
   var html = bar('أدوات', 'كل حاجة في مكانها');
   html += '<div class="tools">' + [
     ['#/timer', 'مؤقت التركيز', 'timer'], ['#/cards', 'فلاش كاردز', 'cards'], ['#/money', 'المصاريف', 'money'],
-    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/holidays', 'الإجازات الرسمية', 'calendar']
+    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/hifz', 'حفظ القرآن', 'hifz'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/holidays', 'الإجازات الرسمية', 'calendar']
   ].map(function (x) {
     return '<button class="tool" data-act="go" data-to="' + x[0] + '"><span class="ti" aria-hidden="true">' + IC[x[2]] + '</span><span>' + x[1] + '</span></button>';
   }).join('') + '</div>';
@@ -572,7 +575,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '80';
+var APP_VER = '81';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
