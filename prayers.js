@@ -88,8 +88,8 @@ function fmt(h) {
   if (isNaN(h) || h === undefined) return '—';
   var t = Math.round(h * 60) % 1440, hh = Math.floor(t / 60), mm = t % 60;
   var suffix = hh < 12 ? 'ص' : 'م', h12 = hh % 12; if (h12 === 0) h12 = 12;
-  /* clock times in Latin digits: ٥ and ٠ look alike at small sizes, and a prayer time must never be misread */
-  return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + suffix;
+  /* all-Arabic numerals app-wide; the digits are kept readable by size, weight and spacing, not by switching to Latin */
+  return ar(h12) + ':' + ar(mm < 10 ? '0' + mm : mm) + ' ' + suffix;
 }
 function nowHours() { var d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
 function nextInfo() {
