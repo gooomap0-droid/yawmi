@@ -87,8 +87,7 @@ App.screens.ramadan = function () {
     : n > 0 ? '<span class="adhpill">باقي ' + ar(n) + ' يوم</span>'
       : '<span class="adhpill done">خلص رمضان</span>';
 
-  var html = '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
-    '<div class="grow"><h1>رمضان ١٤٤٨</h1><div class="sub">' + sub + '</div></div></div>';
+  var html = '<div class="bar"><div class="grow"><h1>رمضان ١٤٤٨</h1><div class="sub">' + sub + '</div></div></div>';
 
   /* العدّاد */
   html += '<div class="card rmcount">' +
