@@ -37,10 +37,17 @@ function num(v) {
   var n = parseInt(s, 10);
   return isNaN(n) ? 0 : n;
 }
-function buzz() {
+function vibOK() { return typeof navigator.vibrate === 'function'; }
+/* kind: 'tap' هزة قصيرة مع كل عدّة، 'done' هزة أطول لما يوصل للهدف */
+function buzz(kind) {
   var s = S();
-  if (!s.haptics) return;
-  if (navigator.vibrate) { try { navigator.vibrate([16, 34, 16]); } catch (e) {} }
+  if (!s.haptics) return false;
+  if (!vibOK()) return false;
+  try {
+    var ok = (kind === 'done') ? navigator.vibrate([50, 70, 50, 70, 120]) : navigator.vibrate(30);
+    if (ok === false) s.vibBlocked = true; else delete s.vibBlocked;
+    return ok !== false;
+  } catch (e) { return false; }
 }
 
 function formHTML() {
@@ -106,7 +113,11 @@ App.screens.tasbih = function () {
         var on = (s.haptics ? '1' : '0') === x[0];
         return '<button class="segbtn" data-act="tbvib" data-v="' + x[0] + '" data-on="' + (on ? 1 : 0) + '">' + x[1] + '</button>';
       }).join('') + '</span></div>' +
-      '<p class="hint">الهزة بتحصل مع كل عدّة لما توصل للهدف. لو مش بتحبها اقفلها من هنا.</p></div>';
+      '<div class="tbrow2"><button class="btn ghost small" data-act="tbvibtest">جرّب الهزة</button></div>' +
+      '<p class="hint">هزة قصيرة مع كل عدّة، وهزة أطول لما توصل للهدف. لو مش بتحبها اقفلها من هنا.</p>' +
+      (s.haptics && !vibOK() ? '<p class="hint warn">المتصفح ده مش بيدعم الهزة، فالتطبيق مش هيقدر يهزّ. جرّب من Chrome على الأندرويد.</p>' : '') +
+      (s.haptics && s.vibBlocked ? '<p class="hint warn">المتصفح رفض يشغّل الهزة على الجهاز ده. اتأكد إن اهتزاز اللمس شغال في إعدادات الموبايل.</p>' : '') +
+      '</div>';
     html += '<p class="note">العداد بيبدأ من الصفر كل يوم لوحده، والإجمالي اللي فوق بيجمع كل مسبحاتك النهارده.</p>';
   }
   return html;
@@ -116,11 +127,10 @@ App.actions.tbtap = function (el) {
   var id = el.getAttribute('data-id'), s = S(), c = dayCounts(s), it = itemById(id);
   if (!it) return;
   c[id] = (+c[id] || 0) + 1;
+  var hit = !!(it.target && c[id] === +it.target);
+  buzz(hit ? 'done' : 'tap');
   App.save();
-  if (it.target && c[id] === +it.target) {
-    buzz();
-    App.toast('تم الهدف — ' + it.name);
-  }
+  if (hit) App.toast('تم الهدف — ' + it.name);
   App.renderKeep();
 };
 App.actions.tbnew = function () { App.tbDel = null; App.tbForm = {}; App.render(); };
@@ -162,6 +172,14 @@ App.actions.tbdel = function (el) {
 App.actions.tbvib = function (el) {
   var s = S();
   s.haptics = el.getAttribute('data-v') === '1';
+  if (s.haptics) buzz('done');
   App.save(); App.renderKeep();
+};
+App.actions.tbvibtest = function () {
+  var s = S();
+  if (!s.haptics) { s.haptics = true; }
+  buzz('done');
+  App.save(); App.renderKeep();
+  if (!vibOK()) App.toast('المتصفح مش بيدعم الهزة');
 };
 })();
