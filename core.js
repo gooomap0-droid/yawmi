@@ -366,19 +366,6 @@ function tabbar(name) {
 }
 var ROOTS = { home: 1, quran: 1, tools: 1, settings: 1 };
 
-/* small numerals: Arabic-Indic digits lose their shape below ~14px, so render Latin there */
-function latinSmall(root) {
-  var map = { '\u0660': '0', '\u0661': '1', '\u0662': '2', '\u0663': '3', '\u0664': '4', '\u0665': '5', '\u0666': '6', '\u0667': '7', '\u0668': '8', '\u0669': '9' };
-  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
-  while ((n = w.nextNode())) list.push(n);
-  list.forEach(function (node) {
-    if (!/[\u0660-\u0669]/.test(node.nodeValue)) return;
-    var el = node.parentElement;
-    if (!el) return;
-    var fs = parseFloat(getComputedStyle(el).fontSize) || 16;
-    if (fs < 14) node.nodeValue = node.nodeValue.replace(/[\u0660-\u0669]/g, function (c) { return map[c]; });
-  });
-}
 function renderKeep(sel) {
   var y = window.scrollY || document.documentElement.scrollTop || 0;
   render(true);
@@ -393,7 +380,6 @@ function render(keepScroll) {
   var isRoot = r.name === 'home' || ROOTS[r.name];
   if (isRoot) host.innerHTML += tabbar(r.name);
   document.body.classList.toggle('with-bar', !!isRoot);
-  latinSmall(host);
   if (!keepScroll) window.scrollTo(0, 0);
   if (deferred) { var b = document.getElementById('installBtn'); if (b) b.hidden = false; }
 }
@@ -542,7 +528,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '64';
+var APP_VER = '65';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
