@@ -537,7 +537,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '70';
+var APP_VER = '71';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
