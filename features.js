@@ -626,11 +626,13 @@ function weekData() {
     var d = new Date(sw.getFullYear(), sw.getMonth(), sw.getDate());
     d.setDate(sw.getDate() + i);
     var k = key(d);
-    rows.push({ d: d, k: k, pts: App.ptsOf(k), future: k > tk2, today: k === tk2, before: k < App.state.start });
+    rows.push({ d: d, k: k, pts: App.ptsOf(k), max: App.maxOn(k), future: k > tk2, today: k === tk2, before: k < App.state.start });
   }
   var counts = App.state.habits.map(function (h) {
-    return { name: h.name, n: rows.filter(function (r) { return !r.future && !r.before && (App.state.days[r.k] || {})[h.id]; }).length };
-  }).sort(function (a, b) { return b.n - a.n; });
+    var since = h.created || App.state.start;
+    var days = rows.filter(function (r) { return !r.future && !r.before && r.k >= since; });
+    return { name: h.name, n: days.filter(function (r) { return (App.state.days[r.k] || {})[h.id]; }).length, days: days.length };
+  }).filter(function (x) { return x.days > 0; }).sort(function (a, b) { return b.n - a.n; });
   return { rows: rows, max: max, streak: App.streak(), best: counts[0], worst: counts[counts.length - 1], sw: sw };
 }
 function drawShare() {
@@ -660,11 +662,11 @@ function drawShare() {
     g.textAlign = 'right'; g.fillStyle = r.today ? teal : ink; g.font = '600 40px ' + F;
     g.fillText(dayName(r.d) + ' ' + ar(r.d.getDate()), W - 120, yy + 46);
     /* bar */
-    var bx = 120, bw = 520, bh = 20, pct = W7.max ? Math.min(1, r.pts / W7.max) : 0;
+    var bx = 120, bw = 520, bh = 20, pct = r.max ? Math.min(1, r.pts / r.max) : 0;
     g.fillStyle = dark ? '#2b2829' : '#eceae9'; roundRect(g, bx, yy + 18, bw, bh, 10); g.fill();
     if (!r.future && !r.before && pct > 0) { g.fillStyle = teal; roundRect(g, bx + bw * (1 - pct), yy + 18, bw * pct, bh, 10); g.fill(); }
     g.textAlign = 'left'; g.fillStyle = muted; g.font = '600 34px ' + F;
-    g.fillText(r.future ? 'لسه' : r.before ? '—' : ar(r.pts) + '/' + ar(W7.max), 120, yy + 80);
+    g.fillText(r.future ? 'لسه' : r.before ? '—' : ar(r.pts) + '/' + ar(r.max), 120, yy + 80);
   });
   /* footer stats */
   var fy = y + rowH * 7 + 84;
