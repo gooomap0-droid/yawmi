@@ -9,6 +9,7 @@ function bar(title, sub) {
   return '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
     '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div></div>';
 }
+function lat(s) { return String(s).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); }); }
 function srcLine(label, extra) {
   return '<div class="src"><span class="tag">' + esc(label) + '</span>' + (extra || '') + '</div>';
 }
@@ -17,7 +18,7 @@ function verseCard(v, label, extraSrc) {
     '<div class="kicker"><span>' + esc(label) + '</span><span>' + esc(v.sn) + ' · ' + ar(v.a) + '</span></div>' +
     '<p class="verse">' + esc(v.t) + '</p>' +
     '<div class="tafsir"><span class="lab">التفسير الميسر</span>' + esc(v.f) + '</div>' +
-    srcLine('سورة ' + v.sn + ' — الآية ' + ar(v.a), extraSrc || '') +
+    srcLine('سورة ' + v.sn + ' — الآية ' + v.a, extraSrc || '') +
     '</div>';
 }
 
@@ -66,7 +67,7 @@ App.screens.hadith = function () {
         '<div class="shsrc">شرح مختصر بكلامنا، مبني على الحديث وشرحه في «الدرر السنية — الموسوعة الحديثية». <a href="' + esc(h.sh.u) + '" target="_blank" rel="noopener">الشرح الكامل</a></div>' +
         '</div>' : '') +
       '</div>' : '') +
-    srcLine('صحيح البخاري — حديث ' + ar(h.n), '<span class="tag">صحيح</span>') +
+    srcLine('صحيح البخاري — حديث ' + h.n, '<span class="tag">صحيح</span>') +
     pager('hadith-prev', 'hadith-next', 'hadith-today', state.hadithOff) +
     markBtn('hadith') +
     '</div>';
@@ -119,7 +120,7 @@ function duaCard(d, left, right, withTafsir) {
     '<div class="kicker"><span>' + esc(left || '') + '</span><span>' + esc(right || '') + '</span></div>' +
     '<p class="hadith">' + esc(d.t) + '</p>' +
     (withTafsir && d.f ? '<div class="tafsir"><span class="lab">التفسير الميسر</span>' + esc(d.f) + '</div>' : '') +
-    srcLine(d.src, d.grade ? '<span class="tag">' + esc(d.grade) + '</span>' : '') +
+    srcLine(lat(d.src), d.grade ? '<span class="tag">' + esc(d.grade) + '</span>' : '') +
     '</div>';
 }
 App.screens.dua = function () {
@@ -130,7 +131,7 @@ App.screens.dua = function () {
   var lab = state.duaOff === 0 ? 'دعاء النهارده' : 'دعاء تاني';
   var html = bar('دعاء اليوم', isQ ? 'دعاء من القرآن' : 'دعاء من السنة');
   if (isQ && d.f) html += verseCard(d, lab);
-  else html += duaCard(d, lab, (idx + 1) + ' من ' + pool.length, true);
+  else html += duaCard(d, lab, ar(idx + 1) + ' من ' + ar(pool.length), true);
   html += pager('dua-prev', 'dua-next', 'dua-today', state.duaOff);
   html += markBtn('dua');
   html += '<div class="btns"><button class="btn block" data-act="go" data-to="#/duas">كل الأدعية مصنّفة</button></div>';
@@ -193,10 +194,10 @@ App.screens.surah = function (arg) {
   var a = s.ayahs[state.pos];
   var html = bar('سورة ' + s.name, ar(s.ayahs.length) + ' آية · جزء عمّ');
   html += '<div class="card text-card">' +
-    '<div class="kicker"><span>الآية ' + ar(a.a) + '</span><span>' + ar(state.pos + 1) + ' من ' + ar(s.ayahs.length) + '</span></div>' +
+    '<div class="kicker"><span>الآية ' + a.a + '</span><span>' + ar(state.pos + 1) + ' من ' + ar(s.ayahs.length) + '</span></div>' +
     '<p class="verse">' + esc(a.t) + '</p>' +
     '<div class="tafsir"><span class="lab">التفسير الميسر</span>' + esc(a.f) + '</div>' +
-    srcLine('سورة ' + s.name + ' — الآية ' + ar(a.a)) +
+    srcLine('سورة ' + s.name + ' — الآية ' + a.a) +
     '</div>';
   html += '<div class="pager">' +
     '<button class="btn ghost" data-act="surah-prev"' + (state.pos === 0 ? ' disabled style="opacity:.4"' : '') + '>السابقة</button>' +
@@ -325,15 +326,15 @@ function adhHomeBtn() {
 function adhkarIndex() {
   var m = adhkarDone('m'), e = adhkarDone('e');
   var html = '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
-    '<div class="grow"><h1>الأذكار</h1><div class="sub">تم ' + (m.done + e.done) + ' من ' + (m.total + e.total) + '</div></div></div>';
+    '<div class="grow"><h1>الأذكار</h1><div class="sub">تم ' + ar(m.done + e.done) + ' من ' + ar(m.total + e.total) + '</div></div></div>';
   html += '<div class="adhgrid">';
   [['m', 'أذكار الصباح', 'الصبح', m], ['e', 'أذكار المساء', 'بعد العصر', e]].forEach(function (x) {
     var full = x[3].total && x[3].done >= x[3].total;
     html += '<button class="adhsec' + (x[0] === 'e' ? ' eve' : '') + (full ? ' full' : '') + '" data-act="go" data-to="#/adhkar/' + x[0] + '">' +
       '<span class="adhsec-main"><span class="adhsec-t">' + x[1] + '</span>' +
       '<span class="adhsec-s">' + x[2] + '</span></span>' +
-      '<span class="adhsec-side"><span class="adhsec-n">' + x[3].total + ' ذكر</span>' +
-      '<span class="adhsec-p">' + (full ? 'خلص ✓' : 'تم ' + x[3].done + ' من ' + x[3].total) + '</span></span>' +
+      '<span class="adhsec-side"><span class="adhsec-n">' + ar(x[3].total) + ' ذكر</span>' +
+      '<span class="adhsec-p">' + (full ? 'خلص ✓' : 'تم ' + ar(x[3].done) + ' من ' + ar(x[3].total)) + '</span></span>' +
       '</button>';
   });
   html += '</div>';
@@ -350,7 +351,7 @@ App.screens.adhkar = function (arg, arg2) {
   var html = '<div class="bar"><button class="back" data-act="go" data-to="#/adhkar" aria-label="رجوع">›</button>' +
     '<div class="grow"><h1>' + adhkarName(part) + '</h1><div class="sub">' +
     (full ? '<span class="adhpill done">خلصت ' + adhkarName(part) + '</span>'
-      : '<span class="adhpill">تم ' + st.done + ' من ' + st.total + '</span>') +
+      : '<span class="adhpill">تم ' + ar(st.done) + ' من ' + ar(st.total) + '</span>') +
     '</div></div>' + adhHomeBtn() + '</div>';
   html += '<div class="seg adhseg">' +
     '<button class="segbtn" data-act="go" data-to="#/adhkar/m" data-on="' + (part === 'm' ? 1 : 0) + '">صباح</button>' +
@@ -363,7 +364,7 @@ App.screens.adhkar = function (arg, arg2) {
     html += '<button class="adhtap' + (left === 0 ? ' on' : '') + '" data-act="go" data-to="#/adhkar/' + part + '/' + encodeURIComponent(it.id) + '">' +
       '<span class="adht">' + esc(it.t) + '</span>' +
       '<span class="adhmeta"><span class="adhcnt">' + badge + '</span>' +
-      '<span class="adhref">حصن المسلم ' + ar(it.ref) + (it.q ? ' · ' + it.q : '') + '</span></span>' +
+      '<span class="adhref">حصن المسلم ' + it.ref + (it.q ? ' · ' + lat(it.q) : '') + '</span></span>' +
       '</button>';
   });
   html += '</div>';
@@ -386,12 +387,12 @@ function adhkarRead(part, id, list, st, full) {
   var html = '<div class="adhread">';
   html += '<div class="bar"><button class="back" data-act="go" data-to="#/adhkar/' + part + '" aria-label="رجوع">›</button>' +
     '<div class="grow"><h1>' + adhkarName(part) + '</h1><div class="sub"><span class="adhpill">' +
-    (idx + 1) + ' من ' + list.length + '</span></div></div>' + adhHomeBtn() + '</div>';
+    ar(idx + 1) + ' من ' + ar(list.length) + '</span></div></div>' + adhHomeBtn() + '</div>';
   html += '<button class="mushaf' + (left === 0 ? ' on' : '') + '" data-act="adhcount" data-part="' + part + '" data-id="' + esc(it.id) + '">' +
     '<span class="mushaf-t">' + esc(it.t) + '</span>' +
     '<span class="mushaf-rule"></span>' +
     (showCount ? '<span class="mushaf-c">' + adhkarCount(it.n) + '</span>' : '') +
-    '<span class="mushaf-ref">حصن المسلم ' + ar(it.ref) + (it.q ? ' · ' + it.q : '') + '</span>' +
+    '<span class="mushaf-ref">حصن المسلم ' + it.ref + (it.q ? ' · ' + lat(it.q) : '') + '</span>' +
     '</button>';
   html += '<div class="adhbar">' +
     (prev ? '<button class="adharr" data-act="go" data-to="#/adhkar/' + part + '/' + encodeURIComponent(prev) + '" aria-label="السابق">‹</button>'
