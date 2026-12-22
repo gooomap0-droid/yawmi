@@ -276,6 +276,12 @@ function homeHTML() {
     '<div class="txt"><div class="k">نقط النهارده</div><div class="v">' +
     (max && done >= max ? 'النهارده كامل' : 'باقي ' + pts(max - done)) + '</div></div></div>';
 
+  if (App.ramadanInWindow && App.ramadanInWindow(new Date())) {
+    var rn = App.ramadanDay(new Date());
+    html += '<button class="card rmhome" data-act="go" data-to="#/ramadan">' +
+      '<span class="rmh-t">رمضان ١٤٤٨</span>' +
+      '<span class="rmh-s">' + (rn >= 1 && rn <= 30 ? 'اليوم ' + ar(rn) + ' من رمضان' : 'الإمساكية وعدّاد الأيام والختمة') + '</span></button>';
+  }
   html += secBlock('d', 'مهام يومية', true);
   html += secBlock('w', 'مهام أسبوعية', false);
   html += secBlock('m', 'مهام شهرية', false);
@@ -320,12 +326,14 @@ App.screens.tools = function () {
     money: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="11" rx="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg>',
     khatma: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/></svg>',
     share: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><path d="M4.5 16.5 9 12l3.2 3.2 2.3-2.2 4.6 4.4"/><circle cx="8.5" cy="9.5" r="1.3"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>',
     prayers: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 19.5h14M7 19.5v-6.8a5 5 0 0 1 10 0v6.8"/><path d="M12 7.7V4.5"/></svg>'
   };
   var html = bar('أدوات', 'كل حاجة في مكانها');
   html += '<div class="tools">' + [
     ['#/timer', 'مؤقت التركيز', 'timer'], ['#/cards', 'فلاش كاردز', 'cards'], ['#/money', 'المصاريف', 'money'],
-    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers']
+    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'],
+    ['#/ramadan', 'رمضان', 'moon']
   ].map(function (x) {
     return '<button class="tool" data-act="go" data-to="' + x[0] + '"><span class="ti" aria-hidden="true">' + IC[x[2]] + '</span><span>' + x[1] + '</span></button>';
   }).join('') + '</div>';
@@ -528,7 +536,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '65';
+var APP_VER = '66';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
