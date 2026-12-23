@@ -602,3 +602,9 @@ body.with-bar #app{padding-bottom:86px}
 .keyghost{font-size:13px;font-weight:600;color:var(--teal);border-style:dashed}
 .lockforgot .rkbody{font-size:12.5px;line-height:1.8;color:var(--ink2)}
 .lockforgot .rkbody+.rkbody{margin-top:8px}
+
+.reccode{direction:ltr;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:23px;font-weight:700;letter-spacing:2px;color:var(--ink);background:var(--field);border:1px dashed var(--line2);border-radius:14px;padding:16px 10px;margin:16px 0 12px;text-align:center;overflow-wrap:anywhere}
+.recbtns{margin:0 0 10px}
+.recinput{direction:ltr;width:100%;border:1px solid var(--line2);border-radius:14px;padding:14px;background:var(--field);font-size:19px;letter-spacing:2px;text-align:center;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:14px 0 4px}
+.recinput:focus{outline:2px solid var(--teal);outline-offset:-1px}
+.qclock{margin-top:12px}
