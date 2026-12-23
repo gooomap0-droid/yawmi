@@ -219,6 +219,7 @@ App.sysScreen = function () {
   h += '<div id="sylist">' + bodyHTML(p) + '</div>';
   h += '<p class="note">التصنيف ده اجتهاد هندسي مبني على ممارسات المقاولات وإدارة المستندات، مش من إجراءات CCC نفسها. تقدر توصل لنوع العنصر في ٣ دوسات، والبحث بيغطي التخصصات والأنظمة والـsubsystems وأنواع العناصر كلها.</p>';
   h += '<button class="btn block ghost qclock" data-act="qc-lock">تغيير الأرقام</button>';
+  h += '<button class="btn block ghost qclock" data-act="rc-new">كود الاسترجاع</button>';
   return h;
 };
 
