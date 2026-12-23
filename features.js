@@ -387,12 +387,13 @@ App.actions['miss'] = function () {
 };
 
 /* ---------- money ---------- */
-var CATS = ['أكل', 'مواصلات', 'بيت', 'نت وتليفون', 'خروجات', 'دروس وكورسات', 'تاني'];
-var catSel = CATS[0];
+var CATS_DEFAULT = ['أكل', 'مواصلات', 'شغل', 'فواتير', 'بيت', 'نت وتليفون', 'خروجات', 'دروس وكورسات', 'تاني'];
+var catSel = null;
 function M() {
   var s = App.state.money;
   if (!s || typeof s !== 'object') s = App.state.money = {};
   if (!Array.isArray(s.entries)) s.entries = [];
+  if (!Array.isArray(s.cats) || !s.cats.length) s.cats = CATS_DEFAULT.slice();
   return s;
 }
 function moneyOf(list) { return list.reduce(function (a, e) { return a + (+e.amt || 0); }, 0); }
@@ -400,55 +401,171 @@ function fmt(n) {
   var v = Math.round(n * 100) / 100;
   return ar(String(v).replace('.', '٫'));
 }
+function catsOf() { return M().cats; }
+function catCur() {
+  var c = catsOf();
+  return catSel && c.indexOf(catSel) >= 0 ? catSel : c[0];
+}
+function moneyMonth() {
+  return App.mMonth && /^\d{4}-\d{2}$/.test(App.mMonth) ? App.mMonth : tk().slice(0, 7);
+}
+function monthLabel(ym) { return App.MONTHS[+ym.slice(5, 7) - 1] + ' ' + ar(+ym.slice(0, 4)); }
+function shiftMonth(ym, d) {
+  var y = +ym.slice(0, 4), mo = +ym.slice(5, 7) - 1 + d;
+  var dt = new Date(y, mo, 1);
+  return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2);
+}
+function dayLabel(k) {
+  var p = String(k).split('-');
+  var d = new Date(+p[0], +p[1] - 1, +p[2]);
+  return App.DAYS[(d.getDay() + 1) % 7] + ' ' + ar(+p[2]) + ' ' + App.MONTHS[+p[1] - 1];
+}
+function moneyEdit() {
+  var id = App.mEdit;
+  if (!id) return null;
+  return M().entries.filter(function (e) { return e.id === id; })[0] || null;
+}
 App.screens.money = function () {
-  var m = M(), k = tk(), month = k.slice(0, 7);
+  var m = M(), k = tk(), ym = moneyMonth(), ed = moneyEdit();
+  var cats = catsOf();
+  var cur = ed ? (ed.cat || cats[0]) : catCur();
   var today = m.entries.filter(function (e) { return e.day === k; });
-  var thisMonth = m.entries.filter(function (e) { return String(e.day).slice(0, 7) === month; });
+  var inMonth = m.entries.filter(function (e) { return String(e.day).slice(0, 7) === ym; });
   var byCat = {};
-  thisMonth.forEach(function (e) { byCat[e.cat || 'تاني'] = (byCat[e.cat || 'تاني'] || 0) + (+e.amt || 0); });
+  inMonth.forEach(function (e) { var c = e.cat || 'تاني'; byCat[c] = (byCat[c] || 0) + (+e.amt || 0); });
   var maxCat = Math.max.apply(null, Object.keys(byCat).map(function (c) { return byCat[c]; }).concat([1]));
-  var html = bar('المصاريف', 'اكتب المبلغ في ثانية');
+
+  var html = bar('المصاريف', ed ? 'بتعدّل حركة' : 'سجّل مصروف في ثانية');
   html += '<div class="card pad">' +
-    '<div class="field"><label>المبلغ</label><input id="mAmt" inputmode="decimal" placeholder="٥٠" autocomplete="off" style="direction:ltr;text-align:left"></div>' +
-    '<div class="field"><label>ملاحظة (اختياري)</label><input id="mNote" placeholder="مثلاً: غدا" maxlength="40"></div>' +
-    '<div class="chips wrap">' + CATS.map(function (c) {
-      return '<button class="chip-btn" data-act="mcat" data-cat="' + esc(c) + '" data-on="' + (catSel === c ? 1 : 0) + '">' + esc(c) + '</button>';
-    }).join('') + '</div>' +
-    '<button class="btn primary block" data-act="madd">سجّل</button></div>';
+    '<div class="field"><label>المبلغ</label><input id="mAmt" inputmode="decimal" placeholder="٥٠" autocomplete="off" value="' + (ed ? String(ed.amt) : '') + '" style="direction:ltr;text-align:left"></div>' +
+    '<div class="field"><label>التاريخ</label><input id="mDate" type="date" value="' + esc(ed ? ed.day : k) + '" max="' + k + '"></div>' +
+    '<div class="field"><label>ملاحظة (اختياري)</label><input id="mNote" placeholder="مثلاً: غدا" maxlength="40" value="' + esc(ed ? (ed.note || '') : '') + '"></div>' +
+    '<div class="field"><label>القسم</label><div class="chips wrap">' +
+    cats.map(function (c) {
+      return '<button class="chip-btn" data-act="mcat" data-cat="' + esc(c) + '" data-on="' + (cur === c ? 1 : 0) + '">' + esc(c) + '</button>';
+    }).join('') + '</div></div>' +
+    (App.mCatEdit
+      ? '<div class="list mcats">' + cats.map(function (c) {
+        return '<div class="mrow2"><span class="t">' + esc(c) + '</span><button class="del" data-act="mcatdel" data-cat="' + esc(c) + '">حذف</button></div>';
+      }).join('') + '</div>' +
+      '<div class="field" style="margin-top:10px"><input id="mNewCat" placeholder="اسم القسم الجديد" maxlength="18"></div>' +
+      '<button class="btn block" data-act="mcatadd">أضف قسم</button>' +
+      '<button class="btn ghost block" data-act="mcatedit" style="margin-top:8px">خلصت</button>'
+      : '<button class="btn ghost block" data-act="mcatedit">تعديل الأقسام</button>') +
+    '<button class="btn primary block" data-act="' + (ed ? 'msave' : 'madd') + '" style="margin-top:12px">' + (ed ? 'احفظ التعديل' : 'سجّل') + '</button>' +
+    (ed ? '<button class="btn block" data-act="mcancel" style="margin-top:8px">إلغاء</button>' : '') +
+    '</div>';
+
   html += '<div class="card pad"><div class="kv"><span>النهارده</span><b>' + fmt(moneyOf(today)) + '</b></div>' +
-    '<div class="kv"><span>الشهر ده</span><b>' + fmt(moneyOf(thisMonth)) + '</b></div></div>';
+    '<div class="kv"><span>' + monthLabel(ym) + '</span><b>' + fmt(moneyOf(inMonth)) + '</b></div></div>';
+
   if (Object.keys(byCat).length) {
-    html += '<div class="sh"><h2>فلوسك راحت فين</h2><span class="s">الشهر ده</span></div><div class="card pad">';
+    html += '<div class="sh"><h2>فلوسك راحت فين</h2><span class="s">' + monthLabel(ym) + '</span></div><div class="card pad">';
     Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; }).forEach(function (c) {
       html += '<div class="catrow"><span class="cn">' + esc(c) + '</span><span class="cbar2"><i style="width:' + (byCat[c] / maxCat * 100).toFixed(1) + '%"></i></span><b>' + fmt(byCat[c]) + '</b></div>';
     });
     html += '</div>';
   }
-  html += '<div class="sh"><h2>النهارده</h2><span class="s">' + ar(today.length) + ' حركة</span></div><div class="list">';
-  if (!today.length) html += '<div class="empty">لسه مفيش مصاريف النهارده.</div>';
-  today.slice().reverse().forEach(function (e) {
-    html += '<div class="mrow2"><span class="t">' + esc(e.note || e.cat || 'مصروف') + '<small>' + esc(e.cat || '') + '</small></span>' +
-      '<b>' + fmt(+e.amt || 0) + '</b>' +
-      '<button class="del" data-act="mdel" data-id="' + esc(e.id) + '">حذف</button></div>';
-  });
-  html += '</div><p class="note">كل حاجة على الجهاز بس. الأرقام بالجنيه أو أي عملة بتستخدمها، التطبيق مش بيفرّق.</p>';
+
+  html += '<div class="sh"><h2>' + monthLabel(ym) + '</h2><span class="s">' + (inMonth.length ? ar(inMonth.length) + ' حركة' : 'فاضي') + '</span></div>';
+  html += '<div class="btns two mnav"><button class="btn" data-act="mmonth" data-d="-1">‹ الشهر اللي فات</button>' +
+    (ym < k.slice(0, 7) ? '<button class="btn" data-act="mmonth" data-d="1">الشهر اللي جاي ›</button>' : '<button class="btn" disabled>الشهر اللي جاي ›</button>') +
+    '</div>';
+
+  if (!inMonth.length) {
+    html += '<div class="empty">مفيش مصاريف مسجّلة في ' + monthLabel(ym) + '.</div>';
+  } else {
+    var byDay = {};
+    inMonth.forEach(function (e) { var d = String(e.day); (byDay[d] = byDay[d] || []).push(e); });
+    Object.keys(byDay).sort().reverse().forEach(function (dk) {
+      var list = byDay[dk].slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+      html += '<div class="sh"><h2>' + dayLabel(dk) + '</h2><span class="s">' + fmt(moneyOf(list)) + '</span></div><div class="list">';
+      list.forEach(function (e) {
+        var armed = App.mDel === e.id;
+        html += '<div class="mrow2' + (App.mEdit === e.id ? ' editing' : '') + '">' +
+          '<button class="t mopen" data-act="medit" data-id="' + esc(e.id) + '">' + esc(e.note || e.cat || 'مصروف') +
+          '<small>' + esc(e.cat || '') + (e.note && e.cat ? '' : '') + '</small></button>' +
+          '<b>' + fmt(+e.amt || 0) + '</b>' +
+          '<button class="mini danger" data-act="mdel" data-id="' + esc(e.id) + '">' + (armed ? 'متأكد؟' : 'حذف') + '</button></div>';
+      });
+      html += '</div>';
+    });
+  }
+  html += '<p class="note">كل حاجة على الجهاز بس. الأرقام بالجنيه أو أي عملة بتستخدمها، التطبيق مش بيفرّق.</p>';
   return html;
 };
-App.actions['mcat'] = function (t) { catSel = t.getAttribute('data-cat') || CATS[0]; App.render(); };
+App.actions['mcat'] = function (t) { catSel = t.getAttribute('data-cat') || catsOf()[0]; App.mDel = null; App.render(); };
+App.actions['mmonth'] = function (t) {
+  var d = +t.getAttribute('data-d') || 0;
+  App.mMonth = shiftMonth(moneyMonth(), d);
+  App.renderKeep();
+};
+App.actions['mcatedit'] = function () { App.mCatEdit = !App.mCatEdit; App.renderKeep(); };
+App.actions['mcatadd'] = function () {
+  var inp = document.getElementById('mNewCat');
+  var name = (inp && inp.value || '').trim().replace(/\s+/g, ' ').slice(0, 18);
+  if (!name) { App.toast('اكتب اسم القسم'); return; }
+  var m = M();
+  if (m.cats.indexOf(name) >= 0) { App.toast('القسم موجود'); return; }
+  m.cats.push(name);
+  catSel = name;
+  App.save(); App.renderKeep(); App.toast('اتضاف القسم');
+};
+App.actions['mcatdel'] = function (t) {
+  var c = t.getAttribute('data-cat'), m = M();
+  if (m.cats.length <= 1) { App.toast('لازم يفضل قسم واحد على الأقل'); return; }
+  m.cats = m.cats.filter(function (x) { return x !== c; });
+  if (catSel === c) catSel = m.cats[0];
+  App.save(); App.renderKeep();
+};
 App.actions['madd'] = function () {
-  var a = document.getElementById('mAmt'), n = document.getElementById('mNote');
+  var a = document.getElementById('mAmt'), n = document.getElementById('mNote'), dd = document.getElementById('mDate');
   var raw = (a && a.value || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(',', '.').trim();
   var amt = parseFloat(raw);
   if (!amt || amt <= 0 || amt > 1000000) { App.toast('اكتب مبلغ صح'); return; }
+  var day = dd && /^\d{4}-\d{2}-\d{2}$/.test(dd.value) ? dd.value : tk();
+  if (day > tk()) { App.toast('التاريخ في المستقبل'); return; }
   var m = M();
-  m.entries.push({ id: App.uid(), amt: Math.round(amt * 100) / 100, cat: catSel, note: (n && n.value || '').slice(0, 40), day: tk(), ts: Date.now() });
+  m.entries.push({ id: App.uid(), amt: Math.round(amt * 100) / 100, cat: catCur(), note: (n && n.value || '').slice(0, 40), day: day, ts: Date.now() });
   if (m.entries.length > 4000) m.entries = m.entries.slice(-4000);
+  App.mMonth = day.slice(0, 7);
   App.save(); App.render(); App.toast('اتسجل');
 };
+App.actions['medit'] = function (t) {
+  var id = t.getAttribute('data-id'), e = M().entries.filter(function (x) { return x.id === id; })[0];
+  if (!e) return;
+  App.mDel = null;
+  App.mEdit = id;
+  catSel = e.cat;
+  App.mMonth = String(e.day).slice(0, 7);
+  App.renderKeep();
+};
+App.actions['msave'] = function () {
+  var ed = moneyEdit();
+  if (!ed) { App.mEdit = null; App.renderKeep(); return; }
+  var a = document.getElementById('mAmt'), n = document.getElementById('mNote'), dd = document.getElementById('mDate');
+  var raw = (a && a.value || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(',', '.').trim();
+  var amt = parseFloat(raw);
+  if (!amt || amt <= 0 || amt > 1000000) { App.toast('اكتب مبلغ صح'); return; }
+  var day = dd && /^\d{4}-\d{2}-\d{2}$/.test(dd.value) ? dd.value : ed.day;
+  if (day > tk()) { App.toast('التاريخ في المستقبل'); return; }
+  ed.amt = Math.round(amt * 100) / 100;
+  ed.cat = catCur();
+  ed.note = (n && n.value || '').slice(0, 40);
+  ed.day = day;
+  ed.ts = Date.now();
+  App.mEdit = null;
+  App.mMonth = day.slice(0, 7);
+  App.save(); App.render(); App.toast('اتحفظ التعديل');
+};
+App.actions['mcancel'] = function () { App.mEdit = null; App.renderKeep(); };
 App.actions['mdel'] = function (t) {
   var id = t.getAttribute('data-id'), m = M();
+  if (App.mDel !== id) { App.mDel = id; App.renderKeep(); return; }
   m.entries = m.entries.filter(function (e) { return e.id !== id; });
-  App.save(); App.render();
+  if (App.mEdit === id) App.mEdit = null;
+  App.mDel = null;
+  App.save(); App.render(); App.toast('اتشال');
 };
 
 /* ---------- khatma ---------- */
