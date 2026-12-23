@@ -492,12 +492,13 @@ App.screens.money = function () {
           '<button class="t mopen" data-act="medit" data-id="' + esc(e.id) + '">' + esc(e.note || e.cat || 'مصروف') +
           '<small>' + esc(e.cat || '') + (e.note && e.cat ? '' : '') + '</small></button>' +
           '<b>' + fmt(+e.amt || 0) + '</b>' +
+          '<button class="mini" data-act="medit" data-id="' + esc(e.id) + '">تعديل</button>' +
           '<button class="mini danger" data-act="mdel" data-id="' + esc(e.id) + '">' + (armed ? 'متأكد؟' : 'حذف') + '</button></div>';
       });
       html += '</div>';
     });
   }
-  html += '<p class="note">كل حاجة على الجهاز بس. الأرقام بالجنيه أو أي عملة بتستخدمها، التطبيق مش بيفرّق.</p>';
+  html += '<p class="note">دوس على أي حركة تعدّلها، وزرار حذف بيسأل قبل ما يشيل. كل حاجة على الجهاز بس، والأرقام بالجنيه أو أي عملة بتستخدمها.</p>';
   return html;
 };
 App.actions['mcat'] = function (t) { catSel = t.getAttribute('data-cat') || catsOf()[0]; App.mDel = null; App.render(); };
