@@ -597,7 +597,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '111';
+var APP_VER = '112';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
@@ -639,33 +639,43 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-/* قسم QC مخفي: بيتفتح بضغطة طويلة (١٫٥ ثانية) على نص «made by ARTS» في هيدر الرئيسية، أو باللينك المباشر #/rukn */
+/* قسم QC مخفي: بيتفتح بضغطة طويلة (١٫٥ ثانية) على نص «made by ARTS» في هيدر الرئيسية، أو باللينك المباشر #/rukn.
+   Pointer Events + touch-action:none عشان الضغطة الطويلة على الموبايل ما تتحولش لتحديد نص أو قائمة سياق. */
 (function () {
-  var hold = null;
-  function isTitle(t) {
-    if (!t || !t.closest) return false;
-    if (!t.closest('.madeby')) return false;
-    return route().name === 'home';
+  var hold = null, cur = null;
+  function pick(t) {
+    if (!t || !t.closest) return null;
+    var m = t.closest('.madeby');
+    if (!m) return null;
+    if (route().name !== 'home') return null;
+    return m;
   }
-  function start(e) {
-    if (!isTitle(e.target)) return;
-    if (hold) clearTimeout(hold);
+  function clear() {
+    if (hold) { clearTimeout(hold); hold = null; }
+    if (cur) { cur.classList.remove('pressing'); cur = null; }
+  }
+  function down(e) {
+    var m = pick(e.target);
+    if (!m) return;
+    if (e.pointerType === 'mouse' && e.button) return;
+    clear();
+    cur = m;
+    m.classList.add('pressing');
+    try { if (e.cancelable) e.preventDefault(); } catch (err) {}
     hold = setTimeout(function () {
       hold = null;
-      try { if (navigator.vibrate) navigator.vibrate(18); } catch (err) {}
+      var node = cur;
+      if (node) { node.classList.remove('pressing'); node.classList.add('opened'); setTimeout(function () { node.classList.remove('opened'); }, 220); }
+      cur = null;
+      try { if (navigator.vibrate) navigator.vibrate(20); } catch (err) {}
       App.go('#/rukn');
     }, 1500);
   }
-  function stop() { if (hold) { clearTimeout(hold); hold = null; } }
-  document.addEventListener('touchstart', start, { passive: true });
-  document.addEventListener('mousedown', start);
-  document.addEventListener('touchend', stop);
-  document.addEventListener('touchcancel', stop);
-  document.addEventListener('touchmove', stop);
-  document.addEventListener('mouseup', stop);
-  document.addEventListener('mouseleave', stop);
-  document.addEventListener('scroll', stop, true);
-  document.addEventListener('contextmenu', function (e) { if (isTitle(e.target)) e.preventDefault(); });
+  document.addEventListener('pointerdown', down, true);
+  document.addEventListener('pointerup', clear, true);
+  document.addEventListener('pointercancel', clear, true);
+  document.addEventListener('contextmenu', function (e) { if (pick(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('touchmove', function () { if (cur) clear(); }, { passive: true, capture: true });
 })();
 
 document.addEventListener('DOMContentLoaded', function () { render(); });
