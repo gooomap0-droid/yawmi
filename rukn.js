@@ -4,7 +4,7 @@
 var App = window.App;
 var ar = App.ar, esc = App.esc;
 function bar(title, sub) {
-  return '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
+  return '<div class="bar"><button class="back" data-act="qc-home" aria-label="رجوع للرئيسية">›</button>' +
     '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div></div>';
 }
 
@@ -12,7 +12,7 @@ function bar(title, sub) {
 App.qcTabs = function (active) {
   function t(k, label, to) {
     return '<button class="qctab' + (active === k ? ' on' : '') + '" role="tab" aria-selected="' + (active === k ? 'true' : 'false') +
-      '" data-act="go" data-to="' + to + '">' + label + '</button>';
+      '" data-act="qc-tab" data-to="' + to + '">' + label + '</button>';
   }
   return '<div class="qctabs" role="tablist" aria-label="أقسام QC">' + t('codes', 'الأكواد', '#/rukn') + t('sys', 'الأنظمة', '#/rukn/sys') + '</div>';
 };
@@ -209,9 +209,9 @@ function detail(code) {
   if (!r) {
     return bar('QC', 'أكواد المستندات') +
       '<div class="card pad center"><div class="hint">مفيش كود بالاسم ده في القايمة.</div></div>' +
-      '<div class="btns"><button class="btn block" data-act="go" data-to="#/rukn">رجوع للقايمة</button></div>';
+      '<div class="btns"><button class="btn block" data-act="qc-tab" data-to="#/rukn">رجوع للقايمة</button></div>';
   }
-  var h = '<div class="bar"><button class="back" data-act="go" data-to="#/rukn" aria-label="رجوع للقايمة">›</button>' +
+  var h = '<div class="bar"><button class="back" data-act="qc-tab" data-to="#/rukn" aria-label="رجوع للقايمة">›</button>' +
     '<div class="grow"><h1>' + esc(r[0]) + '</h1><div class="sub">أكواد المستندات</div></div></div>';
   h += '<div class="card pad rkdet">' +
     '<div class="rkbig">' + esc(r[0]) + '</div>' +
@@ -224,7 +224,7 @@ function detail(code) {
   h += blk('مين بيعمله ولمين بيروح', r[4]);
   h += blk('دوره في دورة المستند', r[5]);
   if (r[7]) h += '<div class="card pad rkwarn"><div class="rklab">ملاحظة</div><div class="rkbody">' + esc(r[7]) + '</div></div>';
-  h += '<div class="btns"><button class="btn block" data-act="go" data-to="#/rukn">رجوع للقايمة</button></div>';
+  h += '<div class="btns"><button class="btn block" data-act="qc-tab" data-to="#/rukn">رجوع للقايمة</button></div>';
   h += '<p class="note">الشرح بالعربي اجتهاد مني في مصطلحات المقاولات وكنترول المستندات، والاسم الإنجليزي منقول بالحرف من البوستر. تصنيف التخصص اجتهاد هندسي كمان، والكود اللي مالوش تخصص واضح متعلّم «عام».</p>';
   return h;
 }
@@ -258,6 +258,16 @@ document.addEventListener('input', function (e) {
   var cnt = document.getElementById('rkc');
   if (cnt) cnt.textContent = countLine(list.length);
 });
+/* تبويبات QC مش خطوات في الهيستوري: بنستبدل العنوان الحالي بدل ما نضيف واحد جديد،
+   عشان زرار الرجوع ما يفضلش يبدّل بين الأكواد والأنظمة */
+App.actions['qc-tab'] = function (el) {
+  var to = el.getAttribute('data-to') || '#/rukn';
+  if (to === location.hash) return;
+  location.replace(to);
+};
+App.actions['qc-home'] = function () {
+  location.replace('#/');
+};
 App.actions['rk-clear'] = function () {
   q = '';
   App.renderKeep();
