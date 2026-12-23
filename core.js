@@ -11,7 +11,8 @@ var DEFAULT_HABITS = [
   { id: 'quran', name: 'آية وتفسير', points: 2, kind: 'ayah' },
   { id: 'istighfar', name: '١٠٠ استغفار', points: 1, kind: 'counter' },
   { id: 'dua', name: 'دعاء اليوم', points: 1, kind: 'dua' },
-  { id: 'adhkar', name: 'أذكار الصباح والمساء', points: 3, kind: 'adhkar' },
+  { id: 'adhkar_m', name: 'أذكار الصباح', points: 2, kind: 'adhkar' },
+  { id: 'adhkar_e', name: 'أذكار المساء', points: 1, kind: 'adhkar' },
   { id: 'prayers', name: 'الصلوات الخمس', points: 3, kind: 'prayers' },
   { id: 'sleep', name: 'أنام قبل ١٢', points: 2 },
   { id: 'water', name: '٨ كوبايات مية', points: 1 },
@@ -147,12 +148,31 @@ function migrate(st) {
     if (h.id === 'english' && h.kind === 'cards' && /كلمات/.test(h.name || '')) h.name = '٥ تعبيرات إنجليزي';
   });
   st.habits.forEach(function (h) { if (h.name === 'صلة رحم' || h.name === 'مكالمة ٥ دقايق مع الأهل') h.name = 'صلة رحم بالهاتف'; });
-  var hasAdh = st.habits.some(function (h) { return h.kind === 'adhkar'; });
-  if (!hasAdh) {
-    var ha = { id: 'adhkar', name: 'أذكار الصباح والمساء', points: 3, kind: 'adhkar', created: st.start };
-    var atd = -1;
-    st.habits.forEach(function (x, i) { if (x.kind === 'dua') atd = i; });
-    if (atd >= 0) st.habits.splice(atd + 1, 0, ha); else st.habits.push(ha);
+  /* أذكار الصباح والمساء بقت عادتين منفصلتين — والمعلّم على المدموجة بيتنقل للاتنين */
+  var oldAdh = st.habits.filter(function (h) {
+    return h.id === 'adhkar' || (h.kind === 'adhkar' && h.id !== 'adhkar_m' && h.id !== 'adhkar_e');
+  })[0] || null;
+  var hasM = st.habits.some(function (h) { return h.id === 'adhkar_m'; });
+  var hasE = st.habits.some(function (h) { return h.id === 'adhkar_e'; });
+  if (!hasM || !hasE) {
+    var adhCreated = (oldAdh && oldAdh.created) || st.start;
+    var addAdh = [];
+    if (!hasM) addAdh.push({ id: 'adhkar_m', name: 'أذكار الصباح', points: 2, kind: 'adhkar', created: adhCreated });
+    if (!hasE) addAdh.push({ id: 'adhkar_e', name: 'أذكار المساء', points: 1, kind: 'adhkar', created: adhCreated });
+    var atd = oldAdh ? st.habits.indexOf(oldAdh) : -1;
+    if (atd < 0) {
+      st.habits.forEach(function (x, i) { if (x.kind === 'dua') atd = i; });
+      atd = atd >= 0 ? atd + 1 : st.habits.length;
+    }
+    st.habits.splice.apply(st.habits, [atd, 0].concat(addAdh));
+  }
+  if (oldAdh) {
+    Object.keys(st.days || {}).forEach(function (k) {
+      var d = st.days[k];
+      if (d && d[oldAdh.id]) { d.adhkar_m = 1; d.adhkar_e = 1; delete d[oldAdh.id]; }
+    });
+    var oi = st.habits.indexOf(oldAdh);
+    if (oi >= 0) st.habits.splice(oi, 1);
   }
   var has = st.habits.some(function (h) { return h.kind === 'prayers'; });
   if (!has) {
@@ -183,6 +203,7 @@ function save() {
 App.save = save;
 App.state = migrate(load());
 
+App.adhkarPart = function (h) { return h && h.id === 'adhkar_e' ? 'e' : 'm'; };
 App.total = function () { return App.state.habits.reduce(function (s, h) { return s + h.points; }, 0); };
 /* أقصى نقاط ممكنة في يوم معيّن — العادات اللي اتضافت بعد اليوم ده مش محسوبة عليه */
 App.maxOn = function (k) {
@@ -275,13 +296,13 @@ function secBlock(sec, title, withEdit) {
         var label = h.kind === 'hadith' ? 'افتح حديث اليوم'
           : h.kind === 'ayah' ? 'افتح الآية والتفسير'
           : h.kind === 'dua' ? 'افتح دعاء اليوم'
-          : h.kind === 'adhkar' ? 'افتح أذكار الصباح والمساء'
+          : h.kind === 'adhkar' ? 'افتح ' + (App.adhkarPart(h) === 'e' ? 'أذكار المساء' : 'أذكار الصباح')
           : h.kind === 'counter' ? 'افتح العداد'
           : h.kind === 'timer' ? 'افتح مؤقت التركيز'
           : h.kind === 'cards' ? 'افتح تعبيرات النهارده'
           : h.kind === 'prayers' ? (App.prayerHint ? App.prayerHint() : 'افتح الصلوات')
           : '';
-        body = '<button class="open" data-act="open" data-id="' + esc(h.id) + '" data-kind="' + esc(h.kind || '') + '">' +
+        body = '<button class="open" data-act="open" data-id="' + esc(h.id) + '" data-kind="' + esc(h.kind || '') + '"' + (h.kind === 'adhkar' ? ' data-part="' + App.adhkarPart(h) + '"' : '') + '>' +
           '<span class="n">' + esc(h.name) + (label ? '<small>' + label + '</small>' : '') + '</span></button>';
       } else {
         body = '<button class="open" data-act="toggle" data-sec="' + sec + '" data-id="' + esc(h.id) + '"><span class="n">' + esc(h.name) + '</span></button>';
@@ -492,7 +513,7 @@ document.getElementById('app').addEventListener('click', function (e) {
     if (kind === 'hadith') App.go('#/hadith');
     else if (kind === 'ayah') App.go('#/ayah');
     else if (kind === 'dua') App.go('#/dua');
-    else if (kind === 'adhkar') App.go('#/adhkar');
+    else if (kind === 'adhkar') App.go('#/adhkar/' + (t.getAttribute('data-part') === 'e' ? 'e' : 'm'));
     else if (kind === 'counter') App.go('#/counter/' + id);
     else if (kind === 'timer') App.go('#/timer');
     else if (kind === 'cards') App.go('#/cards');
@@ -575,7 +596,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '84';
+var APP_VER = '85';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
