@@ -52,7 +52,7 @@ function dayIndex() {
 
 App.ar = ar; App.pts = pts; App.key = key; App.shortDate = shortDate; App.startOfWeek = startOfWeek;
 App.uid = uid; App.esc = esc; App.dayIndex = dayIndex;
-App.DAYS = DAYS;
+App.DAYS = DAYS; App.MONTHS = MONTHS;
 
 function secDefault(defs) {
   return { habits: defs.map(function (h) { return { id: h.id, name: h.name, points: h.points }; }), done: {} };
@@ -99,7 +99,7 @@ function load() {
     } catch (e) {}
   }
   var _st = key(new Date());
-  return { v: 1, start: _st, habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null, created: _st }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, tasbih: { items: [], log: {}, haptics: true }, hifz: { plan: null, units: [], log: {} }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
+  return { v: 1, start: _st, habits: DEFAULT_HABITS.map(function (h) { return { id: h.id, name: h.name, points: h.points, kind: h.kind || null, created: _st }; }), days: {}, counters: {}, timer: { preset: 25, startedAt: 0, acc: 0, log: {} }, cards: {}, money: { entries: [], cats: [] }, khatma: { perDay: 4, log: {} }, adhkar: {}, prayers: { cfg: {}, log: {} }, tasbih: { items: [], log: {}, haptics: true }, hifz: { plan: null, units: [], log: {} }, theme: 'light', week: secDefault(DEFAULT_WEEK), month: secDefault(DEFAULT_MONTH), open: { d: 0, w: 0, m: 0 } };
 }
 /* تاريخ بداية العادة: العادات الأصلية من بداية الاستخدام، واللي المستخدم ضافها من يوم ما اتضافت.
    ده اللي بيمنع إن عادة جديدة تتحسب عليها أيام قبل ما توجد. */
@@ -596,7 +596,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '87';
+var APP_VER = '88';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
