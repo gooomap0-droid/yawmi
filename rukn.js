@@ -244,6 +244,7 @@ App.screens.rukn = function (arg) {
   html += '<div class="rkcount" id="rkc">' + countLine(list.length) + '</div>';
   html += '<div id="rklist">' + rowsHTML(list) + '</div>';
   html += '<p class="note">دوس على أي كود تشوف معناه وشرحه ومين بيعمله. القايمة شغالة من غير نت.</p>';
+  html += '<button class="btn block ghost qclock" data-act="qc-lock">تغيير الأرقام</button>';
   return html;
 };
 
@@ -279,10 +280,12 @@ App.actions['rk-filter'] = function (el) {
   App.renderKeep();
 };
 
-/* ---------- قفل قسم QC بأرقام محلية ---------- */
+/* ---------- قفل قسم QC بأرقام محلية + كود استرجاع ---------- */
 var UNLOCKED = false;          // لكل تحميل صفحة: الريفريش أو إغلاق التطبيق بيقفل تاني
 var PINKEY = 'yawmi.qc.pin';
-var pinBuf = '', pinStage = '', pinFirst = '', pinMsg = '', pinTries = 0, pinUntil = 0, pinForgot = false, pinTimer = null;
+var RALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';   // من غير 0 O 1 I L
+var pinBuf = '', pinStage = '', pinFirst = '', pinMsg = '', pinTries = 0, pinUntil = 0, pinTimer = null;
+var pinCode = '', recInput = '', pinChange = false, pinForce = false;
 
 function pinGet() {
   try { return JSON.parse(localStorage.getItem(PINKEY) || 'null'); } catch (e) { return null; }
@@ -292,45 +295,93 @@ function pinSave(o) {
 }
 function pinSalt() {
   var a = new Uint8Array(8), s = '';
-  try { (window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(a) : 0; } catch (e) {}
+  try { if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); } catch (e) {}
   for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
   return s || 'yawmi' + Date.now().toString(16);
 }
-function pinHash(pin, salt) {
-  var txt = salt + '|' + pin;
+function pinHash(txt, salt) {
+  var full = salt + '|' + txt;
   if (window.crypto && crypto.subtle && crypto.subtle.digest) {
     try {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (b) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(full)).then(function (b) {
         return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
       });
     } catch (e) {}
   }
   var h = 2166136261;
-  for (var i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = (h * 16777619) >>> 0; }
+  for (var i = 0; i < full.length; i++) { h ^= full.charCodeAt(i); h = (h * 16777619) >>> 0; }
   return Promise.resolve('f' + h.toString(16));
 }
+function newCode() {
+  var a = new Uint8Array(12), s = '';
+  try { if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); } catch (e) {}
+  for (var i = 0; i < 12; i++) {
+    if (!a[i]) a[i] = Math.floor(Math.random() * 256);
+    s += RALPHA[a[i] % RALPHA.length];
+  }
+  return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8, 12);
+}
+function normCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 function pinWait() {
   var left = pinUntil - Date.now();
   return left > 0 ? Math.ceil(left / 1000) : 0;
 }
+
+function dots() {
+  return '<div class="lockdots">' + [0, 1, 2, 3].map(function (i) {
+    return '<span class="dot' + (i < pinBuf.length ? ' on' : '') + '"></span>';
+  }).join('') + '</div>';
+}
+
 function lockScreen() {
   var stored = pinGet();
   if (!pinStage) pinStage = stored ? 'enter' : 'set';
   var wait = pinWait();
-  var title = pinStage === 'set' ? 'حدد ٤ أرقام للقسم'
+
+  if (pinStage === 'showcode') {
+    var h0 = '<div class="bar"><button class="back" data-act="qc-home" aria-label="رجوع للرئيسية">›</button>' +
+      '<div class="grow"><h1>كود الاسترجاع</h1><div class="sub">هيظهر مرة واحدة بس</div></div></div>';
+    h0 += '<div class="card pad lockcard">' +
+      '<div class="lockttl">احفظ الكود ده في مكان آمن</div>' +
+      '<div class="locksub">لو نسيت الأرقام، الكود ده هو الطريقة الوحيدة ترجع بيها للقسم. هيتعرض مرة واحدة بس ومش هتقدر تشوفه تاني من جوه التطبيق.</div>' +
+      '<div class="reccode">' + esc(pinCode) + '</div>' +
+      '<div class="recbtns"><button class="btn" data-act="rc-copy">انسخ الكود</button></div>' +
+      '<div class="locksub">صوّره أو اكتبه في ملاحظة دلوقتي. لو ضاع الكود ونسيت الأرقام، مفيش رجوع.</div>' +
+      '</div>';
+    h0 += '<button class="btn primary block" data-act="rc-done">حفظته — افتح القسم</button>';
+    h0 += '<p class="note">ده إخفاء وقفل محلي على الجهاز. الأرقام والكود بيتخزنوا مشفّرين (هاش) ومش بيتبعتوا لأي مكان، لكنه مش تشفير للمحتوى: الموقع ثابت على GitHub Pages والكود متاح لأي حد يفتحه.</p>';
+    return h0;
+  }
+
+  if (pinStage === 'recover') {
+    var h1 = '<div class="bar"><button class="back" data-act="rc-cancel" aria-label="رجوع">›</button>' +
+      '<div class="grow"><h1>استرجاع القسم</h1><div class="sub">اكتب كود الاسترجاع</div></div></div>';
+    h1 += '<div class="card pad lockcard">' +
+      '<div class="lockttl">كود الاسترجاع</div>' +
+      '<div class="locksub">الكود ١٢ حرف في ٣ مجموعات، زي 7K4Q-9XZM-2RTB. الشرطات مش مهمة.</div>' +
+      '<input id="recin" class="recinput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" value="' + esc(recInput) + '" aria-label="كود الاسترجاع">' +
+      (wait ? '<div class="lockerr">محاولات كتير غلط. استنى ' + ar(wait) + ' ثانية وجرب تاني.</div>'
+        : pinMsg ? '<div class="lockerr">' + esc(pinMsg) + '</div>' : '') +
+      '</div>';
+    h1 += '<button class="btn primary block" data-act="rc-check">تحقق من الكود</button>';
+    h1 += '<p class="note">لو الكود نفسه ضاع، مفيش استرجاع من جوه التطبيق — الحل الوحيد مسح بيانات الموقع من إعدادات المتصفح، وده بيمسح كل بيانات التطبيق كمان.</p>';
+    return h1;
+  }
+
+  var title = pinStage === 'set' ? (pinChange ? 'حدد أرقام جديدة' : 'حدد ٤ أرقام للقسم')
     : pinStage === 'confirm' ? 'أكد الأرقام تاني'
+    : pinStage === 'cur' ? 'اكتب الأرقام الحالية'
     : 'اكتب الأرقام';
   var sub = pinStage === 'set' ? 'أرقام من اختيارك، وهتتطلب منك في كل مرة تفتح القسم.'
     : pinStage === 'confirm' ? 'اكتب نفس الأرقام مرة كمان.'
+    : pinStage === 'cur' ? 'قبل التغيير، أكد الأرقام الحالية.'
     : 'قسم QC مقفول على الجهاز ده.';
   var h = '<div class="bar"><button class="back" data-act="qc-home" aria-label="رجوع للرئيسية">›</button>' +
     '<div class="grow"><h1>قسم QC</h1><div class="sub">محمي بأرقام</div></div></div>';
   h += '<div class="card pad lockcard">' +
     '<div class="lockttl">' + esc(title) + '</div>' +
     '<div class="locksub">' + esc(sub) + '</div>' +
-    '<div class="lockdots">' + [0, 1, 2, 3].map(function (i) {
-      return '<span class="dot' + (i < pinBuf.length ? ' on' : '') + '"></span>';
-    }).join('') + '</div>' +
+    dots() +
     (wait ? '<div class="lockerr">محاولات كتير غلط. استنى ' + ar(wait) + ' ثانية وجرب تاني.</div>'
       : pinMsg ? '<div class="lockerr">' + esc(pinMsg) + '</div>' : '') +
     '</div>';
@@ -339,27 +390,35 @@ function lockScreen() {
   }).join('') +
     '<button class="key keydel" data-act="pin-del" aria-label="مسح رقم">⌫</button>' +
     '<button class="key" data-act="pin-d" data-d="0">' + ar(0) + '</button>' +
-    '<button class="key keyghost" data-act="pin-forgot">نسيت؟</button>' +
+    '<button class="key keyghost" data-act="rc-open">نسيت؟</button>' +
     '</div>';
-  if (pinForgot) {
-    h += '<div class="card pad lockforgot"><div class="rklab">لو نسيت الأرقام</div>' +
-      '<div class="rkbody">مفيش استرجاع من جوه التطبيق. الحل إنك تمسح بيانات الموقع من إعدادات المتصفح (Site settings ← Clear data) وتفتح التطبيق تاني، وساعتها هيطلب منك تحدد أرقام جديدة.</div>' +
-      '<div class="rkbody">خد بالك: مسح بيانات الموقع بيمسح كل حاجة في التطبيق كمان — المهام والنقط والفلاش كاردز — مش قسم QC بس.</div></div>';
-  }
   h += '<p class="note">ده إخفاء وقفل محلي على الجهاز. الأرقام بتتخزن عليه مشفّرة (هاش) ومش بتتبعت لأي مكان، لكنه مش تشفير للمحتوى: الموقع ثابت على GitHub Pages والكود متاح لأي حد يفتحه.</p>';
   return h;
 }
+
 function pinRender() {
   App.renderKeep();
   var wait = pinWait();
   if (pinTimer) { clearTimeout(pinTimer); pinTimer = null; }
-  if (wait) pinTimer = setTimeout(function () { pinTimer = null; if (App.screens.rukn && !UNLOCKED) App.renderKeep(); }, wait * 1000 + 60);
+  if (wait) pinTimer = setTimeout(function () { pinTimer = null; if (!UNLOCKED) App.renderKeep(); }, wait * 1000 + 60);
 }
 function pinDone() {
   UNLOCKED = true;
-  pinBuf = ''; pinFirst = ''; pinMsg = ''; pinTries = 0; pinStage = '';
+  pinForce = false;
+  pinBuf = ''; pinFirst = ''; pinMsg = ''; pinTries = 0; pinStage = ''; pinCode = ''; recInput = ''; pinChange = false;
   try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
   App.renderKeep();
+}
+function savePin(pin, code, done) {
+  var stored = pinGet() || {};
+  var s1 = pinSalt(), s2 = code ? pinSalt() : stored.rs;
+  Promise.all([
+    pinHash(pin, s1),
+    code ? pinHash(normCode(code), s2) : Promise.resolve(stored.rh)
+  ]).then(function (r) {
+    pinSave({ v: 1, s: s1, h: r[0], rs: s2, rh: r[1] });
+    done();
+  });
 }
 function pinSubmit() {
   var stored = pinGet();
@@ -368,21 +427,26 @@ function pinSubmit() {
     pinRender(); return;
   }
   if (pinStage === 'confirm') {
-    if (pinBuf === pinFirst) {
-      var salt = pinSalt();
-      pinHash(pinBuf, salt).then(function (hh) {
-        pinSave({ v: 1, s: salt, h: hh });
-        pinDone();
-      });
-    } else {
+    if (pinBuf !== pinFirst) {
       pinStage = 'set'; pinFirst = ''; pinBuf = ''; pinMsg = 'الأرقام مش زي بعض. جرب من الأول.';
-      pinRender();
+      pinRender(); return;
     }
+    var pin = pinBuf;
+    if (pinChange) {          // تغيير الأرقام من جوه القسم: منولّدش كود جديد
+      savePin(pin, '', function () { pinDone(); App.toast('اتغيرت الأرقام'); });
+      return;
+    }
+    var code = newCode();
+    pinCode = code;
+    savePin(pin, code, function () { pinStage = 'showcode'; pinRender(); });
     return;
   }
-  var pin = pinBuf;
-  pinHash(pin, (stored && stored.s) || '').then(function (hh) {
-    if (stored && stored.h === hh) { pinDone(); return; }
+  var pin2 = pinBuf;
+  pinHash(pin2, (stored && stored.s) || '').then(function (hh) {
+    if (stored && stored.h === hh) {
+      if (pinStage === 'cur') { pinChange = true; pinStage = 'set'; pinBuf = ''; pinFirst = ''; pinMsg = ''; pinRender(); return; }
+      pinDone(); return;
+    }
     pinBuf = '';
     pinTries++;
     if (pinTries >= 5) { pinUntil = Date.now() + 30000; pinTries = 0; pinMsg = ''; }
@@ -403,16 +467,60 @@ App.actions['pin-del'] = function () {
   pinBuf = pinBuf.slice(0, -1);
   pinRender();
 };
-App.actions['pin-forgot'] = function () {
-  pinForgot = !pinForgot;
+App.actions['rc-open'] = function () {
+  pinStage = 'recover'; pinMsg = ''; recInput = '';
   pinRender();
+  var el = document.getElementById('recin');
+  if (el) { try { el.focus(); } catch (e) {} }
+};
+App.actions['rc-cancel'] = function () {
+  pinStage = pinGet() ? 'enter' : 'set'; pinMsg = '';
+  pinRender();
+};
+App.actions['rc-copy'] = function () {
+  var t = pinCode;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function () { App.toast('اتنسخ الكود'); }, function () { App.toast('انسخه باليد'); });
+  } else { App.toast('انسخه باليد'); }
+};
+App.actions['rc-done'] = function () { pinDone(); };
+App.actions['rc-check'] = function () {
+  if (pinWait()) return;
+  var stored = pinGet();
+  var typed = normCode(recInput);
+  if (!stored || !stored.rh) { pinMsg = 'مفيش كود استرجاع محفوظ على الجهاز ده.'; pinRender(); return; }
+  if (typed.length < 8) { pinMsg = 'الكود ناقص — لازم ١٢ حرف.'; pinRender(); return; }
+  pinHash(typed, stored.rs || '').then(function (hh) {
+    if (hh === stored.rh) {
+      pinStage = 'set'; pinChange = true; pinBuf = ''; pinFirst = ''; pinMsg = ''; recInput = ''; pinTries = 0;
+      App.toast('الكود صح — حدد أرقام جديدة');
+      pinRender();
+      return;
+    }
+    pinTries++;
+    if (pinTries >= 5) { pinUntil = Date.now() + 30000; pinTries = 0; pinMsg = ''; }
+    else pinMsg = 'الكود غلط. باقي ' + ar(5 - pinTries) + ' محاولة قبل التأخير.';
+    pinRender();
+  });
+};
+document.addEventListener('input', function (e) {
+  var el = e.target;
+  if (!el || el.id !== 'recin') return;
+  recInput = el.value;
+});
+App.actions['qc-lock'] = function () {
+  pinStage = 'cur'; pinChange = false; pinBuf = ''; pinMsg = ''; pinForce = true;
+  pinRender();
+};
+App.actions['qc-home'] = function () {
+  pinForce = false; pinStage = ''; pinBuf = ''; pinFirst = ''; pinMsg = '';
+  location.replace('#/');
 };
 
 /* كل شاشات QC (الأكواد والأنظمة) بقت من ورا القفل */
 var qcBase = App.screens.rukn;
 App.screens.rukn = function (arg, arg2) {
-  if (!UNLOCKED) return lockScreen();
+  if (!UNLOCKED || pinForce) return lockScreen();
   return qcBase(arg, arg2);
 };
-
 })();
