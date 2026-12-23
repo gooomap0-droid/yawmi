@@ -108,10 +108,10 @@ function head(p) {
 function crumbs(p) {
   if (!p.length) return '';
   var out = '<div class="sycrumb">';
-  out += '<button class="sycb" data-act="sy-go" data-to="#/rukn/sys">الكل</button>';
+  out += '<button class="sycb" data-act="sy-crumb" data-to="#/rukn/sys">الكل</button>';
   for (var n = 0; n < p.length; n++) {
     var pp = p.slice(0, n + 1);
-    out += '<span class="sysp">›</span><button class="sycb" data-act="sy-go" data-to="' + hashFor(pp) + '">' +
+    out += '<span class="sysp">›</span><button class="sycb" data-act="sy-crumb" data-to="' + hashFor(pp) + '">' +
       esc(crumbText(pp).split(' › ').pop()) + '</button>';
   }
   out += '</div>';
@@ -238,11 +238,17 @@ App.actions['sy-go'] = function (el) {
   navs++;
   App.go(to);
 };
+/* المستويات بتتحفظ في اللينك، والتبويبات مش خطوات في الهيستوري */
+App.actions['sy-crumb'] = function (el) {
+  var to = el.getAttribute('data-to') || '#/rukn/sys';
+  if (to === location.hash) return;
+  location.replace(to);
+};
 App.actions['sy-back'] = function () {
   var p = pathFromHash();
-  if (!p.length) { App.go('#/rukn'); return; }
+  if (!p.length) { location.replace('#/'); return; }
   if (navs > 0) { navs--; history.back(); return; }
-  App.go(hashFor(p.slice(0, p.length - 1)));
+  location.replace(hashFor(p.slice(0, p.length - 1)));
 };
 App.actions['sy-clear'] = function () {
   sq = '';
