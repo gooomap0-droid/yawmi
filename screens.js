@@ -425,13 +425,14 @@ function adhkarComplete(part) {
   if (!list.length) return;
   var all = list.every(function (it) { return adhkarLeft(part, it) === 0; });
   if (!all) return;
-  var h = App.state.habits.filter(function (x) { return x.kind === 'adhkar'; })[0];
+  var hid = part === 'e' ? 'adhkar_e' : 'adhkar_m';
+  var h = App.state.habits.filter(function (x) { return x.id === hid; })[0];
   if (!h) return;
   var k = App.key(new Date());
   var day = App.state.days[k] || (App.state.days[k] = {});
   if (day[h.id]) return;
   day[h.id] = 1;
   App.save();
-  App.toast('خلصت الأذكار ✓ اتعلّمت العادة');
+  App.toast('خلصت ' + adhkarName(part) + ' ✓ اتعلّمت العادة');
 }
 })();
