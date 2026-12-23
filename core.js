@@ -409,7 +409,7 @@ App.screens.tools = function () {
 
   html += '<div class="sh"><h2>أكتر حاجة سبتها</h2><span class="s">أيام خلصت</span></div><div class="list">';
   if (!missed.length) html += '<div class="empty">مفيش حاجة فاتتك في الأسبوع ده.</div>';
-  else missed.slice(0, 5).forEach(function (x) {
+  else missed.slice(0, 8).forEach(function (x) {
     html += '<div class="mrow"><span>' + esc(x.h.name) + '</span><span class="v">' + (x.count === 1 ? 'فات يوم' : 'فات ' + ar(x.count) + ' أيام') + '</span></div>';
   });
   html += '</div>';
@@ -596,7 +596,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '85';
+var APP_VER = '86';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
