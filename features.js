@@ -442,7 +442,7 @@ App.screens.money = function () {
   var maxCat = Math.max.apply(null, Object.keys(byCat).map(function (c) { return byCat[c]; }).concat([1]));
 
   var showForm = !!ed || !!App.mForm;
-  var html = bar('السجل', ed ? 'بتعدّل حركة' : 'كل مصاريفك في مكان واحد');
+  var html = bar('السجلات', ed ? 'بتعدّل حركة' : 'كل مصاريفك في مكان واحد');
   if (!showForm) {
     html += '<button class="btn primary block" data-act="mform" style="margin-bottom:12px">+ سجّل مصروف</button>';
   }
