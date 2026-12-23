@@ -597,7 +597,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '110';
+var APP_VER = '111';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
@@ -639,12 +639,12 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-/* قسم QC مخفي: بيتفتح بضغطة طويلة (١٫٥ ثانية) على عنوان «يومي» في الرئيسية، أو باللينك المباشر #/rukn */
+/* قسم QC مخفي: بيتفتح بضغطة طويلة (١٫٥ ثانية) على نص «made by ARTS» في هيدر الرئيسية، أو باللينك المباشر #/rukn */
 (function () {
   var hold = null;
   function isTitle(t) {
     if (!t || !t.closest) return false;
-    if (!t.closest('.bar h1')) return false;
+    if (!t.closest('.madeby')) return false;
     return route().name === 'home';
   }
   function start(e) {
