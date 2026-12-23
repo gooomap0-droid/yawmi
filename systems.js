@@ -29,25 +29,62 @@ var IDX = [];
 })();
 
 var KLAB = ['تخصص', 'نظام', 'نظام فرعي', 'نوع عنصر'];
-var path = [], sq = '';
+var sq = '';
+var navs = 0;
+
+/* المستوى بيتحفظ في اللينك نفسه: #/rukn/sys/mechanical/hvac/ductwork
+   عشان الريفريش وزرار رجوع الموبايل يفضلوا في نفس المكان */
+function slug(s) {
+  return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
+}
+
+function hashFor(p) {
+  var h = '#/rukn/sys';
+  if (p.length > 0) h += '/' + slug(TREE[p[0]][1]);
+  if (p.length > 1) h += '/' + slug(TREE[p[0]][2][p[1]][1]);
+  if (p.length > 2) h += '/' + slug(TREE[p[0]][2][p[1]][2][p[2]][1]);
+  return h;
+}
+
+function findIdx(list, key, nameOf) {
+  for (var a = 0; a < list; a++) {
+    if (slug(nameOf(a)) === key || String(a) === key) return a;
+  }
+  return -1;
+}
+
+function pathFromHash() {
+  var h = String(location.hash || '').replace(/^#\/?/, '');
+  var parts = h.split('/');
+  if (parts[0] !== 'rukn' || parts[1] !== 'sys') return [];
+  var p = [];
+  if (!parts[2]) return p;
+  var i = findIdx(TREE.length, parts[2], function (a) { return TREE[a][1]; });
+  if (i < 0) return p;
+  p.push(i);
+  if (!parts[3]) return p;
+  var j = findIdx(TREE[i][2].length, parts[3], function (a) { return TREE[i][2][a][1]; });
+  if (j < 0) return p;
+  p.push(j);
+  if (!parts[4]) return p;
+  var u = findIdx(TREE[i][2][j][2].length, parts[4], function (a) { return TREE[i][2][j][2][a][1]; });
+  if (u < 0) return p;
+  p.push(u);
+  return p;
+}
 
 function norm(s) {
   return String(s == null ? '' : s).toLowerCase()
-    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
-    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
-    .replace(/\u0649/g, '\u064A')
-    .replace(/\u0629/g, '\u0647')
+    .replace(/[ً-ْٰـ]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
     .replace(/\s+/g, ' ').trim();
 }
 
 function sysOf(i) { return TREE[i][2]; }
 function subOf(i, j) { return TREE[i][2][j][2]; }
 function typesOf(i, j, u) { return TREE[i][2][j][2][u][2]; }
-
-function nodeName(it) {
-  if (it.k === 3) return it.en;
-  return it.ar;
-}
 
 function crumbText(p) {
   var s = [];
@@ -60,36 +97,36 @@ function crumbText(p) {
   return s.join(' › ');
 }
 
-function head() {
-  var back = path.length
-    ? '<button class="back" data-act="sy-back" aria-label="رجوع">›</button>'
-    : '<button class="back" data-act="go" data-to="#/rukn" aria-label="رجوع للأكواد">›</button>';
+function head(p) {
+  var back = p.length
+    ? '<button class="back" data-act="sy-back" aria-label="رجوع مستوى">›</button>'
+    : '<button class="back" data-act="sy-back" aria-label="رجوع للأكواد">›</button>';
   return '<div class="bar">' + back +
     '<div class="grow"><h1>الأنظمة</h1><div class="sub">تخصص › نظام › نظام فرعي › نوع عنصر</div></div></div>';
 }
 
-function crumbs() {
-  if (!path.length) return '';
+function crumbs(p) {
+  if (!p.length) return '';
   var out = '<div class="sycrumb">';
-  out += '<button class="sycb" data-act="sy-root">الكل</button>';
-  for (var n = 0; n < path.length; n++) {
-    var pp = path.slice(0, n + 1);
-    out += '<span class="sysp">›</span><button class="sycb" data-act="sy-open" data-i="' + pp.join(',') + '">' +
+  out += '<button class="sycb" data-act="sy-go" data-to="#/rukn/sys">الكل</button>';
+  for (var n = 0; n < p.length; n++) {
+    var pp = p.slice(0, n + 1);
+    out += '<span class="sysp">›</span><button class="sycb" data-act="sy-go" data-to="' + hashFor(pp) + '">' +
       esc(crumbText(pp).split(' › ').pop()) + '</button>';
   }
   out += '</div>';
   return out;
 }
 
-function rowBtn(i, title, sub) {
-  return '<button class="row tap" data-act="sy-open" data-i="' + i.join(',') + '">' +
+function rowBtn(p, title, sub) {
+  return '<button class="row tap" data-act="sy-go" data-to="' + hashFor(p) + '">' +
     '<span class="n">' + esc(title) + '<small>' + esc(sub) + '</small></span>' +
     '<span class="arw" aria-hidden="true">›</span></button>';
 }
 
-function levelHTML() {
+function levelHTML(p) {
   var out = '';
-  if (!path.length) {
+  if (!p.length) {
     out += '<div class="list">';
     TREE.forEach(function (d, i) {
       var ns = 0, nt = 0;
@@ -99,8 +136,8 @@ function levelHTML() {
     out += '</div>';
     return out;
   }
-  if (path.length === 1) {
-    var i = path[0];
+  if (p.length === 1) {
+    var i = p[0];
     out += '<div class="list">';
     sysOf(i).forEach(function (s, j) {
       var nt = 0;
@@ -110,8 +147,8 @@ function levelHTML() {
     out += '</div>';
     return out;
   }
-  if (path.length === 2) {
-    var a = path[0], b = path[1];
+  if (p.length === 2) {
+    var a = p[0], b = p[1];
     out += '<div class="list">';
     subOf(a, b).forEach(function (u, k) {
       out += rowBtn([a, b, k], u[0], u[1] + ' · ' + ar(u[2].length) + ' نوع عنصر');
@@ -119,7 +156,7 @@ function levelHTML() {
     out += '</div>';
     return out;
   }
-  var c = typesOf(path[0], path[1], path[2]);
+  var c = typesOf(p[0], p[1], p[2]);
   out += '<div class="sytags">' + c.map(function (t) {
     return '<div class="sytag"><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></div>';
   }).join('') + '</div>';
@@ -142,8 +179,9 @@ function searchHTML() {
   var out = '<div class="list">';
   list.slice(0, 80).forEach(function (it) {
     var full = crumbText(it.p);
-    var name = nodeName(it);
-    out += '<button class="row tap syres" data-act="sy-open" data-i="' + it.p.join(',') + '">' +
+    var name = it.k === 3 ? it.en : it.ar;
+    var target = it.p.slice(0, Math.min(3, it.p.length));
+    out += '<button class="row tap syres" data-act="sy-go" data-to="' + hashFor(target) + '">' +
       '<span class="n">' + esc(name) + '<small>' + esc(full) + '</small></span>' +
       '<span class="syk">' + esc(KLAB[it.k]) + '</span></button>';
   });
@@ -151,34 +189,34 @@ function searchHTML() {
   return out;
 }
 
-function countText() {
+function countText(p) {
   if (sq.trim()) {
-    var n = hits(sq).length;
-    return 'نتايج البحث: ' + ar(n) + ' في كل المستويات';
+    return 'نتايج البحث: ' + ar(hits(sq).length) + ' في كل المستويات';
   }
-  if (!path.length) {
+  if (!p.length) {
     var ns = 0, nt = 0, ny = 0;
     TREE.forEach(function (d) { ny += d[2].length; d[2].forEach(function (s) { ns += s[2].length; s[2].forEach(function (u) { nt += u[2].length; }); }); });
     return ar(TREE.length) + ' تخصص · ' + ar(ny) + ' نظام · ' + ar(ns) + ' نظام فرعي · ' + ar(nt) + ' نوع عنصر';
   }
-  if (path.length === 1) return ar(sysOf(path[0]).length) + ' نظام في ' + TREE[path[0]][0];
-  if (path.length === 2) return ar(subOf(path[0], path[1]).length) + ' نظام فرعي';
-  return ar(typesOf(path[0], path[1], path[2]).length) + ' نوع عنصر';
+  if (p.length === 1) return ar(sysOf(p[0]).length) + ' نظام في ' + TREE[p[0]][0];
+  if (p.length === 2) return ar(subOf(p[0], p[1]).length) + ' نظام فرعي';
+  return ar(typesOf(p[0], p[1], p[2]).length) + ' نوع عنصر';
 }
 
-function bodyHTML() {
-  return sq.trim() ? searchHTML() : levelHTML();
+function bodyHTML(p) {
+  return sq.trim() ? searchHTML() : levelHTML(p);
 }
 
 App.sysScreen = function () {
-  var h = head();
+  var p = pathFromHash();
+  var h = head(p);
   h += App.qcTabs ? App.qcTabs('sys') : '';
   h += '<div class="rksearch">' +
     '<input id="syq" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="ابحث في كل المستويات (مثال: damper)" value="' + esc(sq) + '" aria-label="ابحث في الأنظمة وأنواع العناصر">' +
     '<button class="rkx" data-act="sy-clear" aria-label="مسح البحث">×</button></div>';
-  h += crumbs();
-  h += '<div class="rkcount" id="syc">' + countText() + '</div>';
-  h += '<div id="sylist">' + bodyHTML() + '</div>';
+  h += crumbs(p);
+  h += '<div class="rkcount" id="syc">' + countText(p) + '</div>';
+  h += '<div id="sylist">' + bodyHTML(p) + '</div>';
   h += '<p class="note">التصنيف ده اجتهاد هندسي مبني على ممارسات المقاولات وإدارة المستندات، مش من إجراءات CCC نفسها. تقدر توصل لنوع العنصر في ٣ دوسات، والبحث بيغطي التخصصات والأنظمة والـsubsystems وأنواع العناصر كلها.</p>';
   return h;
 };
@@ -187,26 +225,24 @@ document.addEventListener('input', function (e) {
   var el = e.target;
   if (!el || el.id !== 'syq') return;
   sq = el.value;
+  var p = pathFromHash();
   var box = document.getElementById('sylist');
-  if (box) box.innerHTML = bodyHTML();
+  if (box) box.innerHTML = bodyHTML(p);
   var cnt = document.getElementById('syc');
-  if (cnt) cnt.textContent = countText();
+  if (cnt) cnt.textContent = countText(p);
 });
 
-App.actions['sy-open'] = function (el) {
-  var raw = el.getAttribute('data-i') || '';
-  var p = raw ? raw.split(',').map(function (x) { return parseInt(x, 10) || 0; }) : [];
-  path = p;
+App.actions['sy-go'] = function (el) {
+  var to = el.getAttribute('data-to') || '#/rukn/sys';
   sq = '';
-  App.renderKeep();
+  navs++;
+  App.go(to);
 };
 App.actions['sy-back'] = function () {
-  path = path.slice(0, Math.max(0, path.length - 1));
-  App.renderKeep();
-};
-App.actions['sy-root'] = function () {
-  path = [];
-  App.renderKeep();
+  var p = pathFromHash();
+  if (!p.length) { App.go('#/rukn'); return; }
+  if (navs > 0) { navs--; history.back(); return; }
+  App.go(hashFor(p.slice(0, p.length - 1)));
 };
 App.actions['sy-clear'] = function () {
   sq = '';
