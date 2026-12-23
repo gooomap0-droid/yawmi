@@ -94,6 +94,15 @@ function todayDone() { return !!S().log[tk()]; }
 function markDone() { var s = S(), t = tk(); s.log[t] = (s.log[t] || 0) + 1; }
 
 /* ---------- نص الآيات من ملفات التطبيق نفسها ---------- */
+/* البسملة عمرها ما تبقى جزء من الآية: بنشيلها من أول آية ونكتبها سطر لوحده برة إطار الآيات */
+var BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+function stripBasmala(tx) {
+  var t = String(tx || '').replace(/^\uFEFF/, '');
+  if (t.indexOf('بِسْمِ') !== 0) return t;
+  var i = t.slice(0, 80).indexOf('يم');
+  if (i === -1) return t;
+  return t.slice(i + 2).replace(/^[\u064B-\u0652\u0670\u0653-\u0655\u06D6-\u06ED\u200f\u0640\s]*/, '');
+}
 var MEM = {};
 function chunkOf(p) { return Math.ceil(p / 10); }
 function loadChunk(c) {
@@ -292,8 +301,12 @@ function unitScreen(u) {
     return html + '<div class="card pad center"><div class="hint">' + (App.hfErr ? 'مش عارف أحمّل الآيات دلوقتي. جرّب تاني.' : 'بيتحمّل…') + '</div>' +
       (App.hfErr ? '<div class="btns"><button class="btn" data-act="hf-retry">جرّب تاني</button></div>' : '') + '</div>';
   }
+  if (u.s !== 1 && u.s !== 9 && u.a1 === 1) html += '<div class="hfbism">' + BASMALA + '</div>';
   html += '<div class="mushaf"><div class="qbody">';
-  rows.forEach(function (r) { html += '<span class="ay">' + r[2] + ' <span class="orn">' + ar(r[1]) + '</span></span> '; });
+  rows.forEach(function (r) {
+    var tx = (r[0] !== 1 && r[1] === 1) ? stripBasmala(r[2]) : r[2];
+    html += '<span class="ay">' + tx + ' <span class="orn">' + ar(r[1]) + '</span></span> ';
+  });
   html += '</div></div>';
   html += '<div class="btns two" style="margin-top:12px">' +
     '<button class="btn primary" data-act="hf-ok" data-id="' + esc(u.id) + '">' + (u.stage > 0 ? 'فاكرها' : 'حفظتها') + '</button>' +
