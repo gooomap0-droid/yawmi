@@ -245,6 +245,7 @@ App.screens.rukn = function (arg) {
   html += '<div id="rklist">' + rowsHTML(list) + '</div>';
   html += '<p class="note">دوس على أي كود تشوف معناه وشرحه ومين بيعمله. القايمة شغالة من غير نت.</p>';
   html += '<button class="btn block ghost qclock" data-act="qc-lock">تغيير الأرقام</button>';
+  html += '<button class="btn block ghost qclock" data-act="rc-new">كود الاسترجاع</button>';
   return html;
 };
 
@@ -285,7 +286,7 @@ var UNLOCKED = false;          // لكل تحميل صفحة: الريفريش �
 var PINKEY = 'yawmi.qc.pin';
 var RALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';   // من غير 0 O 1 I L
 var pinBuf = '', pinStage = '', pinFirst = '', pinMsg = '', pinTries = 0, pinUntil = 0, pinTimer = null;
-var pinCode = '', recInput = '', pinChange = false, pinForce = false;
+var pinCode = '', recInput = '', pinChange = false, pinForce = false, pinGen = false;
 
 function pinGet() {
   try { return JSON.parse(localStorage.getItem(PINKEY) || 'null'); } catch (e) { return null; }
@@ -420,6 +421,14 @@ function savePin(pin, code, done) {
     done();
   });
 }
+function setCode(code, done) {
+  var st = pinGet() || {};
+  var s2 = pinSalt();
+  pinHash(normCode(code), s2).then(function (h) {
+    pinSave({ v: 1, s: st.s, h: st.h, rs: s2, rh: h });
+    done();
+  });
+}
 function pinSubmit() {
   var stored = pinGet();
   if (pinStage === 'set') {
@@ -432,8 +441,10 @@ function pinSubmit() {
       pinRender(); return;
     }
     var pin = pinBuf;
-    if (pinChange) {          // تغيير الأرقام من جوه القسم: منولّدش كود جديد
-      savePin(pin, '', function () { pinDone(); App.toast('اتغيرت الأرقام'); });
+    if (pinChange) {          // أرقام جديدة + كود استرجاع جديد يظهر مرة واحدة
+      var c1 = newCode();
+      pinCode = c1;
+      savePin(pin, c1, function () { pinStage = 'showcode'; pinRender(); });
       return;
     }
     var code = newCode();
@@ -444,6 +455,12 @@ function pinSubmit() {
   var pin2 = pinBuf;
   pinHash(pin2, (stored && stored.s) || '').then(function (hh) {
     if (stored && stored.h === hh) {
+      if (pinStage === 'cur' && pinGen) {
+        var c0 = newCode();
+        pinCode = c0; pinGen = false;
+        setCode(c0, function () { pinStage = 'showcode'; pinBuf = ''; pinRender(); });
+        return;
+      }
       if (pinStage === 'cur') { pinChange = true; pinStage = 'set'; pinBuf = ''; pinFirst = ''; pinMsg = ''; pinRender(); return; }
       pinDone(); return;
     }
@@ -509,11 +526,15 @@ document.addEventListener('input', function (e) {
   recInput = el.value;
 });
 App.actions['qc-lock'] = function () {
-  pinStage = 'cur'; pinChange = false; pinBuf = ''; pinMsg = ''; pinForce = true;
+  pinStage = 'cur'; pinChange = false; pinGen = false; pinBuf = ''; pinMsg = ''; pinForce = true;
+  pinRender();
+};
+App.actions['rc-new'] = function () {
+  pinStage = 'cur'; pinChange = false; pinGen = true; pinBuf = ''; pinMsg = ''; pinForce = true;
   pinRender();
 };
 App.actions['qc-home'] = function () {
-  pinForce = false; pinStage = ''; pinBuf = ''; pinFirst = ''; pinMsg = '';
+  pinForce = false; pinGen = false; pinChange = false; pinStage = ''; pinBuf = ''; pinFirst = ''; pinMsg = '';
   location.replace('#/');
 };
 
