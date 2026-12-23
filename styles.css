@@ -533,3 +533,16 @@ body.with-bar #app{padding-bottom:86px}
 .dtwrap{position:relative}
 .dtwrap input[type="date"]{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:transparent;z-index:2}
 .dtlabel{display:block;border:1px solid var(--line2);border-radius:14px;padding:13px;background:var(--field);font-size:16px;color:var(--ink)}
+
+/* ركني — أكواد المستندات */
+.rksearch{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.rksearch input{flex:1;min-width:0;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:var(--field);font-size:16px;color:var(--ink);font-family:inherit}
+.rksearch input:focus{outline:2px solid var(--teal);outline-offset:-1px}
+.rkx{flex:0 0 auto;width:44px;height:44px;border-radius:14px;border:1px solid var(--line2);background:var(--card);color:var(--muted);font-size:20px;line-height:1;font-family:inherit;padding:0}
+.rkcount{font-size:12.5px;color:var(--muted);margin:0 2px 8px}
+.rklist{display:flex;flex-direction:column;gap:8px}
+.rkrow{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rkcode{flex:0 0 auto;min-width:54px;text-align:center;background:var(--teal);color:#fff;border-radius:10px;padding:6px 8px;font-size:13px;font-weight:700;letter-spacing:.4px;direction:ltr}
+.rktxt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.rken{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.35;direction:ltr;text-align:right}
+.rkar{font-size:12.5px;color:var(--muted);line-height:1.45}
