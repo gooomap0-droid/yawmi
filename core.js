@@ -214,14 +214,14 @@ App.ptsOf = function (k) {
   App.state.habits.forEach(function (h) { if (day[h.id]) sum += h.points; });
   return sum;
 };
+/* الستريك: أي يوم فيه أي تقدم (نقطة واحدة أو أكتر) بيتحسب.
+   النهارده لو لسه صفر مش بيكسر الستريك — بنعد من إمبارح لحد ما يبدأ فيه تقدم. */
 App.streak = function () {
-  var d = new Date(), m0 = App.maxOn(key(d));
-  if (!m0) return 0;
-  if (App.ptsOf(key(d)) * 2 < m0) d.setDate(d.getDate() - 1);
+  var d = new Date();
+  if (!App.ptsOf(key(d))) d.setDate(d.getDate() - 1);
   var n = 0;
   while (key(d) >= App.state.start) {
-    var m = App.maxOn(key(d));
-    if (!m || App.ptsOf(key(d)) * 2 < m) break;
+    if (App.ptsOf(key(d)) < 1) break;
     n++; d.setDate(d.getDate() - 1);
     if (n > 3650) break;
   }
@@ -596,7 +596,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '86';
+var APP_VER = '87';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
