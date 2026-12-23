@@ -441,8 +441,12 @@ App.screens.money = function () {
   inMonth.forEach(function (e) { var c = e.cat || 'تاني'; byCat[c] = (byCat[c] || 0) + (+e.amt || 0); });
   var maxCat = Math.max.apply(null, Object.keys(byCat).map(function (c) { return byCat[c]; }).concat([1]));
 
-  var html = bar('المصاريف', ed ? 'بتعدّل حركة' : 'سجّل مصروف في ثانية');
-  html += '<div class="card pad">' +
+  var showForm = !!ed || !!App.mForm;
+  var html = bar('السجل', ed ? 'بتعدّل حركة' : 'كل مصاريفك في مكان واحد');
+  if (!showForm) {
+    html += '<button class="btn primary block" data-act="mform" style="margin-bottom:12px">+ سجّل مصروف</button>';
+  }
+  if (showForm) html += '<div class="card pad">' +
     '<div class="field"><label>المبلغ</label><input id="mAmt" inputmode="decimal" placeholder="٥٠" autocomplete="off" value="' + (ed ? String(ed.amt) : '') + '" style="direction:ltr;text-align:left"></div>' +
     '<div class="field"><label>التاريخ</label><div class="dtwrap"><input id="mDate" type="date" value="' + esc(ed ? ed.day : k) + '" max="' + k + '" aria-label="تاريخ المصروف"><span class="dtlabel" id="mDateLbl">' + dayLabel(ed ? ed.day : k) + '</span></div></div>' +
     '<div class="field"><label>ملاحظة (اختياري)</label><input id="mNote" placeholder="مثلاً: غدا" maxlength="40" value="' + esc(ed ? (ed.note || '') : '') + '"></div>' +
@@ -459,7 +463,8 @@ App.screens.money = function () {
       '<button class="btn ghost block" data-act="mcatedit" style="margin-top:8px">خلصت</button>'
       : '<button class="btn ghost block" data-act="mcatedit">تعديل الأقسام</button>') +
     '<button class="btn primary block" data-act="' + (ed ? 'msave' : 'madd') + '" style="margin-top:12px">' + (ed ? 'احفظ التعديل' : 'سجّل') + '</button>' +
-    (ed ? '<button class="btn block" data-act="mcancel" style="margin-top:8px">إلغاء</button>' : '') +
+    (ed ? '<button class="btn block" data-act="mcancel" style="margin-top:8px">إلغاء</button>'
+      : '<button class="btn block" data-act="mform" data-on="0" style="margin-top:8px">إغلاق</button>') +
     '</div>';
 
   html += '<div class="card pad"><div class="kv"><span>النهارده</span><b>' + fmt(moneyOf(today)) + '</b></div>' +
@@ -501,6 +506,12 @@ App.screens.money = function () {
   html += '<p class="note">دوس على أي حركة تعدّلها، وزرار حذف بيسأل قبل ما يشيل. كل حاجة على الجهاز بس، والأرقام بالجنيه أو أي عملة بتستخدمها.</p>';
   return html;
 };
+App.actions['mform'] = function (t) {
+  var on = t.getAttribute('data-on');
+  App.mForm = on === '0' ? false : !App.mForm;
+  if (!App.mForm) App.mEdit = null;
+  App.renderKeep();
+};
 App.actions['mcat'] = function (t) { catSel = t.getAttribute('data-cat') || catsOf()[0]; App.mDel = null; App.render(); };
 App.actions['mmonth'] = function (t) {
   var d = +t.getAttribute('data-d') || 0;
@@ -536,6 +547,7 @@ App.actions['madd'] = function () {
   m.entries.push({ id: App.uid(), amt: Math.round(amt * 100) / 100, cat: catCur(), note: (n && n.value || '').slice(0, 40), day: day, ts: Date.now() });
   if (m.entries.length > 4000) m.entries = m.entries.slice(-4000);
   App.mMonth = day.slice(0, 7);
+  App.mForm = false;
   App.save(); App.render(); App.toast('اتسجل');
 };
 App.actions['medit'] = function (t) {
@@ -543,6 +555,7 @@ App.actions['medit'] = function (t) {
   if (!e) return;
   App.mDel = null;
   App.mEdit = id;
+  App.mForm = true;
   catSel = e.cat;
   App.mMonth = String(e.day).slice(0, 7);
   App.renderKeep();
@@ -563,9 +576,10 @@ App.actions['msave'] = function () {
   ed.ts = Date.now();
   App.mEdit = null;
   App.mMonth = day.slice(0, 7);
+  App.mForm = false;
   App.save(); App.render(); App.toast('اتحفظ التعديل');
 };
-App.actions['mcancel'] = function () { App.mEdit = null; App.renderKeep(); };
+App.actions['mcancel'] = function () { App.mEdit = null; App.mForm = false; App.renderKeep(); };
 App.actions['mdel'] = function (t) {
   var id = t.getAttribute('data-id'), m = M();
   if (App.mDel !== id) { App.mDel = id; App.renderKeep(); return; }
