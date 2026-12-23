@@ -1,5 +1,5 @@
 /* يومي — offline shell + network-first for the app files */
-var CACHE = 'yawmi-v106';
+var CACHE = 'yawmi-v107';
 
 /* الملفات الأساسية: الصفحة، الستايل، السكربتات، الأيقونات، الخط */
 var SHELL = [
@@ -20,6 +20,7 @@ var SHELL = [
   './tasbih.js',
   './hifz.js',
   './rukn.js',
+  './systems.js',
   './quran/index.js',
   './quran/surahs.js',
   './icon-192.png',
