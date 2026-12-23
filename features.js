@@ -473,8 +473,9 @@ App.screens.money = function () {
   if (Object.keys(byCat).length) {
     html += '<div class="sh"><h2>فلوسك راحت فين</h2><span class="s">' + monthLabel(ym) + '</span></div><div class="card pad">';
     Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; }).forEach(function (c) {
-      html += '<div class="catrow"><span class="cn">' + esc(c) + '</span><span class="cbar2"><i style="width:' + (byCat[c] / maxCat * 100).toFixed(1) + '%"></i></span><b>' + fmt(byCat[c]) + '</b></div>';
+      html += '<div class="catrow"><div class="ctop"><span class="cn">' + esc(c) + '</span><b class="cv">' + fmt(byCat[c]) + '</b></div><span class="cbar2"><i style="width:' + (byCat[c] / maxCat * 100).toFixed(1) + '%"></i></span></div>';
     });
+    html += '<div class="ctotal"><span>مجموع ' + monthLabel(ym) + '</span><b>' + fmt(moneyOf(inMonth)) + '</b></div>';
     html += '</div>';
   }
 
