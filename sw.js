@@ -1,38 +1,49 @@
-/* يومي — offline shell */
-var CACHE = 'yawmi-v100';
-var ASSETS = [
+/* يومي — offline shell + network-first for the app files */
+var CACHE = 'yawmi-v101';
+
+/* الملفات الأساسية: الصفحة، الستايل، السكربتات، الأيقونات، الخط */
+var SHELL = [
   './',
   './index.html',
   './styles.css',
-  './content.js',
-  './duas.js',
-  './adhkar.js',
+  './manifest.webmanifest',
   './core.js',
   './screens.js',
   './deck.js',
   './features.js',
+  './content.js',
+  './duas.js',
+  './adhkar.js',
   './prayers.js',
   './ramadan.js',
   './holidays.js',
   './tasbih.js',
   './hifz.js',
   './quran/index.js',
-  './manifest.webmanifest',
+  './quran/surahs.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
   './arts-face.jpg',
-  './quran/surahs.js',
   './fonts/AmiriQuran.ttf'
 ];
+
+/* ملفات نص القرآن (٦١ جزء) عشان الحفظ يشتغل من غير نت */
+var QURAN = [];
+for (var qi = 1; qi <= 61; qi++) QURAN.push('./quran/p' + ('00' + qi).slice(-3) + '.js');
+
+/* بنخزّن كل ملف لوحده، ولو واحد فشل التثبيت بيكمل عادي */
+function putAll(cache, urls) {
+  return Promise.all(urls.map(function (u) {
+    return cache.add(new Request(u, { cache: 'reload' })).catch(function () {});
+  }));
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(ASSETS);
-    }).then(function () {
-      return self.skipWaiting();
-    })
+      return putAll(cache, SHELL).then(function () { return putAll(cache, QURAN); });
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -42,29 +53,26 @@ self.addEventListener('activate', function (event) {
       return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) {
         return caches.delete(k);
       }));
-    }).then(function () {
-      return self.clients.claim();
-    })
+    }).then(function () { return self.clients.claim(); })
   );
 });
 
-function isShell(url) {
-  var u = url.split('?')[0];
-  return /\/(index\.html|styles\.css|core\.js|screens\.js|features\.js|deck\.js|content\.js|duas\.js|adhkar\.js|prayers\.js|ramadan\.js|holidays\.js|manifest\.webmanifest)$/.test(u);
+/* ملفات التطبيق: الصفحة والجافاسكريبت والستايل — دي اللي لازم تيجي من الشبكة الأول
+   عشان أي نشر جديد يبان على طول، والكاش بس لما مفيش نت */
+function isAppFile(url) {
+  var u = url.split('?')[0].split('#')[0];
+  return /\.(html|css|js|webmanifest)$/.test(u) && u.indexOf('/quran/') === -1;
 }
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
 
-  // cross-origin requests (analytics beacon, third-party script) go straight
-  // to the network: cache-first here would replay a cached beacon and lose hits
   var origin;
   try { origin = new URL(req.url).origin; } catch (e) { return; }
   if (origin !== self.location.origin) return;
 
-  // shell + navigation: network first, so a new build lands on the next open
-  if (req.mode === 'navigate' || isShell(req.url)) {
+  if (req.mode === 'navigate' || isAppFile(req.url)) {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).then(function (res) {
         if (res && res.ok) {
@@ -81,13 +89,15 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // quran chunks, font, icons: cache first
+  /* نص القرآن والخط والأيقونات والصور: من الكاش الأول (بيتحدّث مع كل نسخة) */
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+        }
         return res;
       }).catch(function () {
         if (req.url.indexOf('/quran/') !== -1) return new Response('', { status: 504, statusText: 'offline' });
