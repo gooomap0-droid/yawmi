@@ -208,16 +208,63 @@ function CD() {
   if (!s || typeof s !== 'object') s = App.state.cards = {};
   return s;
 }
-var DECK_PER_DAY = 5;
+var PER_DEF = 5, PER_CHOICES = [5, 10, 15, 20];
+function cardsPer() {
+  var n = +CD().per;
+  if (!(n > 0 && n <= 100)) n = PER_DEF;
+  return Math.round(n);
+}
+function countText(n) {
+  if (n === 1) return 'تعبير واحد';
+  if (n === 2) return 'تعبيرين';
+  return ar(n) + (n <= 10 ? ' تعبيرات' : ' تعبير');
+}
+function perLabel(n) { return countText(n) + ' في اليوم'; }
+function numFrom(v) {
+  var t = String(v || '').replace(/[\u0660-\u0669]/g, function (c) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c)); });
+  var m = t.match(/\d{1,3}/);
+  return m ? +m[0] : 0;
+}
+function setCardsPer(n) {
+  n = Math.round(+n || 0);
+  if (!(n > 0)) { App.toast('اكتب رقم من ١ لـ ١٠٠'); return; }
+  n = Math.min(100, n);
+  var s = CD();
+  s.per = n; s.day = null;
+  todayQueue();
+  cardView = -1; flip = false;
+  App.save();
+  App.renderKeep();
+  var t = Math.min(n, DECK.length);
+  if (n > DECK.length) App.toast('المجموعة فيها ' + ar(DECK.length) + ' بس، فجلسة النهارده هتبقى ' + ar(t) + ' بدل ' + ar(n));
+  else App.toast('جلسة النهارده ' + countText(t));
+}
 function todayQueue() {
-  var s = CD(), k = tk(), n = DECK.length;
-  if (s.day !== k || !Array.isArray(s.queue) || s.queue.length !== Math.min(DECK_PER_DAY, n)) {
-    var start = n ? (App.dayIndex() * DECK_PER_DAY) % n : 0, ids = [];
-    for (var i = 0; i < DECK_PER_DAY && i < n; i++) ids.push((start + i) % n);
-    s.day = k; s.queue = ids; s.pos = 0; s.knew = []; s.miss = [];
+  var s = CD(), k = tk(), n = DECK.length, per = cardsPer(), want = Math.min(per, n);
+  if (s.day !== k || s.per !== per || !Array.isArray(s.queue) || s.want !== want) {
+    var start = n ? (App.dayIndex() * per) % n : 0, ids = [];
+    for (var i = 0; i < want; i++) ids.push((start + i) % n);
+    s.day = k; s.per = per; s.want = want; s.queue = ids; s.pos = 0; s.knew = []; s.miss = [];
     App.save();
   }
   return s;
+}
+function perCard(want) {
+  var per = cardsPer(), custom = PER_CHOICES.indexOf(per) < 0;
+  var o = '<div class="card pad" style="margin-top:12px">' +
+    '<div class="tblab" style="font-size:12.5px;color:var(--muted);margin:0 0 8px">كام تعبير في اليوم</div>' +
+    '<div class="chips wrap hfw">';
+  PER_CHOICES.forEach(function (n) {
+    o += '<button class="chip-btn" data-act="cards-per" data-n="' + n + '" data-on="' + (per === n ? 1 : 0) + '">' + ar(n) + '</button>';
+  });
+  o += '</div>';
+  o += '<div class="hfwe"><input id="cfWords" inputmode="numeric" maxlength="3" placeholder="رقم تاني" value="' + (custom ? ar(per) : '') + '" aria-label="عدد التعبيرات في اليوم">' +
+    '<button class="btn" data-act="cards-perset">حدّد</button></div>' +
+    '<p class="note" style="margin:6px 0 0">العدد بيتحفظ على جهازك، ويفضل زي ما هو.</p>';
+  if (per > DECK.length) {
+    o += '<p class="note" style="margin:6px 0 0">المجموعة فيها ' + ar(DECK.length) + ' بس، فجلسة النهارده هتبقى ' + ar(want) + ' بدل ' + ar(per) + '.</p>';
+  }
+  return o + '</div>';
 }
 function markSeen(i) {
   var c = App.state.cards;
@@ -271,7 +318,7 @@ if (window.speechSynthesis && speechSynthesis.addEventListener) {
 App.screens.cards = function () {
   if (!DECK.length) return bar('فلاش كاردز', '') + '<div class="card pad">مفيش تعبيرات.</div>';
   var s = todayQueue(), total = s.queue.length, n = seenCount();
-  var html = bar('فلاش كاردز', '٥ تعبيرات في اليوم');
+  var html = bar('فلاش كاردز', perLabel(s.want || Math.min(cardsPer(), DECK.length)));
   var pastBtn = '<div class="btns"><button class="btn ghost block" data-act="go" data-to="#/seen">' +
     (n ? 'سجل الكلمات (' + ar(n) + ')' : 'سجل الكلمات') + '</button></div>';
 
@@ -305,6 +352,7 @@ App.screens.cards = function () {
       (h ? 'واتعلّم على بند «' + esc(h.name) + '».' : '') + '</p></div>';
     html += '<div class="btns"><button class="btn" data-act="go" data-to="#/home">رجوع للرئيسية</button></div>';
     html += pastBtn;
+    html += perCard(s.want);
     return html;
   }
   var w = DECK[s.queue[s.pos]] || ['—', '—', '—', '', ''];
@@ -325,7 +373,8 @@ App.screens.cards = function () {
     html += '<div class="btns"><button class="btn ghost block" data-act="cback">شوف اللي قبله</button></div>';
   }
   html += pastBtn;
-  html += '<p class="note">اللي بتغلط فيه بيرجعلك تاني في نفس الجلسة. لما تخلص الخمسة البند بيتعلّم لوحده.</p>';
+  html += '<p class="note">اللي بتغلط فيه بيرجعلك تاني في نفس الجلسة. لما تخلص جلسة النهارده البند بيتعلّم لوحده.</p>';
+  html += perCard(s.want);
   return html;
 };
 App.screens.seen = function () {
@@ -372,6 +421,8 @@ App.actions['cback'] = function () { var s = todayQueue(); var v = cardView < 0 
 App.actions['cnext'] = function () { var s = todayQueue(); if (cardView < 0) return; cardView = cardView + 1 >= s.pos ? -1 : cardView + 1; App.render(); };
 App.actions['ccurrent'] = function () { cardView = -1; App.render(); };
 App.actions['flip'] = function () { flip = !flip; App.render(); };
+App.actions['cards-per'] = function (t) { var n = +t.getAttribute('data-n') || 0; if (n) setCardsPer(n); };
+App.actions['cards-perset'] = function () { var el = document.getElementById('cfWords'); setCardsPer(numFrom(el ? el.value : '')); };
 App.actions['knew'] = function () {
   var s = todayQueue();
   markSeen(s.queue[s.pos]);
