@@ -568,3 +568,18 @@ body.with-bar #app{padding-bottom:86px}
 .rktags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
 .rktg{font-size:11.5px;font-weight:600;color:#fff;background:var(--teal);border-radius:999px;padding:3px 10px}
 .rktg.gen{background:#8d918e}
+
+/* QC — تبويبات الأكواد/الأنظمة وشجرة الأنظمة */
+.qctabs{display:flex;gap:5px;background:var(--field);border:1px solid var(--line2);border-radius:14px;padding:4px;margin:0 0 12px}
+.qctab{flex:1;min-height:40px;border:0;background:transparent;border-radius:11px;font-family:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.qctab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.09)}
+.sycrumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 8px;font-size:12.5px}
+.sycb{border:0;background:var(--chip);color:var(--ink2);border-radius:999px;padding:6px 11px;font-family:inherit;font-size:12.5px;min-height:32px}
+.sycb:last-child{background:var(--teal-2);color:var(--teal);font-weight:600}
+.sysp{color:var(--muted);font-size:12px}
+.syres .syk{flex:0 0 auto;font-size:11px;font-weight:600;color:var(--teal);background:var(--teal-2);border-radius:999px;padding:4px 9px;align-self:center}
+.sytags{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.sytag{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.sytag b{font-size:13.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.sytag span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+@media (max-width:340px){.sytags{grid-template-columns:1fr}}
