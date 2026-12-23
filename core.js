@@ -336,9 +336,6 @@ function homeHTML() {
       '<span class="rmh-t">رمضان ١٤٤٨</span>' +
       '<span class="rmh-s">' + (rn >= 1 && rn <= 30 ? 'اليوم ' + ar(rn) + ' من رمضان' : 'الإمساكية وعدّاد الأيام والختمة') + '</span></button>';
   }
-  html += '<button class="card rmhome" data-act="go" data-to="#/rukn">' +
-    '<span class="rmh-t">QC</span>' +
-    '<span class="rmh-s">أكواد المستندات · بحث فوري</span></button>';
   html += secBlock('d', 'مهام يومية', true);
   html += secBlock('w', 'مهام أسبوعية', false);
   html += secBlock('m', 'مهام شهرية', false);
@@ -394,7 +391,7 @@ App.screens.tools = function () {
   var html = bar('أدوات', 'كل حاجة في مكانها');
   html += '<div class="tools">' + [
     ['#/timer', 'مؤقت التركيز', 'timer'], ['#/cards', 'فلاش كاردز', 'cards'], ['#/money', 'المصروفات', 'money'],
-    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/hifz', 'حفظ القرآن', 'hifz'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/holidays', 'الإجازات الرسمية', 'calendar'], ['#/rukn', 'QC', 'rukn']
+    ['#/khatma', 'خطة الختمة', 'khatma'], ['#/hifz', 'حفظ القرآن', 'hifz'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/holidays', 'الإجازات الرسمية', 'calendar']
   ].map(function (x) {
     return '<button class="tool" data-act="go" data-to="' + x[0] + '"><span class="ti" aria-hidden="true">' + IC[x[2]] + '</span><span>' + x[1] + '</span></button>';
   }).join('') + '</div>';
@@ -600,7 +597,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '109';
+var APP_VER = '110';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
@@ -641,6 +638,35 @@ if ('serviceWorker' in navigator) {
     }
   });
 }
+
+/* قسم QC مخفي: بيتفتح بضغطة طويلة (١٫٥ ثانية) على عنوان «يومي» في الرئيسية، أو باللينك المباشر #/rukn */
+(function () {
+  var hold = null;
+  function isTitle(t) {
+    if (!t || !t.closest) return false;
+    if (!t.closest('.bar h1')) return false;
+    return route().name === 'home';
+  }
+  function start(e) {
+    if (!isTitle(e.target)) return;
+    if (hold) clearTimeout(hold);
+    hold = setTimeout(function () {
+      hold = null;
+      try { if (navigator.vibrate) navigator.vibrate(18); } catch (err) {}
+      App.go('#/rukn');
+    }, 1500);
+  }
+  function stop() { if (hold) { clearTimeout(hold); hold = null; } }
+  document.addEventListener('touchstart', start, { passive: true });
+  document.addEventListener('mousedown', start);
+  document.addEventListener('touchend', stop);
+  document.addEventListener('touchcancel', stop);
+  document.addEventListener('touchmove', stop);
+  document.addEventListener('mouseup', stop);
+  document.addEventListener('mouseleave', stop);
+  document.addEventListener('scroll', stop, true);
+  document.addEventListener('contextmenu', function (e) { if (isTitle(e.target)) e.preventDefault(); });
+})();
 
 document.addEventListener('DOMContentLoaded', function () { render(); });
 if (document.readyState === 'interactive' || document.readyState === 'complete') render();
