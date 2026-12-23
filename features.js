@@ -420,6 +420,12 @@ function dayLabel(k) {
   var d = new Date(+p[0], +p[1] - 1, +p[2]);
   return App.DAYS[(d.getDay() + 1) % 7] + ' ' + ar(+p[2]) + ' ' + App.MONTHS[+p[1] - 1];
 }
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'mDate') {
+    var lbl = document.getElementById('mDateLbl');
+    if (lbl) lbl.textContent = dayLabel(e.target.value || tk());
+  }
+});
 function moneyEdit() {
   var id = App.mEdit;
   if (!id) return null;
@@ -438,7 +444,7 @@ App.screens.money = function () {
   var html = bar('المصاريف', ed ? 'بتعدّل حركة' : 'سجّل مصروف في ثانية');
   html += '<div class="card pad">' +
     '<div class="field"><label>المبلغ</label><input id="mAmt" inputmode="decimal" placeholder="٥٠" autocomplete="off" value="' + (ed ? String(ed.amt) : '') + '" style="direction:ltr;text-align:left"></div>' +
-    '<div class="field"><label>التاريخ</label><input id="mDate" type="date" value="' + esc(ed ? ed.day : k) + '" max="' + k + '"></div>' +
+    '<div class="field"><label>التاريخ</label><div class="dtwrap"><input id="mDate" type="date" value="' + esc(ed ? ed.day : k) + '" max="' + k + '" aria-label="تاريخ المصروف"><span class="dtlabel" id="mDateLbl">' + dayLabel(ed ? ed.day : k) + '</span></div></div>' +
     '<div class="field"><label>ملاحظة (اختياري)</label><input id="mNote" placeholder="مثلاً: غدا" maxlength="40" value="' + esc(ed ? (ed.note || '') : '') + '"></div>' +
     '<div class="field"><label>القسم</label><div class="chips wrap">' +
     cats.map(function (c) {
