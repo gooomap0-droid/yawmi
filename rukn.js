@@ -278,4 +278,141 @@ App.actions['rk-filter'] = function (el) {
   f = el.getAttribute('data-f') || '';
   App.renderKeep();
 };
+
+/* ---------- قفل قسم QC بأرقام محلية ---------- */
+var UNLOCKED = false;          // لكل تحميل صفحة: الريفريش أو إغلاق التطبيق بيقفل تاني
+var PINKEY = 'yawmi.qc.pin';
+var pinBuf = '', pinStage = '', pinFirst = '', pinMsg = '', pinTries = 0, pinUntil = 0, pinForgot = false, pinTimer = null;
+
+function pinGet() {
+  try { return JSON.parse(localStorage.getItem(PINKEY) || 'null'); } catch (e) { return null; }
+}
+function pinSave(o) {
+  try { localStorage.setItem(PINKEY, JSON.stringify(o)); } catch (e) {}
+}
+function pinSalt() {
+  var a = new Uint8Array(8), s = '';
+  try { (window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(a) : 0; } catch (e) {}
+  for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+  return s || 'yawmi' + Date.now().toString(16);
+}
+function pinHash(pin, salt) {
+  var txt = salt + '|' + pin;
+  if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+    try {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (b) {
+        return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      });
+    } catch (e) {}
+  }
+  var h = 2166136261;
+  for (var i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = (h * 16777619) >>> 0; }
+  return Promise.resolve('f' + h.toString(16));
+}
+function pinWait() {
+  var left = pinUntil - Date.now();
+  return left > 0 ? Math.ceil(left / 1000) : 0;
+}
+function lockScreen() {
+  var stored = pinGet();
+  if (!pinStage) pinStage = stored ? 'enter' : 'set';
+  var wait = pinWait();
+  var title = pinStage === 'set' ? 'حدد ٤ أرقام للقسم'
+    : pinStage === 'confirm' ? 'أكد الأرقام تاني'
+    : 'اكتب الأرقام';
+  var sub = pinStage === 'set' ? 'أرقام من اختيارك، وهتتطلب منك في كل مرة تفتح القسم.'
+    : pinStage === 'confirm' ? 'اكتب نفس الأرقام مرة كمان.'
+    : 'قسم QC مقفول على الجهاز ده.';
+  var h = '<div class="bar"><button class="back" data-act="qc-home" aria-label="رجوع للرئيسية">›</button>' +
+    '<div class="grow"><h1>قسم QC</h1><div class="sub">محمي بأرقام</div></div></div>';
+  h += '<div class="card pad lockcard">' +
+    '<div class="lockttl">' + esc(title) + '</div>' +
+    '<div class="locksub">' + esc(sub) + '</div>' +
+    '<div class="lockdots">' + [0, 1, 2, 3].map(function (i) {
+      return '<span class="dot' + (i < pinBuf.length ? ' on' : '') + '"></span>';
+    }).join('') + '</div>' +
+    (wait ? '<div class="lockerr">محاولات كتير غلط. استنى ' + ar(wait) + ' ثانية وجرب تاني.</div>'
+      : pinMsg ? '<div class="lockerr">' + esc(pinMsg) + '</div>' : '') +
+    '</div>';
+  h += '<div class="keypad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(function (d) {
+    return '<button class="key" data-act="pin-d" data-d="' + d + '">' + ar(+d) + '</button>';
+  }).join('') +
+    '<button class="key keydel" data-act="pin-del" aria-label="مسح رقم">⌫</button>' +
+    '<button class="key" data-act="pin-d" data-d="0">' + ar(0) + '</button>' +
+    '<button class="key keyghost" data-act="pin-forgot">نسيت؟</button>' +
+    '</div>';
+  if (pinForgot) {
+    h += '<div class="card pad lockforgot"><div class="rklab">لو نسيت الأرقام</div>' +
+      '<div class="rkbody">مفيش استرجاع من جوه التطبيق. الحل إنك تمسح بيانات الموقع من إعدادات المتصفح (Site settings ← Clear data) وتفتح التطبيق تاني، وساعتها هيطلب منك تحدد أرقام جديدة.</div>' +
+      '<div class="rkbody">خد بالك: مسح بيانات الموقع بيمسح كل حاجة في التطبيق كمان — المهام والنقط والفلاش كاردز — مش قسم QC بس.</div></div>';
+  }
+  h += '<p class="note">ده إخفاء وقفل محلي على الجهاز. الأرقام بتتخزن عليه مشفّرة (هاش) ومش بتتبعت لأي مكان، لكنه مش تشفير للمحتوى: الموقع ثابت على GitHub Pages والكود متاح لأي حد يفتحه.</p>';
+  return h;
+}
+function pinRender() {
+  App.renderKeep();
+  var wait = pinWait();
+  if (pinTimer) { clearTimeout(pinTimer); pinTimer = null; }
+  if (wait) pinTimer = setTimeout(function () { pinTimer = null; if (App.screens.rukn && !UNLOCKED) App.renderKeep(); }, wait * 1000 + 60);
+}
+function pinDone() {
+  UNLOCKED = true;
+  pinBuf = ''; pinFirst = ''; pinMsg = ''; pinTries = 0; pinStage = '';
+  try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+  App.renderKeep();
+}
+function pinSubmit() {
+  var stored = pinGet();
+  if (pinStage === 'set') {
+    pinFirst = pinBuf; pinBuf = ''; pinStage = 'confirm'; pinMsg = '';
+    pinRender(); return;
+  }
+  if (pinStage === 'confirm') {
+    if (pinBuf === pinFirst) {
+      var salt = pinSalt();
+      pinHash(pinBuf, salt).then(function (hh) {
+        pinSave({ v: 1, s: salt, h: hh });
+        pinDone();
+      });
+    } else {
+      pinStage = 'set'; pinFirst = ''; pinBuf = ''; pinMsg = 'الأرقام مش زي بعض. جرب من الأول.';
+      pinRender();
+    }
+    return;
+  }
+  var pin = pinBuf;
+  pinHash(pin, (stored && stored.s) || '').then(function (hh) {
+    if (stored && stored.h === hh) { pinDone(); return; }
+    pinBuf = '';
+    pinTries++;
+    if (pinTries >= 5) { pinUntil = Date.now() + 30000; pinTries = 0; pinMsg = ''; }
+    else pinMsg = 'الأرقام غلط. باقي ' + ar(5 - pinTries) + ' محاولة قبل التأخير.';
+    pinRender();
+  });
+}
+App.actions['pin-d'] = function (el) {
+  if (pinWait()) return;
+  if (pinBuf.length >= 4) return;
+  pinBuf += String(el.getAttribute('data-d') || '');
+  pinMsg = '';
+  if (pinBuf.length === 4) { pinSubmit(); return; }
+  pinRender();
+};
+App.actions['pin-del'] = function () {
+  if (pinWait()) return;
+  pinBuf = pinBuf.slice(0, -1);
+  pinRender();
+};
+App.actions['pin-forgot'] = function () {
+  pinForgot = !pinForgot;
+  pinRender();
+};
+
+/* كل شاشات QC (الأكواد والأنظمة) بقت من ورا القفل */
+var qcBase = App.screens.rukn;
+App.screens.rukn = function (arg, arg2) {
+  if (!UNLOCKED) return lockScreen();
+  return qcBase(arg, arg2);
+};
+
 })();
