@@ -8,6 +8,15 @@ function bar(title, sub) {
     '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div></div>';
 }
 
+/* تبويبات قسم QC: الأكواد / الأنظمة — بيستخدمها systems.js كمان */
+App.qcTabs = function (active) {
+  function t(k, label, to) {
+    return '<button class="qctab' + (active === k ? ' on' : '') + '" role="tab" aria-selected="' + (active === k ? 'true' : 'false') +
+      '" data-act="go" data-to="' + to + '">' + label + '</button>';
+  }
+  return '<div class="qctabs" role="tablist" aria-label="أقسام QC">' + t('codes', 'الأكواد', '#/rukn') + t('sys', 'الأنظمة', '#/rukn/sys') + '</div>';
+};
+
 /* الكود، الاسم الإنجليزي زي ما هو في البوستر، المعنى بالعربي،
    بيعمل إيه، مين بيعمله ولمين، دوره في دورة المستند، التخصص (c مدني، a معماري، e كهرباء، m ميكانيكا، g عام)،
    وملاحظة لو الاسم مش متأكد منه */
@@ -221,9 +230,11 @@ function detail(code) {
 }
 
 App.screens.rukn = function (arg) {
+  if (arg === 'sys') return App.sysScreen ? App.sysScreen() : bar('QC', 'الأنظمة');
   if (arg) return detail(arg);
   var list = match(q);
   var html = bar('QC', 'أكواد المستندات · ' + ar(DATA.length) + ' كود');
+  html += App.qcTabs('codes');
   html += '<div class="rksearch">' +
     '<input id="rkq" type="text" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="اكتب الكود أو أي كلمة" value="' + esc(q) + '" aria-label="ابحث في أكواد المستندات">' +
     '<button class="rkx" data-act="rk-clear" aria-label="مسح البحث">×</button></div>';
