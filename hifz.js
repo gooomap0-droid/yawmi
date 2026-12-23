@@ -22,11 +22,15 @@ function S() {
 }
 function tk() { return key(new Date()); }
 
-/* ---------- عدد الكلمات في الجلسة ---------- */
-var WORDS_DEF = 10, WORDS_CHOICES = [5, 10, 15, 20];
-function wordsOf(t) { return String(t || '').trim().split(/\s+/).filter(function (w) { return w.length; }).length; }
-function targetWords() { var w = +S().words; return (w > 0 && w <= 100) ? Math.round(w) : WORDS_DEF; }
-function setWords(n) { S().words = Math.max(1, Math.min(100, Math.round(n) || WORDS_DEF)); App.save(); }
+/* ---------- عدد الآيات في الجلسة ---------- */
+var PER_DEF = 10, PER_CHOICES = [5, 10, 15, 20];
+function targetPer() {
+  var s = S(), n = +s.per;
+  if (!(n > 0 && n <= 100)) n = +s.words; /* الإعداد القديم كان بالكلمات */
+  if (!(n > 0 && n <= 100)) n = PER_DEF;
+  return Math.round(n);
+}
+function setPer(n) { S().per = Math.max(1, Math.min(100, Math.round(n) || PER_DEF)); App.save(); }
 function numFrom(v) {
   var t = String(v || '').replace(/[\u0660-\u0669]/g, function (c) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c)); });
   var m = t.match(/\d{1,3}/);
@@ -34,6 +38,7 @@ function numFrom(v) {
 }
 function daysWord(n) { return n === 1 ? 'بكرة' : n === 2 ? 'بعد يومين' : 'بعد ' + ar(n) + ' أيام'; }
 function ayahWord(n) { return n === 1 ? 'آية' : n === 2 ? 'آيتين' : n <= 10 ? 'آيات' : 'آية'; }
+function ayahText2(n) { return n === 2 ? 'آيتين' : ar(n) + ' ' + ayahWord(n); }
 function addDays(k, n) {
   var p = String(k).split('-');
   var d = new Date(+p[0], +p[1] - 1, +p[2]);
@@ -42,7 +47,11 @@ function addDays(k, n) {
 }
 /* الاختيار بيتحفظ عشان إعادة الرسم ما ترجّعش السورة الأولى */
 document.addEventListener('change', function (e) {
-  if (e.target && e.target.id === 'hf-surah') App.hfPick = +e.target.value;
+  if (e.target && e.target.id === 'hf-surah') {
+    App.hfPick = +e.target.value;
+    /* في شاشة التعديل بنعيد الرسم عشان ملاحظة آخر ورد تخص السورة المختارة */
+    if (App.hfEdit) App.renderKeep();
+  }
 });
 function smeta(n) {
   var m = (window.QS && window.QS[n]) || null;
@@ -53,6 +62,7 @@ function unitById(id) {
   for (var i = 0; i < u.length; i++) if (u[i].id === id) return u[i];
   return null;
 }
+function ayahsOf(u) { return u.a2 - u.a1 + 1; }
 function rangeText(u) {
   return smeta(u.s).name + ' ' + ar(u.a1) + (u.a2 !== u.a1 ? '–' + ar(u.a2) : '');
 }
@@ -72,7 +82,7 @@ function newUnit() {
 }
 function memAyahs(surah) {
   var n = 0;
-  S().units.forEach(function (u) { if (u.s === surah && u.stage > 0) n += (u.a2 - u.a1 + 1); });
+  S().units.forEach(function (u) { if (u.s === surah && u.stage > 0) n += ayahsOf(u); });
   return n;
 }
 function streak() {
@@ -111,39 +121,25 @@ async function ayahText(s, a1, a2) {
   return out;
 }
 
-async function surahAyahs(su) {
-  var total = smeta(su).c || 0;
-  var start = (window.QIDX && window.QIDX[su]) || 1, out = [], p = start, guard = 0;
-  while (out.length < total && guard++ < 80) {
-    await loadChunk(chunkOf(p));
-    var rows = pageRows(p) || [], passed = false;
-    rows.forEach(function (r) {
-      if (r[0] === su) { if (r[1] >= 1 && r[1] <= total) out.push(r); }
-      else if (r[0] > su) passed = true;
-    });
-    if (passed) break;
-    p++;
-  }
-  return out;
-}
-
 /* ---------- الشاشة ---------- */
 App.screens.hifz = function () {
   var s = S();
   if (App.hfUnit) return unitScreen(unitById(App.hfUnit));
+  if (App.hfEdit) return editScreen(App.hfEdit);
 
   var p = s.plan, html = '';
   var due = dueList(), nu = newUnit(), st = streak();
 
-  var psub = p ? 'خطة ' + smeta(p.s).name + ' · ' + ar(p.w || p.per || targetWords()) + (p.w ? ' كلمة في الجلسة' : ' آية في اليوم') : 'اختار اللي عايز تحفظه';
+  var psub = p ? 'خطة ' + smeta(p.s).name + ' · ' + ar(smeta(p.s).c) + ' آية · ' + ar(perOf(p)) + ' في الجلسة' : 'اختار اللي عايز تحفظه';
   html += bar('حفظ القرآن', psub);
 
   if (!p) {
-    html += '<div class="card pad"><div class="hint" style="margin:0 0 10px">اختار سورة، وحدد كام كلمة تحفظها في الجلسة. التطبيق يقسّم السورة على جلسات، ويجدول لك مراجعة بعد يوم، ٣ أيام، أسبوع، وشهر.</div>' +
+    html += '<div class="card pad"><div class="hint" style="margin:0 0 10px">اختار سورة، وحدد كام آية تحفظها في الجلسة. التطبيق يقسّم السورة على جلسات، ويجدول لك مراجعة بعد يوم، ٣ أيام، أسبوع، وشهر.</div>' +
       '<div class="tblab">السورة</div>' + surahPicker() +
-      '<div class="tblab">كام كلمة في الجلسة</div>' + wordsPicker(targetWords()) +
+      '<div class="tblab">كام آية في الجلسة</div>' + perPicker(targetPer()) +
       '<div class="btns" style="margin-top:12px"><button class="btn primary block" data-act="hf-start">ابدأ الخطة</button></div>' +
       '<p class="hint">المصحف محفوظ في التطبيق، فتقدر تفتح الآيات من غير نت.</p></div>';
+    html += surahList(false);
     return html;
   }
 
@@ -161,7 +157,7 @@ App.screens.hifz = function () {
     html += '<button class="card pad hfnew" data-act="hf-open" data-id="' + esc(nu.id) + '" style="width:100%;text-align:right">' +
       '<div class="hfk">ورد الحفظ</div>' +
       '<div class="hft">' + esc(rangeText(nu)) + '</div>' +
-      '<div class="hfs">' + (nu.w ? ar(nu.w) + ' كلمة · ' : '') + 'دوس تفتح الآيات وتحفظها</div></button>';
+      '<div class="hfs">' + ayahText2(ayahsOf(nu)) + ' · دوس تفتح الآيات وتحفظها</div></button>';
   } else {
     html += '<div class="card pad center"><div class="hint">خلصت السورة كلها في الخطة. تقدر تبدأ سورة تانية من تحت.</div></div>';
   }
@@ -177,64 +173,107 @@ App.screens.hifz = function () {
   }
 
   /* التقدم */
-  var surahs = {};
-  s.units.forEach(function (u) { if (u.stage > 0) surahs[u.s] = true; });
-  var keys = Object.keys(surahs).map(Number);
-  if (keys.length) {
-    html += '<div class="sh"><h2>التقدم</h2></div><div class="list">';
-    keys.sort(function (a, b) { return a - b; }).forEach(function (n) {
-      var t2 = smeta(n).c, m2 = memAyahs(n);
-      html += '<div class="mrow"><span>' + esc(smeta(n).name) + '</span><span class="v">' + ar(m2) + ' من ' + ar(t2) + '</span></div>';
-    });
-    html += '</div>';
-  }
+  html += surahList(true);
 
   /* الخطة */
   html += '<div class="sh"><h2>الخطة</h2></div><div class="card pad">' +
     '<div class="tblab">السورة</div>' + surahPicker(p.s) +
-    '<div class="tblab">كام كلمة في الجلسة</div>' + wordsPicker(targetWords()) + shortNote() +
+    '<div class="tblab">كام آية في الجلسة</div>' + perPicker(perOf(p)) + shortNote() +
     '<div class="btns" style="margin-top:12px"><button class="btn block" data-act="hf-apply">تطبيق الخطة</button></div>' +
-    '<p class="hint">تغيير العدد بيعيد تقسيم اللي لسه ما حفظتهوش، واللي حفظته بيفضل محفوظ. بنقسّم بالكلمات ومش بنقسّم آية نصين، فممكن الورد يزيد شوية عن العدد.</p></div>';
+    '<p class="hint">تغيير العدد بيعيد تقسيم اللي لسه ما حفظتهوش، واللي حفظته بيفضل محفوظ.</p></div>';
   html += '<p class="note">المراجعة بترجعلك بعد يوم، ٣ أيام، أسبوع، شهر، وتلات شهور — ولو غلطت فيها بترجع تاني بعد يوم.</p>';
   return html;
 };
 
+function perOf(p) { return (p && p.per) || (p && p.words) || targetPer(); }
 function surahPicker(cur) {
   cur = App.hfPick || cur || 1;
   var o = '<select id="hf-surah" class="tbinput hfsel">';
   for (var i = 1; i <= 114; i++) {
     var m = smeta(i);
-    o += '<option value="' + i + '"' + (cur === i ? ' selected' : '') + '>' + ar(i) + ' · ' + esc(m.name) + '</option>';
+    o += '<option value="' + i + '"' + (cur === i ? ' selected' : '') + '>' + ar(i) + ' · ' + esc(m.name) + ' · ' + ar(m.c) + ' آية</option>';
   }
   return o + '</select>';
 }
-function wordsPicker(cur) {
-  var custom = WORDS_CHOICES.indexOf(cur) < 0;
+function perPicker(cur, quiet) {
+  var custom = PER_CHOICES.indexOf(cur) < 0;
+  var act = quiet ? 'hf-ewords' : 'hf-words', setAct = quiet ? 'hf-ewordsset' : 'hf-wordsset';
   var o = '<div class="chips wrap hfw">';
-  WORDS_CHOICES.forEach(function (n) {
-    o += '<button class="chip-btn" data-act="hf-words" data-n="' + n + '" data-on="' + (cur === n ? 1 : 0) + '">' + ar(n) + '</button>';
+  PER_CHOICES.forEach(function (n) {
+    o += '<button class="chip-btn" data-act="' + act + '" data-n="' + n + '" data-on="' + (cur === n ? 1 : 0) + '">' + ar(n) + '</button>';
   });
   o += '</div>';
-  o += '<div class="hfwe"><input id="hfWords" inputmode="numeric" maxlength="3" placeholder="رقم تاني" value="' + (custom ? ar(cur) : '') + '" aria-label="عدد الكلمات في الجلسة">' +
-    '<button class="btn" data-act="hf-wordsset">حدّد</button></div>' +
+  o += '<div class="hfwe"><input id="hfWords" inputmode="numeric" maxlength="3" placeholder="رقم تاني" value="' + (custom ? ar(cur) : '') + '" aria-label="عدد الآيات في الجلسة">' +
+    '<button class="btn" data-act="' + setAct + '">حدّد</button></div>' +
     '<p class="note" style="margin:6px 0 0">العدد بيتحفظ على جهازك، ويفضل زي ما هو.</p>';
   return o;
 }
-function shortNote() {
+function shortNote(su) {
   var p = S().plan;
-  if (!p) return '';
-  var w = targetWords();
-  var us = S().units.filter(function (u) { return u.s === p.s && u.stage === 0; })
+  var target = su || (p && p.s);
+  if (!target) return '';
+  var w = targetPer();
+  var us = S().units.filter(function (u) { return u.s === target && u.stage === 0; })
     .sort(function (a, b) { return a.a1 - b.a1; });
   var last = us[us.length - 1];
-  if (!last || !last.w || last.w >= w) return '';
-  return '<p class="note">آخر ورد في السورة ' + ar(last.w) + ' كلمة بس، أقل من ' + ar(w) + '، لأن ده اللي فاضل. مش بنقسّم آية نصين.</p>';
+  if (!last || ayahsOf(last) >= w) return '';
+  if (us.length === 1) return '<p class="note">السورة كلها ' + ayahText2(ayahsOf(last)) + '، فهنقسمها ورد واحد.</p>';
+  return '<p class="note">آخر ورد في السورة ' + ayahText2(ayahsOf(last)) + ' بس، أقل من ' + ar(w) + '، لأن ده اللي فاضل.</p>';
+}
+
+/* ---------- سور الخطة: تعديل وحذف ---------- */
+function surahKeys() {
+  var have = {};
+  S().units.forEach(function (u) { have[u.s] = true; });
+  return Object.keys(have).map(Number).sort(function (a, b) { return a - b; });
+}
+function surahList(hasPlan) {
+  var s = S(), keys = surahKeys();
+  if (!keys.length) return '';
+  var html = '<div class="sh"><h2>التقدم</h2><span class="s">' + ar(keys.length) + (keys.length === 1 ? ' سورة' : ' سور') + '</span></div>';
+  keys.forEach(function (n) {
+    var t2 = smeta(n).c, m2 = memAyahs(n), cur = !!(s.plan && s.plan.s === n);
+    if (App.hfDel === n) {
+      html += '<div class="card pad hfsur">' +
+        '<div class="hfsr"><span class="n">' + esc(smeta(n).name) + '</span></div>' +
+        '<div class="hint" style="margin:6px 0 10px">هتشيلها من خطتك؟ ' +
+        (m2 ? 'هيتشال معاها ' + (m2 === 2 ? 'آيتين' : ar(m2) + ' ' + ayahWord(m2)) + ' حفظتها ومراجعتها.' : 'وردها اللي لسه ما حفظتهوش بيتشال.') +
+        ' مش هترجع تظهر في المراجعة.</div>' +
+        '<div class="btns two" style="margin-top:0">' +
+        '<button class="btn danger" data-act="hf-delok" data-s="' + n + '">أيوة، شيلها</button>' +
+        '<button class="btn" data-act="hf-delno">لا، سيبه</button></div></div>';
+      return;
+    }
+    html += '<div class="card pad hfsur' + (cur ? ' cur' : '') + '">' +
+      '<div class="hfsr"><span class="n">' + esc(smeta(n).name) + '</span>' +
+      '<span class="hn">' + ar(t2) + ' آية</span>' +
+      (cur ? '<span class="hftag">خطة حالية</span>' : '') +
+      '<span class="v">' + ar(m2) + ' من ' + ar(t2) + '</span></div>' +
+      '<div class="btns two" style="margin-top:10px">' +
+      '<button class="btn" data-act="hf-edit" data-s="' + n + '">تعديل</button>' +
+      '<button class="btn danger" data-act="hf-del" data-s="' + n + '">حذف</button></div></div>';
+  });
+  html += hasPlan
+    ? '<p class="note">التعديل بيغيّر السورة أو عدد الآيات، والحذف بيسأل الأول. عايز تضيف سورة تانية؟ غيّر السورة في «الخطة» تحت.</p>'
+    : '<p class="note">دي السور اللي عندك في الحفظ. تقدر تعدّلها أو تشيلها من هنا، وبعدين تبدأ خطة جديدة من فوق.</p>';
+  return html;
+}
+function editScreen(n) {
+  var html = bar('تعديل ' + smeta(n).name, 'غيّر السورة أو عدد الآيات في الجلسة')
+    .replace('data-act="back"', 'data-act="hf-editback"');
+  html += '<div class="card pad">' +
+    '<div class="tblab">السورة</div>' + surahPicker(n) +
+    '<div class="tblab">كام آية في الجلسة</div>' + perPicker(targetPer(), true) + shortNote(n) +
+    '<div class="btns" style="margin-top:12px"><button class="btn primary block" data-act="hf-editsave" data-s="' + n + '">تطبيق التعديل</button></div>' +
+    '<div class="btns" style="margin-top:8px"><button class="btn block" data-act="hf-editback">إلغاء</button></div>' +
+    '<p class="hint">اللي حفظته بيفضل زي ما هو، والباقي بيتقسّم من جديد على العدد الجديد. لو غيّرت السورة، ورد ' + esc(smeta(n).name) + ' اللي لسه ما حفظتهوش بيتشال.</p></div>';
+  return html;
 }
 
 /* ---------- شاشة الآيات ---------- */
 function unitScreen(u) {
   if (!u) { App.hfUnit = null; return App.screens.hifz(); }
-  var html = bar(rangeText(u), (u.stage > 0 ? 'مراجعة · ' + STAGE_NAME[Math.min(u.stage, 5)] : 'ورد الحفظ') + (u.w ? ' · ' + ar(u.w) + ' كلمة' : ''))
+  var html = bar(rangeText(u), (u.stage > 0 ? 'مراجعة · ' + STAGE_NAME[Math.min(u.stage, 5)] : 'ورد الحفظ') + ' · ' + ayahText2(ayahsOf(u)))
     .replace('data-act="back"', 'data-act="hf-back"');
   if (!App.hfShown) {
     html += '<div class="card pad center hfhide">' +
@@ -262,76 +301,165 @@ function unitScreen(u) {
   return html;
 }
 
+/* ---------- تقسيم السورة ---------- */
+function clampPer(n) { return Math.max(1, Math.min(100, Math.round(n) || PER_DEF)); }
+/* بيقسّم السورة لوردود بعدد آيات ثابت، وبيحط الورد اللي لسه ما حفظتهوش بس */
+function applyPlan(surah, per) {
+  var s = S(), total = smeta(surah).c || 0;
+  var keep = s.units.filter(function (u) { return u.s === surah && u.stage > 0; });
+  s.units = s.units.filter(function (u) { return !(u.s === surah && u.stage === 0); });
+  var have = {};
+  s.units.forEach(function (u) { have[u.id] = true; });
+  var made = 0;
+  for (var a1 = 1; a1 <= total; a1 += per) {
+    var a2 = Math.min(a1 + per - 1, total);
+    /* بنشيل من الورد اللي حفظه خلاص عشان ما نعملش ورد فوقه */
+    var parts = [{ a1: a1, a2: a2 }];
+    keep.forEach(function (k) {
+      var next = [];
+      parts.forEach(function (p) {
+        if (k.a2 < p.a1 || k.a1 > p.a2) { next.push(p); return; }
+        if (k.a1 > p.a1) next.push({ a1: p.a1, a2: k.a1 - 1 });
+        if (k.a2 < p.a2) next.push({ a1: k.a2 + 1, a2: p.a2 });
+      });
+      parts = next;
+    });
+    parts.forEach(function (p) {
+      if (p.a2 < p.a1) return;
+      var id = 'h' + surah + '_' + p.a1;
+      if (have[id]) return;
+      have[id] = true;
+      s.units.push({ id: id, s: surah, a1: p.a1, a2: p.a2, stage: 0, due: null });
+      made++;
+    });
+  }
+  return made;
+}
+function planToast(surah, per, prefix) {
+  var total = smeta(surah).c || 0;
+  var last = total % per;
+  if (total && last && total > per) {
+    App.toast('آخر ورد في السورة ' + ayahText2(last) + ' بس، لأن ده اللي فاضل');
+  } else {
+    App.toast(prefix + ' · ' + ar(Math.ceil(total / per)) + ' ورد');
+  }
+}
+function leaveUnit() { App.hfUnit = null; App.hfText = null; App.hfShown = false; }
+function planFor(surah, per) {
+  per = clampPer(per);
+  if (!smeta(surah).c) { App.toast('مش لاقي السورة دي، جرّب تانية'); return; }
+  S().plan = { s: surah, per: per, at: tk() };
+  App.hfPick = surah;
+  applyPlan(surah, per);
+  App.save();
+  leaveUnit(); App.hfEdit = null; App.hfDel = null;
+  App.render();
+  planToast(surah, per, 'الخطة جاهزة');
+}
+/* تعديل سورة موجودة: تغيير السورة أو عدد الآيات */
+function editPlan(oldS, newS, per) {
+  per = clampPer(per);
+  if (!smeta(newS).c) { App.toast('مش لاقي السورة دي، جرّب تانية'); return; }
+  var s = S(), wasPlan = !!(s.plan && s.plan.s === oldS);
+  if (oldS !== newS) s.units = s.units.filter(function (u) { return !(u.s === oldS && u.stage === 0); });
+  applyPlan(newS, per);
+  if (wasPlan || !s.plan) s.plan = { s: newS, per: per, at: tk() };
+  else if (s.plan.s === newS) s.plan.per = per;
+  App.hfPick = newS;
+  App.save();
+  leaveUnit(); App.hfEdit = null; App.hfDel = null;
+  App.render();
+  planToast(newS, per, 'اتحفظ التعديل');
+}
+
 /* ---------- الأكشنز ---------- */
 App.actions['hf-words'] = function (el) {
   var n = +el.getAttribute('data-n') || 0;
-  if (n) setWordsNow(n);
+  if (n) setPerNow(n);
 };
 App.actions['hf-wordsset'] = function () {
   var el = document.getElementById('hfWords');
   var n = numFrom(el ? el.value : '');
   if (!n) { App.toast('اكتب رقم من ١ لـ ١٠٠'); return; }
-  setWordsNow(n);
+  setPerNow(n);
 };
-function setWordsNow(n) {
-  setWords(n);
-  var w = targetWords(), p = S().plan;
-  if (p) { planFor(p.s, w); return; }
+function setPerNow(n) {
+  setPer(n);
+  var per = targetPer(), p = S().plan;
+  if (p) { planFor(p.s, per); return; }
   App.renderKeep();
-  App.toast('هنحفظ ' + ar(w) + ' كلمة في الجلسة');
+  App.toast('هنحفظ ' + ayahText2(per) + ' في الجلسة');
 }
+App.actions['hf-ewords'] = function (el) {
+  var n = +el.getAttribute('data-n') || 0;
+  if (n) { setPer(n); App.renderKeep(); }
+};
+App.actions['hf-ewordsset'] = function () {
+  var el = document.getElementById('hfWords');
+  var n = numFrom(el ? el.value : '');
+  if (!n) { App.toast('اكتب رقم من ١ لـ ١٠٠'); return; }
+  setPer(n); App.renderKeep();
+  App.toast('هيتطبق لما تدوس تطبيق التعديل');
+};
+App.actions['hf-edit'] = function (el) {
+  var n = +el.getAttribute('data-s') || 0;
+  if (!n) return;
+  App.hfEdit = n; App.hfPick = n; App.hfDel = null;
+  leaveUnit();
+  App.render();
+};
+App.actions['hf-editback'] = function () {
+  App.hfEdit = null; App.hfDel = null;
+  App.render();
+};
+App.actions['hf-editsave'] = function (el) {
+  var oldS = +el.getAttribute('data-s') || 0;
+  var sel = document.getElementById('hf-surah');
+  var n = sel ? +sel.value : 0;
+  if (!n) { App.toast('اختار سورة الأول'); return; }
+  editPlan(oldS, n, targetPer());
+};
+App.actions['hf-del'] = function (el) {
+  var n = +el.getAttribute('data-s') || 0;
+  if (!n) return;
+  App.hfDel = n;
+  App.renderKeep();
+};
+App.actions['hf-delno'] = function () {
+  App.hfDel = null;
+  App.renderKeep();
+};
+App.actions['hf-delok'] = function (el) {
+  var n = +el.getAttribute('data-s') || 0;
+  if (!n) return;
+  var s = S();
+  s.units = s.units.filter(function (u) { return u.s !== n; });
+  if (s.plan && s.plan.s === n) s.plan = null;
+  if (App.hfPick === n) App.hfPick = null;
+  App.hfDel = null; App.hfEdit = null;
+  leaveUnit();
+  App.save(); App.render();
+  App.toast('اتشالت ' + smeta(n).name + ' من خطتك');
+};
 App.actions['hf-start'] = function () {
   var sel = document.getElementById('hf-surah');
   var n = sel ? +sel.value : 0;
   if (!n) { App.toast('اختار سورة الأول'); return; }
-  planFor(n, targetWords());
+  planFor(n, targetPer());
 };
 App.actions['hf-apply'] = function () {
   var sel = document.getElementById('hf-surah');
   var n = sel ? +sel.value : 0;
   if (!n) { App.toast('اختار سورة الأول'); return; }
-  planFor(n, targetWords());
+  planFor(n, targetPer());
 };
-async function planFor(surah, words) {
-  var s = S(), total = smeta(surah).c || 0;
-  words = Math.max(1, Math.min(100, Math.round(words) || WORDS_DEF));
-  var rows = await surahAyahs(surah);
-  var wc = {}, any = false;
-  rows.forEach(function (r) { wc[r[1]] = wordsOf(r[2]); any = true; });
-  if (!any) { App.toast('مش عارف أحمّل نص السورة دلوقتي، جرّب تاني'); return; }
-  var groups = [], a1 = 1, acc = 0;
-  for (var a = 1; a <= total; a++) {
-    acc += (wc[a] || 0);
-    if (acc >= words || a === total) { groups.push({ a1: a1, a2: a, w: acc }); a1 = a + 1; acc = 0; }
-  }
-  s.plan = { s: surah, w: words, at: tk() };
-  App.hfPick = surah;
-  s.units = s.units.filter(function (u) { return !(u.s === surah && u.stage === 0); });
-  var have = {};
-  s.units.forEach(function (u) { have[u.id] = true; });
-  groups.forEach(function (g) {
-    var id = 'h' + surah + '_' + g.a1;
-    if (!have[id]) s.units.push({ id: id, s: surah, a1: g.a1, a2: g.a2, w: g.w, stage: 0, due: null });
-  });
-  App.save();
-  App.hfUnit = null; App.hfText = null; App.hfShown = false;
-  App.render();
-  var last = groups[groups.length - 1];
-  if (last && last.w < words) {
-    App.toast(groups.length === 1
-      ? 'السورة كلها ' + ar(last.w) + ' كلمة، فهنقسمها ورد واحد'
-      : 'آخر ورد ' + ar(last.w) + ' كلمة بس، لأن ده اللي فاضل في السورة');
-  } else {
-    App.toast('الخطة جاهزة · ' + ar(groups.length) + ' ورد');
-  }
-}
 App.actions['hf-open'] = function (el) {
   App.hfUnit = el.getAttribute('data-id');
   App.hfText = null; App.hfShown = false; App.hfErr = false;
   App.render();
 };
 App.actions['hf-back'] = function () {
-  App.hfUnit = null; App.hfText = null; App.hfShown = false; App.hfErr = false;
+  leaveUnit(); App.hfErr = false;
   App.render();
 };
 App.actions['hf-retry'] = function () {
@@ -353,7 +481,7 @@ App.actions['hf-ok'] = function (el) {
   }
   markDone();
   App.save();
-  App.hfUnit = null; App.hfText = null; App.hfShown = false;
+  leaveUnit();
   App.render();
   App.toast(u.stage >= 5 ? 'تمّت، ربنا يثبّتها' : 'تمام، هترجعلك ' + daysWord(STEPS[Math.min(u.stage - 1, STEPS.length - 1)]));
 };
@@ -364,7 +492,7 @@ App.actions['hf-no'] = function (el) {
   u.due = addDays(tk(), 1);
   markDone();
   App.save();
-  App.hfUnit = null; App.hfText = null; App.hfShown = false;
+  leaveUnit();
   App.render();
   App.toast('مفيش مشكلة، هترجعلك بكرة');
 };
