@@ -286,7 +286,7 @@ var UNLOCKED = false;          // لكل تحميل صفحة: الريفريش �
 var PINKEY = 'yawmi.qc.pin';
 var RALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';   // من غير 0 O 1 I L
 var pinBuf = '', pinStage = '', pinFirst = '', pinMsg = '', pinTries = 0, pinUntil = 0, pinTimer = null;
-var pinCode = '', recInput = '', pinChange = false, pinForce = false, pinGen = false;
+var pinCode = '', recInput = '', pinChange = false, pinForce = false, pinGen = false, recBack = '';
 
 function pinGet() {
   try { return JSON.parse(localStorage.getItem(PINKEY) || 'null'); } catch (e) { return null; }
@@ -393,6 +393,9 @@ function lockScreen() {
     '<button class="key" data-act="pin-d" data-d="0">' + ar(0) + '</button>' +
     '<button class="key keyghost" data-act="rc-open">نسيت؟</button>' +
     '</div>';
+  if (pinStage === 'cur') {
+    h += '<button class="btn block ghost qclock" data-act="cur-code">عندي كود الاسترجاع بدل الأرقام</button>';
+  }
   h += '<p class="note">ده إخفاء وقفل محلي على الجهاز. الأرقام بتتخزن عليه مشفّرة (هاش) ومش بتتبعت لأي مكان، لكنه مش تشفير للمحتوى: الموقع ثابت على GitHub Pages والكود متاح لأي حد يفتحه.</p>';
   return h;
 }
@@ -485,13 +488,22 @@ App.actions['pin-del'] = function () {
   pinRender();
 };
 App.actions['rc-open'] = function () {
+  recBack = pinStage === 'cur' ? 'cur' : '';
+  pinStage = 'recover'; pinMsg = ''; recInput = '';
+  pinRender();
+  var el = document.getElementById('recin');
+  if (el) { try { el.focus(); } catch (e) {} }
+};
+App.actions['cur-code'] = function () {
+  recBack = 'cur';
   pinStage = 'recover'; pinMsg = ''; recInput = '';
   pinRender();
   var el = document.getElementById('recin');
   if (el) { try { el.focus(); } catch (e) {} }
 };
 App.actions['rc-cancel'] = function () {
-  pinStage = pinGet() ? 'enter' : 'set'; pinMsg = '';
+  pinStage = recBack === 'cur' ? 'cur' : (pinGet() ? 'enter' : 'set');
+  recBack = ''; pinMsg = '';
   pinRender();
 };
 App.actions['rc-copy'] = function () {
@@ -509,7 +521,7 @@ App.actions['rc-check'] = function () {
   if (typed.length < 8) { pinMsg = 'الكود ناقص — لازم ١٢ حرف.'; pinRender(); return; }
   pinHash(typed, stored.rs || '').then(function (hh) {
     if (hh === stored.rh) {
-      pinStage = 'set'; pinChange = true; pinBuf = ''; pinFirst = ''; pinMsg = ''; recInput = ''; pinTries = 0;
+      pinStage = 'set'; pinChange = true; recBack = ''; pinBuf = ''; pinFirst = ''; pinMsg = ''; recInput = ''; pinTries = 0;
       App.toast('الكود صح — حدد أرقام جديدة');
       pinRender();
       return;
