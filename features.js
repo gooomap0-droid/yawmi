@@ -478,8 +478,16 @@ App.screens.money = function () {
     html += '</div>';
   }
 
-  html += '<div class="sh"><h2>' + monthLabel(ym) + '</h2><span class="s">' + (inMonth.length ? ar(inMonth.length) + ' حركة' : 'فاضي') + '</span></div>';
-  html += '<div class="btns two mnav"><button class="btn" data-act="mmonth" data-d="-1">‹ الشهر اللي فات</button>' +
+  /* السجلات ورا خانة تتضغط — تفتح وتقفل */
+  var listOpen = !!App.mList;
+  html += '<button class="card pad" data-act="mlist" aria-expanded="' + (listOpen ? 'true' : 'false') + '" ' +
+    'style="display:flex;align-items:center;gap:10px;width:100%;font-family:inherit;text-align:right;margin-top:12px">' +
+    '<span style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink)">السجلات</span>' +
+    '<span style="font-size:12.5px;color:var(--muted)">' + (inMonth.length ? ar(inMonth.length) + ' حركة · ' + monthLabel(ym) : 'مفيش حركات · ' + monthLabel(ym)) + '</span>' +
+    '<span aria-hidden="true" style="font-size:11px;color:var(--muted)">' + (listOpen ? '▲' : '▼') + '</span></button>';
+
+  if (listOpen) {
+  html += '<div class="btns two mnav" style="margin-top:10px"><button class="btn" data-act="mmonth" data-d="-1">‹ الشهر اللي فات</button>' +
     (ym < k.slice(0, 7) ? '<button class="btn" data-act="mmonth" data-d="1">الشهر اللي جاي ›</button>' : '<button class="btn" disabled>الشهر اللي جاي ›</button>') +
     '</div>';
 
@@ -503,9 +511,11 @@ App.screens.money = function () {
       html += '</div>';
     });
   }
+  }
   html += '<p class="note">دوس على أي حركة تعدّلها، وزرار حذف بيسأل قبل ما يشيل. كل حاجة على الجهاز بس، والأرقام بالجنيه أو أي عملة بتستخدمها.</p>';
   return html;
 };
+App.actions['mlist'] = function () { App.mList = !App.mList; App.renderKeep(); };
 App.actions['mform'] = function (t) {
   var on = t.getAttribute('data-on');
   App.mForm = on === '0' ? false : !App.mForm;
@@ -548,6 +558,7 @@ App.actions['madd'] = function () {
   if (m.entries.length > 4000) m.entries = m.entries.slice(-4000);
   App.mMonth = day.slice(0, 7);
   App.mForm = false;
+  App.mList = true;
   App.save(); App.render(); App.toast('اتسجل');
 };
 App.actions['medit'] = function (t) {
