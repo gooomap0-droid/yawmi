@@ -339,7 +339,7 @@ function homeHTML() {
   html += secBlock('d', 'مهام يومية', true);
   html += secBlock('w', 'مهام أسبوعية', false);
   html += secBlock('m', 'مهام شهرية', false);
-  html += '<p class="credit">made by ARTS</p>';
+  html += '<p class="credit">made by ARTS · الإصدار ' + ar(+APP_VER) + '</p>';
   return html;
 }
 
@@ -596,7 +596,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '101';
+var APP_VER = '102';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
