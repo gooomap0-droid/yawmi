@@ -608,3 +608,6 @@ body.with-bar #app{padding-bottom:86px}
 .recinput{direction:ltr;width:100%;border:1px solid var(--line2);border-radius:14px;padding:14px;background:var(--field);font-size:19px;letter-spacing:2px;text-align:center;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:14px 0 4px}
 .recinput:focus{outline:2px solid var(--teal);outline-offset:-1px}
 .qclock{margin-top:12px}
+
+/* أرقام الآيات بثلاث خانات: الزخرفة بتكبر شوية والرقم بيصغر عشان ما يلمسش الحدود */
+.orn.d3{width:2.6em;height:2.6em;font-size:.7em;padding-bottom:.9em;margin:0 .04em;vertical-align:-.33em}
