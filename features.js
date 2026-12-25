@@ -800,7 +800,7 @@ App.screens.read = function () {
       }
       html += '<p>';
     }
-    html += '<span class="ay">' + tx + ' <span class="orn">' + ar(ay) + '</span></span> ';
+    html += '<span class="ay">' + tx + ' <span class="orn' + (ay > 99 ? ' d3' : '') + '">' + ar(ay) + '</span></span> ';
   });
   html += '</p></div></div>';
   html += '<div class="btns two">' +
