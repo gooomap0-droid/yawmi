@@ -477,6 +477,11 @@ document.addEventListener('change', function (e) {
     if (lbl) lbl.textContent = dayLabel(e.target.value || tk());
   }
 });
+/* بعد ما إعادة الرسم بترجّع اللي المستخدم كتبه، نحدّث اسم اليوم جنب خانة التاريخ */
+App.afterDrafts = function () {
+  var dd = document.getElementById('mDate'), lbl = document.getElementById('mDateLbl');
+  if (dd && lbl && /^\d{4}-\d{2}-\d{2}$/.test(dd.value || '')) lbl.textContent = dayLabel(dd.value);
+};
 function moneyEdit() {
   var id = App.mEdit;
   if (!id) return null;
@@ -485,7 +490,7 @@ function moneyEdit() {
 App.screens.money = function () {
   var m = M(), k = tk(), ym = moneyMonth(), ed = moneyEdit();
   var cats = catsOf();
-  var cur = ed ? (ed.cat || cats[0]) : catCur();
+  var cur = catSel && cats.indexOf(catSel) >= 0 ? catSel : (ed ? (ed.cat || cats[0]) : cats[0]);
   var today = m.entries.filter(function (e) { return e.day === k; });
   var inMonth = m.entries.filter(function (e) { return String(e.day).slice(0, 7) === ym; });
   var byCat = {};
@@ -498,9 +503,9 @@ App.screens.money = function () {
     html += '<button class="btn primary block" data-act="mform" style="margin-bottom:12px">+ سجّل مصروف</button>';
   }
   if (showForm) html += '<div class="card pad">' +
-    '<div class="field"><label>المبلغ</label><input id="mAmt" inputmode="decimal" placeholder="٥٠" autocomplete="off" value="' + (ed ? String(ed.amt) : '') + '" style="direction:ltr;text-align:left"></div>' +
-    '<div class="field"><label>التاريخ</label><div class="dtwrap"><input id="mDate" type="date" value="' + esc(ed ? ed.day : k) + '" max="' + k + '" aria-label="تاريخ المصروف"><span class="dtlabel" id="mDateLbl">' + dayLabel(ed ? ed.day : k) + '</span></div></div>' +
-    '<div class="field"><label>ملاحظة (اختياري)</label><input id="mNote" placeholder="مثلاً: غدا" maxlength="40" value="' + esc(ed ? (ed.note || '') : '') + '"></div>' +
+    '<div class="field"><label>المبلغ</label><input id="mAmt" data-draft="1" inputmode="decimal" placeholder="٥٠" autocomplete="off" value="' + (ed ? String(ed.amt) : '') + '" style="direction:ltr;text-align:left"></div>' +
+    '<div class="field"><label>التاريخ</label><div class="dtwrap"><input id="mDate" data-draft="1" type="date" value="' + esc(ed ? ed.day : k) + '" max="' + k + '" aria-label="تاريخ المصروف"><span class="dtlabel" id="mDateLbl">' + dayLabel(ed ? ed.day : k) + '</span></div></div>' +
+    '<div class="field"><label>ملاحظة (اختياري)</label><input id="mNote" data-draft="1" placeholder="مثلاً: غدا" maxlength="40" value="' + esc(ed ? (ed.note || '') : '') + '"></div>' +
     '<div class="field"><label>القسم</label><div class="chips wrap">' +
     cats.map(function (c) {
       return '<button class="chip-btn" data-act="mcat" data-cat="' + esc(c) + '" data-on="' + (cur === c ? 1 : 0) + '">' + esc(c) + '</button>';
@@ -509,7 +514,7 @@ App.screens.money = function () {
       ? '<div class="list mcats">' + cats.map(function (c) {
         return '<div class="mrow2"><span class="t">' + esc(c) + '</span><button class="del" data-act="mcatdel" data-cat="' + esc(c) + '">حذف</button></div>';
       }).join('') + '</div>' +
-      '<div class="field" style="margin-top:10px"><input id="mNewCat" placeholder="اسم القسم الجديد" maxlength="18"></div>' +
+      '<div class="field" style="margin-top:10px"><input id="mNewCat" data-draft="1" placeholder="اسم القسم الجديد" maxlength="18"></div>' +
       '<button class="btn block" data-act="mcatadd">أضف قسم</button>' +
       '<button class="btn ghost block" data-act="mcatedit" style="margin-top:8px">خلصت</button>'
       : '<button class="btn ghost block" data-act="mcatedit">تعديل الأقسام</button>') +
@@ -574,7 +579,7 @@ App.actions['mform'] = function (t) {
   if (!App.mForm) App.mEdit = null;
   App.renderKeep();
 };
-App.actions['mcat'] = function (t) { catSel = t.getAttribute('data-cat') || catsOf()[0]; App.mDel = null; App.render(); };
+App.actions['mcat'] = function (t) { catSel = t.getAttribute('data-cat') || catsOf()[0]; App.mDel = null; App.renderKeep(); };
 App.actions['mmonth'] = function (t) {
   var d = +t.getAttribute('data-d') || 0;
   App.mMonth = shiftMonth(moneyMonth(), d);
@@ -589,6 +594,7 @@ App.actions['mcatadd'] = function () {
   if (m.cats.indexOf(name) >= 0) { App.toast('القسم موجود'); return; }
   m.cats.push(name);
   catSel = name;
+  if (inp) { inp.value = ''; inp.removeAttribute('data-draft'); }
   App.save(); App.renderKeep(); App.toast('اتضاف القسم');
 };
 App.actions['mcatdel'] = function (t) {
