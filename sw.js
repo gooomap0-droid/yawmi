@@ -1,5 +1,5 @@
 /* يومي — offline shell + network-first for the app files */
-var CACHE = 'yawmi-v117';
+var CACHE = 'yawmi-v118';
 
 /* الملفات الأساسية: الصفحة، الستايل، السكربتات، الأيقونات، الخط */
 var SHELL = [
@@ -24,6 +24,16 @@ var SHELL = [
   './quran/index.js',
   './quran/surahs.js',
   './quran/apages.js',
+  './quran/tf01.js',
+  './quran/tf02.js',
+  './quran/tf03.js',
+  './quran/tf04.js',
+  './quran/tf05.js',
+  './quran/tf06.js',
+  './quran/tf07.js',
+  './quran/tf08.js',
+  './quran/tf09.js',
+  './quran/tf10.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
