@@ -611,3 +611,10 @@ body.with-bar #app{padding-bottom:86px}
 
 /* أرقام الآيات بثلاث خانات: الزخرفة بتكبر شوية والرقم بيصغر عشان ما يلمسش الحدود */
 .orn.d3{width:2.6em;height:2.6em;font-size:.7em;padding-bottom:.9em;margin:0 .04em;vertical-align:-.33em}
+
+/* اختيار الآية جوه السورة */
+.aygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;max-height:220px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin-bottom:12px}
+.aychip{min-height:40px;border:1px solid var(--line2);background:var(--field);border-radius:11px;font-family:inherit;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.aychip.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.aychip:active{background:var(--press)}
+.tafmiss{color:var(--muted)}
