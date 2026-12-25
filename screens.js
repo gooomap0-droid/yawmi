@@ -215,7 +215,39 @@ function ayahText(n, a) {
   for (var i = 0; i < rows.length; i++) { if (+rows[i][0] === n && +rows[i][1] === a) return rows[i][2]; }
   return null;
 }
+/* التفسير الميسر الكامل: ١٠ ملفات في quran/tfNN.js، والخريطة دي بتقول كل سورة في أنهي ملف */
+var TFMAP = {"1":0,"2":0,"3":0,"4":0,"5":1,"6":1,"7":1,"8":1,"9":2,"10":2,"11":2,"12":2,"13":2,"14":2,"15":2,"16":3,"17":3,"18":3,"19":3,"20":3,"21":3,"22":3,"23":4,"24":4,"25":4,"26":4,"27":4,"28":4,"29":4,"30":5,"31":5,"32":5,"33":5,"34":5,"35":5,"36":5,"37":5,"38":5,"39":5,"40":6,"41":6,"42":6,"43":6,"44":6,"45":6,"46":6,"47":6,"48":6,"49":6,"50":6,"51":6,"52":6,"53":7,"54":7,"55":7,"56":7,"57":7,"58":7,"59":7,"60":7,"61":7,"62":7,"63":7,"64":7,"65":7,"66":7,"67":7,"68":7,"69":7,"70":7,"71":8,"72":8,"73":8,"74":8,"75":8,"76":8,"77":8,"78":8,"79":8,"80":8,"81":8,"82":8,"83":8,"84":8,"85":9,"86":9,"87":9,"88":9,"89":9,"90":9,"91":9,"92":9,"93":9,"94":9,"95":9,"96":9,"97":9,"98":9,"99":9,"100":9,"101":9,"102":9,"103":9,"104":9,"105":9,"106":9,"107":9,"108":9,"109":9,"110":9,"111":9,"112":9,"113":9,"114":9};
+var TFLOAD = {};
+function tfChunkOf(n) { return TFMAP[n]; }
+function tfLoaded(ci) { return !!(window.TF && window.TF[ci]); }
+function tfLoad(ci) {
+  if (ci == null) return Promise.reject(new Error('none'));
+  if (TFLOAD[ci]) return TFLOAD[ci];
+  TFLOAD[ci] = new Promise(function (res, rej) {
+    var sc = document.createElement('script');
+    sc.src = 'quran/tf' + ('0' + (ci + 1)).slice(-2) + '.js';
+    sc.onload = function () { res(true); };
+    sc.onerror = function () { rej(new Error('net')); };
+    document.head.appendChild(sc);
+  });
+  return TFLOAD[ci];
+}
 function tafsirOf(n, a) {
+  var ci = tfChunkOf(n), i;
+  if (ci != null) {
+    if (tfLoaded(ci)) {
+      var arr = (window.TF[ci] || {})[n];
+      if (arr) { for (i = 0; i < arr.length; i++) { if (+arr[i][0] === a) return arr[i][1]; } }
+    } else {
+      return null;   // الملف لسه بيتحمّل
+    }
+  }
+  for (i = 0; i < C.ayahs.length; i++) { if (C.ayahs[i].s === n && C.ayahs[i].a === a && C.ayahs[i].f) return C.ayahs[i].f; }
+  var s = C.surahs.filter(function (x) { return x.n === n; })[0];
+  if (s) { for (i = 0; i < s.ayahs.length; i++) { if (s.ayahs[i].a === a && s.ayahs[i].f) return s.ayahs[i].f; } }
+  return '';
+}
+function _oldTafsirOf(n, a) {
   var i;
   for (i = 0; i < C.ayahs.length; i++) { if (C.ayahs[i].s === n && C.ayahs[i].a === a && C.ayahs[i].f) return C.ayahs[i].f; }
   var s = C.surahs.filter(function (x) { return x.n === n; })[0];
@@ -272,12 +304,16 @@ App.screens.surah = function (arg) {
   App.surahErr = false;
 
   var f = tafsirOf(n, a);
+  if (f === null) {
+    tfLoad(tfChunkOf(n)).then(function () { App.render(); }, function () { App.render(); });
+  }
   var sp = (a === 1 && n !== 1 && n !== 9 && n !== 95 && n !== 97) ? splitBism(tx) : ['', tx];
   if (sp[0]) html += '<div class="qbism">' + esc(sp[0]) + '</div>';
   html += '<div class="card text-card">' +
     '<div class="kicker"><span>الآية ' + ar(a) + '</span><span>' + ar(a) + ' من ' + ar(total) + '</span></div>' +
     '<p class="verse">' + esc(sp[1]) + '</p>' +
     (f ? '<div class="tafsir"><span class="lab">التفسير الميسر</span>' + esc(f) + '</div>'
+       : f === null ? '<div class="tafsir tafmiss"><span class="lab">التفسير الميسر</span>بيتحمّل…</div>'
        : '<div class="tafsir tafmiss"><span class="lab">التفسير الميسر</span>مفيش تفسير محفوظ للآية دي جوه التطبيق، ومنخترعش تفسير من عندنا.</div>') +
     srcLine('سورة ' + m.n + ' — الآية ' + ar(a)) +
     '</div>';
