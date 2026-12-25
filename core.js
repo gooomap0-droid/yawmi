@@ -294,7 +294,7 @@ function secBlock(sec, title, withEdit) {
       var body;
       if (sec === 'd') {
         var label = h.kind === 'hadith' ? 'افتح حديث اليوم'
-          : h.kind === 'ayah' ? 'افتح الآية والتفسير'
+          : h.kind === 'ayah' ? 'افتح السور واقرا آية بتفسيرها'
           : h.kind === 'dua' ? 'افتح دعاء اليوم'
           : h.kind === 'adhkar' ? 'افتح ' + (App.adhkarPart(h) === 'e' ? 'أذكار المساء' : 'أذكار الصباح')
           : h.kind === 'counter' ? 'افتح العداد'
@@ -347,7 +347,6 @@ App.screens.quran = function () {
   var html = bar('القرآن', 'حديث وآية ودعاء وسور');
   var items = [
     ['#/hadith', 'حديث اليوم', 'حديث مختلف كل يوم بمصدره', '📜'],
-    ['#/ayah', 'آية وتفسير', 'آية من القرآن مع التفسير', '📖'],
     ['#/dua', 'دعاء اليوم', 'دعاء بدليله', '🤲'],
     ['#/surahs', 'اختار سورة', 'اقرأ سورة آية آية', '📚']
   ];
@@ -512,7 +511,7 @@ document.getElementById('app').addEventListener('click', function (e) {
   if (act === 'open') {
     var kind = t.getAttribute('data-kind');
     if (kind === 'hadith') App.go('#/hadith');
-    else if (kind === 'ayah') App.go('#/ayah');
+    else if (kind === 'ayah') App.go('#/surahs');
     else if (kind === 'dua') App.go('#/dua');
     else if (kind === 'adhkar') App.go('#/adhkar/' + (t.getAttribute('data-part') === 'e' ? 'e' : 'm'));
     else if (kind === 'counter') App.go('#/counter/' + id);
@@ -597,7 +596,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '116';
+var APP_VER = '117';
 function yawmiHardRefresh() {
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
