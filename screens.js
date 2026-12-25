@@ -169,49 +169,150 @@ App.actions['dua-prev'] = function () { state.duaOff--; App.render(); };
 App.actions['dua-today'] = function () { state.duaOff = 0; App.render(); };
 
 /* ---------------- surah list ---------------- */
-App.screens.surahs = function () {
-  var html = bar('اختار سورة', 'قصار السور — جزء عمّ');
-  html += '<div class="list">';
-  C.surahs.forEach(function (s) {
-    html += '<button class="srow" data-act="open-surah" data-n="' + s.n + '">' +
-      '<span class="num">' + ar(s.n) + '</span>' +
-      '<span class="nm">سورة ' + esc(s.name) + '</span>' +
-      '<span class="ct">' + ar(s.ayahs.length) + ' آية</span></button>';
+/* ---------------- فهرس صفحات الآيات (quran/apages.js) ---------------- */
+var QCH2 = 10, QMEM2 = {};
+function qchunk2(page) { return Math.ceil(page / QCH2); }
+function qload2(page) {
+  var c = qchunk2(page);
+  if (window.QP && window.QP[c]) { QMEM2[c] = window.QP[c]; return Promise.resolve(window.QP[c]); }
+  if (QMEM2[c]) return Promise.resolve(QMEM2[c]);
+  return new Promise(function (res, rej) {
+    var sc = document.createElement('script');
+    sc.src = 'quran/p' + ('00' + c).slice(-3) + '.js';
+    sc.onload = function () { var d = window.QP && window.QP[c]; if (d) { QMEM2[c] = d; res(d); } else { rej(new Error('empty')); } };
+    sc.onerror = function () { rej(new Error('net')); };
+    document.head.appendChild(sc);
   });
+}
+function qrows2(page) {
+  var c = qchunk2(page), d = QMEM2[c] || (window.QP && window.QP[c]);
+  if (!d) return null;
+  return d[(page - 1) % QCH2] || null;
+}
+/* البسملة بتيجي ملزوقة في أول آية من ١١٠ سور في بيانات المصحف — بنفصلها ونعرضها لوحدها فوق */
+function splitBism(tx) {
+  var t = String(tx || '').replace(/^\uFEFF/, '');
+  var D = /[\u064B-\u0652\u0670\u0653-\u0655\u06D6-\u06ED\u200f\u0640]/;
+  var plain = '', map = [], i;
+  for (i = 0; i < t.length; i++) { if (!D.test(t.charAt(i))) { plain += t.charAt(i); map.push(i); } }
+  var p2 = plain.replace(/\u0671/g, '\u0627');
+  if (p2.indexOf('\u0628\u0633\u0645') !== 0) return ['', t];
+  var e = p2.indexOf('\u0627\u0644\u0631\u062d\u064a\u0645');
+  if (e === -1) return ['', t];
+  var cut = map[e + 6] + 1;
+  var b = t.slice(0, cut).trim();
+  var rest = t.slice(cut).replace(/^[\u064B-\u0652\u0670\u0653-\u0655\u06D6-\u06ED\u200f\u0640\s]*/, '');
+  return [b, rest];
+}
+function apageOf(n, a) {
+  var r = (window.QAP || {})[n] || [], k = 0;
+  for (var i = 0; i < r.length; i++) { k += r[i][1]; if (a <= k) return r[i][0]; }
+  return (window.QIDX || {})[n] || 1;
+}
+function ayahText(n, a) {
+  var rows = qrows2(apageOf(n, a));
+  if (!rows) return null;
+  for (var i = 0; i < rows.length; i++) { if (+rows[i][0] === n && +rows[i][1] === a) return rows[i][2]; }
+  return null;
+}
+function tafsirOf(n, a) {
+  var i;
+  for (i = 0; i < C.ayahs.length; i++) { if (C.ayahs[i].s === n && C.ayahs[i].a === a && C.ayahs[i].f) return C.ayahs[i].f; }
+  var s = C.surahs.filter(function (x) { return x.n === n; })[0];
+  if (s) { for (i = 0; i < s.ayahs.length; i++) { if (s.ayahs[i].a === a && s.ayahs[i].f) return s.ayahs[i].f; } }
+  return '';
+}
+
+/* ---------------- surahs list (كل السور) ---------------- */
+App.screens.surahs = function () {
+  var QS = window.QS || {}, count = 0, i;
+  for (i = 1; i <= 114; i++) if (QS[i]) count++;
+  var html = bar('اختار سورة', ar(count) + ' سورة · مصحف المدينة');
+  html += '<div class="list">';
+  for (i = 1; i <= 114; i++) {
+    var m = QS[i];
+    if (!m) continue;
+    html += '<button class="srow" data-act="open-surah" data-n="' + i + '">' +
+      '<span class="num">' + ar(i) + '</span>' +
+      '<span class="nm">سورة ' + esc(m.n) + '</span>' +
+      '<span class="ct">' + ar(m.c) + ' آية</span></button>';
+  }
   html += '</div>';
-  html += '<p class="note">الآيات والتفسير محفوظين جوه التطبيق، فبتشتغل من غير نت.</p>';
+  html += '<p class="note">نص المصحف كامل محفوظ جوه التطبيق، فكل السور بتشتغل من غير نت. التفسير بيتعرض للآيات اللي عندنا تفسيرها محفوظ، ولو مش محفوظ بنقولها بصراحة بدل ما نخترع.</p>';
   return html;
 };
-App.actions['open-surah'] = function (t) { state.surah = +t.getAttribute('data-n'); state.pos = 0; App.go('#/surah/' + state.surah); };
+App.actions['open-surah'] = function (t) {
+  state.surah = +t.getAttribute('data-n');
+  state.pos = 1;
+  App.go('#/surah/' + state.surah);
+};
 
-/* ---------------- surah reader ---------------- */
+/* ---------------- surah reader: سورة ← آية + تفسير ---------------- */
 App.screens.surah = function (arg) {
-  var n = +arg || state.surah || 78;
-  var s = C.surahs.filter(function (x) { return x.n === n; })[0];
-  if (!s) { App.go('#/surahs'); return ''; }
+  var QS = window.QS || {};
+  var n = +arg || state.surah || 1;
+  var m = QS[n];
+  if (!m) { App.go('#/surahs'); return ''; }
   state.surah = n;
-  if (state.pos >= s.ayahs.length) state.pos = 0;
-  var a = s.ayahs[state.pos];
-  var html = bar('سورة ' + s.name, ar(s.ayahs.length) + ' آية · جزء عمّ');
+  var total = m.c;
+  var a = (state.pos >= 1 && state.pos <= total) ? state.pos : 1;
+  state.pos = a;
+
+  var html = bar('سورة ' + m.n, ar(total) + ' آية · ' + m.t);
+  var tx = ayahText(n, a);
+  if (tx == null) {
+    if (!App.surahErr) {
+      qload2(apageOf(n, a)).then(function () { App.surahErr = false; App.render(); }, function () { App.surahErr = true; App.render(); });
+    }
+    html += '<div class="card pad center"><div class="hint">' +
+      (App.surahErr ? 'الصفحة محتاجة نت أول مرة عشان تتنزّل، وبعد كده بتتخزن وتشتغل من غير نت.' : 'بيتحمّل…') + '</div>' +
+      (App.surahErr ? '<div class="btns"><button class="btn" data-act="surah-retry">جرّب تاني</button></div>' : '') + '</div>';
+    return html;
+  }
+  App.surahErr = false;
+
+  var f = tafsirOf(n, a);
+  var sp = (a === 1 && n !== 1 && n !== 9 && n !== 95 && n !== 97) ? splitBism(tx) : ['', tx];
+  if (sp[0]) html += '<div class="qbism">' + esc(sp[0]) + '</div>';
   html += '<div class="card text-card">' +
-    '<div class="kicker"><span>الآية ' + a.a + '</span><span>' + ar(state.pos + 1) + ' من ' + ar(s.ayahs.length) + '</span></div>' +
-    '<p class="verse">' + esc(a.t) + '</p>' +
-    '<div class="tafsir"><span class="lab">التفسير الميسر</span>' + esc(a.f) + '</div>' +
-    srcLine('سورة ' + s.name + ' — الآية ' + a.a) +
+    '<div class="kicker"><span>الآية ' + ar(a) + '</span><span>' + ar(a) + ' من ' + ar(total) + '</span></div>' +
+    '<p class="verse">' + esc(sp[1]) + '</p>' +
+    (f ? '<div class="tafsir"><span class="lab">التفسير الميسر</span>' + esc(f) + '</div>'
+       : '<div class="tafsir tafmiss"><span class="lab">التفسير الميسر</span>مفيش تفسير محفوظ للآية دي جوه التطبيق، ومنخترعش تفسير من عندنا.</div>') +
+    srcLine('سورة ' + m.n + ' — الآية ' + ar(a)) +
     '</div>';
+
   html += '<div class="pager">' +
-    '<button class="btn ghost" data-act="surah-prev"' + (state.pos === 0 ? ' disabled style="opacity:.4"' : '') + '>السابقة</button>' +
-    '<span class="count">' + ar(state.pos + 1) + ' من ' + ar(s.ayahs.length) + '</span>' +
-    '<button class="btn primary" data-act="surah-next"' + (state.pos === s.ayahs.length - 1 ? ' disabled style="opacity:.4"' : '') + '>التالية</button>' +
+    '<button class="btn ghost" data-act="surah-prev"' + (a <= 1 ? ' disabled style="opacity:.4"' : '') + '>السابقة</button>' +
+    '<span class="count">' + ar(a) + ' من ' + ar(total) + '</span>' +
+    '<button class="btn primary" data-act="surah-next"' + (a >= total ? ' disabled style="opacity:.4"' : '') + '>التالية</button>' +
     '</div>';
+
+  html += '<div class="sh"><h2>اختار آية</h2><span class="s">' + ar(total) + ' آية</span></div>';
+  html += '<div class="aygrid" id="aygrid">';
+  for (var k = 1; k <= total; k++) {
+    html += '<button class="aychip' + (k === a ? ' on' : '') + '"' + (k === a ? ' id="aycur"' : '') + ' data-act="surah-goto" data-a="' + k + '">' + ar(k) + '</button>';
+  }
+  html += '</div>';
+
   html += '<div class="btns"><button class="btn block" data-act="go" data-to="#/surahs">سورة تانية</button></div>';
+  html += '<p class="note">نص المصحف: رواية حفص عن عاصم (طبعة quran-uthmani). التفسير: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.</p>';
+
+  setTimeout(function () {
+    var g = document.getElementById('aygrid'), c = document.getElementById('aycur');
+    if (!g || !c) return;
+    var gr = g.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    g.scrollTop = Math.max(0, g.scrollTop + (cr.top - gr.top) - (g.clientHeight / 2 - cr.height / 2));
+  }, 0);
   return html;
 };
 App.actions['surah-next'] = function () {
-  var s = C.surahs.filter(function (x) { return x.n === state.surah; })[0];
-  if (s && state.pos < s.ayahs.length - 1) { state.pos++; App.render(); }
+  var m = (window.QS || {})[state.surah];
+  if (m && state.pos < m.c) { state.pos++; App.render(); }
 };
-App.actions['surah-prev'] = function () { if (state.pos > 0) { state.pos--; App.render(); } };
+App.actions['surah-prev'] = function () { if (state.pos > 1) { state.pos--; App.render(); } };
+App.actions['surah-goto'] = function (t) { state.pos = +t.getAttribute('data-a') || 1; App.render(); };
+App.actions['surah-retry'] = function () { App.surahErr = false; App.render(); };
 
 /* ---------------- istighfar counter ---------------- */
 App.screens.counter = function (arg) {
