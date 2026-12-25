@@ -438,16 +438,49 @@ function renderKeep(sel) {
   window.scrollTo(0, y);
   if (sel) { var el = document.querySelector(sel); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }
 }
+/* أي إعادة رسم بتمسح اللي المستخدم بيكتبه في الخانات، فبنشيل نسخة منه قبل الرسم ونرجّعها بعده.
+   الخانات المعلّمة data-draft (زي فورم المصاريف) بتتحفظ دايمًا، وأي خانة عليها المؤشر بتتحفظ كمان. */
+function grabDrafts() {
+  var host = document.getElementById('app');
+  if (!host) return null;
+  var els = host.querySelectorAll('input,textarea'), a = document.activeElement, d = null;
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i], t = (el.type || '').toLowerCase();
+    if (!el.id || t === 'checkbox' || t === 'radio' || t === 'file' || t === 'button' || t === 'submit') continue;
+    if (!el.getAttribute('data-draft') && el !== a) continue;
+    if (!d) d = { v: {}, f: null, s: null, e: null, y: window.scrollY || document.documentElement.scrollTop || 0 };
+    d.v[el.id] = el.value;
+    if (el === a) { d.f = el.id; try { d.s = el.selectionStart; d.e = el.selectionEnd; } catch (err) {} }
+  }
+  return d;
+}
+function putDrafts(d) {
+  if (!d) return;
+  for (var id in d.v) {
+    var el = document.getElementById(id);
+    if (el && 'value' in el) el.value = d.v[id];
+  }
+  if (d.f) {
+    var f = document.getElementById(d.f);
+    if (f) {
+      try { f.focus({ preventScroll: true }); } catch (err) { try { f.focus(); } catch (e2) {} }
+      try { if (d.s !== null && f.setSelectionRange) f.setSelectionRange(d.s, d.e); } catch (err3) {}
+    }
+  }
+  if (typeof App.afterDrafts === 'function') { try { App.afterDrafts(); } catch (err4) {} }
+}
 function render(keepScroll) {
   var r = route();
   var screen = r.name === 'home' ? null : App.screens[r.name];
   var host = document.getElementById('app');
+  var drafts = grabDrafts();
   host.innerHTML = screen ? screen(r.arg, r.arg2) : homeHTML();
   var isRoot = r.name === 'home' || ROOTS[r.name];
   if (isRoot) host.innerHTML += tabbar(r.name);
   document.body.classList.toggle('with-bar', !!isRoot);
-  if (!keepScroll) window.scrollTo(0, 0);
+  if (!keepScroll) window.scrollTo(0, drafts ? drafts.y : 0);
   if (deferred) { var b = document.getElementById('installBtn'); if (b) b.hidden = false; }
+  putDrafts(drafts);
 }
 App.renderKeep = renderKeep;
 App.render = render;
@@ -583,7 +616,11 @@ function promptInstall() {
 }
 window.addEventListener('appinstalled', function () { deferred = null; var b = document.getElementById('installBtn'); if (b) b.hidden = true; App.toast('اتضاف على الشاشة الرئيسية'); });
 
-document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) return;
+  renderKeep();
+  if (pendingRefresh && !typingBusy()) yawmiHardRefresh(true);
+});
 var pvEl = document.getElementById('photoView');
 if (pvEl) {
   pvEl.addEventListener('click', function (e) {
@@ -596,8 +633,20 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '118';
-function yawmiHardRefresh() {
+var APP_VER = '119';
+/* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
+function typingBusy() {
+  var host = document.getElementById('app');
+  if (!host) return false;
+  if (host.querySelector('[data-draft]')) return true;
+  var a = document.activeElement;
+  return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.value);
+}
+var pendingRefresh = false;
+App.typingBusy = typingBusy;
+App.yawmiHardRefresh = yawmiHardRefresh;
+function yawmiHardRefresh(force) {
+  if (!force && typingBusy()) { pendingRefresh = true; return; }
   try {
     if (sessionStorage.getItem('yawmi-refresh') === '1') return;
     sessionStorage.setItem('yawmi-refresh', '1');
