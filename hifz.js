@@ -261,10 +261,12 @@ function surahList(hasPlan) {
       '<span class="hn">' + ayahNum(t2) + '</span>' +
       (cur ? '<span class="hftag">خطة حالية</span>' : '') +
       '<span class="v">' + ar(m2) + ' من ' + ar(t2) + '</span></div>' +
+      (m2 ? '<div class="btns"><button class="btn primary block" data-act="hf-review" data-s="' + n + '">راجعها النهارده</button></div>' : '') +
       '<div class="btns two" style="margin-top:10px">' +
       '<button class="btn" data-act="hf-edit" data-s="' + n + '">تعديل</button>' +
       '<button class="btn danger" data-act="hf-del" data-s="' + n + '">حذف</button></div></div>';
   });
+  html += '<p class="note">«راجعها النهارده» بتنزّل السورة في مراجعة النهارده على طول، من غير ما تستنى ميعادها.</p>';
   html += hasPlan
     ? '<p class="note">التعديل بيغيّر السورة أو عدد الآيات، والحذف بيسأل الأول. عايز تضيف سورة تانية؟ غيّر السورة في «الخطة» تحت.</p>'
     : '<p class="note">دي السور اللي عندك في الحفظ. تقدر تعدّلها أو تشيلها من هنا، وبعدين تبدأ خطة جديدة من فوق.</p>';
@@ -444,6 +446,21 @@ App.actions['hf-editsave'] = function (el) {
   var n = sel ? +sel.value : 0;
   if (!n) { App.toast('اختار سورة الأول'); return; }
   editPlan(oldS, n, targetPer());
+};
+/* مراجعة يدوية: المستخدم حاسس إنه نسي السورة، فبينزّلها مراجعة النهارده بدل ما يستنى الميعاد */
+App.actions['hf-review'] = function (el) {
+  var n = +el.getAttribute('data-s') || 0;
+  if (!n) return;
+  var t = tk(), moved = 0, already = 0;
+  S().units.forEach(function (u) {
+    if (u.s !== n || !(u.stage > 0)) return;
+    if (u.due && u.due <= t) { already++; return; }
+    u.due = t; moved++;
+  });
+  if (!moved && !already) { App.toast('مفيش حاجة محفوظة في ' + smeta(n).name + ' لسه'); return; }
+  App.save();
+  App.renderKeep();
+  App.toast(moved ? 'سورة ' + smeta(n).name + ' دخلت مراجعة النهارده' : 'سورة ' + smeta(n).name + ' مراجعة النهارده أصلاً');
 };
 App.actions['hf-del'] = function (el) {
   var n = +el.getAttribute('data-s') || 0;
