@@ -305,7 +305,7 @@ function bar(title, sub, opts) {
   opts = opts || {};
   var right = opts.chip || '';
   var left = opts.back ? '<button class="back" data-act="back" aria-label="رجوع">›</button>' : '';
-  var meBtn = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""><i class="dot" aria-hidden="true"></i></button>';
+  var meBtn = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="sheikh-avatar-512-11510be5.jpg" alt=""><i class="dot" aria-hidden="true"></i></button>';
   var meName = '<span class="madeby">الشيخ عاشور رحمة الله عليه</span>';
   var me = meBtn + meName;
   var cal = '<svg class="cal" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>';
@@ -472,7 +472,7 @@ function topbar(opts) {
   var gear = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.2l1.2 2.3 2.6-.6.7 2.6 2.6.7-.6 2.6 2.3 1.2-2.3 1.2.6 2.6-2.6.7-.7 2.6-2.6-.6L12 20.8l-1.2-2.3-2.6.6-.7-2.6-2.6-.7.6-2.6L3.2 12l2.3-1.2-.6-2.6 2.6-.7.7-2.6 2.6.6z"/></svg>';
   return '<div class="topbar">' +
     '<div class="tb-top">' +
-      '<div class="tb-id"><button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""></button>' +
+      '<div class="tb-id"><button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="sheikh-avatar-512-11510be5.jpg" alt=""></button>' +
       '<span class="madeby">الشيخ عاشور رحمة الله عليه</span></div>' +
       (opts.noSettings ? '' : '<button class="tb-set" data-act="go" data-to="#/settings">' + gear + 'إعدادات</button>') +
     '</div>' +
@@ -768,7 +768,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '168';
+var APP_VER = '169';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
