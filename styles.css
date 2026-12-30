@@ -1067,3 +1067,14 @@ body.with-bar #app{padding-bottom:84px}
 .credit{margin-top:0;margin-bottom:6px}
 .sh.sec .sech{min-height:48px}
 body.with-bar #app{padding-bottom:90px}
+/* ===== v188: سما أوسع للنص + المشهد كامل بمايته + الورق تحت ===== */
+.hd-wrap{height:clamp(206px,64vw,300px);background-color:#2b7d5e;
+  background-image:url(home-header-bg.webp);background-size:100% auto;
+  background-position:center bottom;background-repeat:no-repeat;
+  -webkit-mask-image:linear-gradient(#000 95%,transparent 100%);
+  mask-image:linear-gradient(#000 95%,transparent 100%);padding-top:14px}
+.today.photo .today-bg{width:30%}
+.today.photo .today-in{width:70%;gap:8px;padding:14px 8px}
+.today.photo .v{font-size:17px}
+body.art::after{background-size:140px,140px,100% 100%;
+  background-position:left -20px bottom 66px,right -20px bottom 66px,top center}
