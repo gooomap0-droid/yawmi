@@ -705,3 +705,14 @@ body.with-bar #app{padding-bottom:86px}
 .hero.has-photo .hero-tx{position:relative;z-index:1}
 .hero.has-photo .hero-leaf{display:none}
 @media (min-width:720px){.hero.has-photo{aspect-ratio:3.2/1;border-radius:24px}}
+
+/* ===== spec pass v156: أحجام ومقاسات الديزاين ===== */
+.tools{grid-template-columns:repeat(2,1fr);gap:14px}
+.card{border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow)}
+.card+.card{margin-top:14px}
+.sh h2{font-size:20px;font-weight:700}
+.sh{margin:var(--section-gap) 2px 12px}
+.tcard{border-radius:var(--radius-lg);padding:18px 16px;min-height:110px;gap:10px}
+.tcard .tc-n{font-size:17px}
+@media (max-width:360px){.tcard{padding:16px 14px;min-height:104px}.tcard .tc-n{font-size:16px}}
+.btn{border-radius:14px;min-height:46px}
