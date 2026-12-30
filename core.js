@@ -333,7 +333,8 @@ function bar(title, sub, opts) {
     '<img class="dua-leaf" src="dua-leaf.png" alt="" decoding="async">' +
     '<h2>صدقة جارية على روح خالي الشيخ عاشور</h2>' +
     '<p>اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</p></div>' : '';
-  return '<div class="bar' + (opts.me ? ' idbar' : '') + '">' + (opts.back ? left : '') + head + right + dedication + '</div>';
+  if (opts.me) return '<div class="bar idbar"><div class="hd-wrap">' + head + right + '</div>' + dedication + '</div>';
+  return '<div class="bar">' + (opts.back ? left : '') + head + right + dedication + '</div>';
 }
 
 function secBlock(sec, title, withEdit) {
@@ -439,9 +440,7 @@ function homeHTML() {
       '<span class="rmh-t">رمضان ١٤٤٨</span>' +
       '<span class="rmh-s">' + (rn >= 1 && rn <= 30 ? 'اليوم ' + ar(rn) + ' من رمضان' : 'الإمساكية وعدّاد الأيام والختمة') + '</span></button>';
   }
-  html += secBlock('d', 'مهام يومية', true);
-  html += secBlock('w', 'مهام أسبوعية', false);
-  html += secBlock('m', 'مهام شهرية', false);
+  html += '<div class="card tasks">' + secBlock('d', 'مهام يومية', true) + secBlock('w', 'مهام أسبوعية', false) + secBlock('m', 'مهام شهرية', false) + '</div>';
   html += '<div class="credit"><i class="rule"></i>' +
     '<span class="cr-tx">الإصدار ' + ar(+APP_VER) + ' · <span class="cr-by">made by ARTS</span></span>' +
     '<i class="rule"></i></div>';
@@ -782,7 +781,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '170';
+var APP_VER = '171';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
