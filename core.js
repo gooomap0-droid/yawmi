@@ -244,21 +244,24 @@ App.toast = function (msg) {
   clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 1800);
 };
 
+function fitLine(el, avail) {
+  if (!el || !avail) return;
+  el.style.fontSize = '100px';
+  var natural = el.scrollWidth;
+  if (!natural) return;
+  var fs = Math.floor((avail * 100 / natural) * 100) / 100;
+  if (!(fs > 4)) fs = 4;
+  el.style.fontSize = fs + 'px';
+}
 function fitBannerNote() {
   var note = document.querySelector('.banner-note');
   if (!note) return;
   var avail = note.clientWidth;
   if (!avail) return;
-  var lines = note.children;
-  for (var i = 0; i < lines.length; i++) {
-    var el = lines[i];
-    el.style.fontSize = '100px';
-    var natural = el.scrollWidth;
-    if (!natural) continue;
-    var fs = Math.floor((avail * 100 / natural) * 100) / 100;
-    if (!(fs > 4)) fs = 4;
-    el.style.fontSize = fs + 'px';
-  }
+  fitLine(note.querySelector('.primary'), avail);
+  var sec = note.querySelector('.secondary');
+  var row = note.querySelector('.secrow');
+  if (sec && row) fitLine(sec, Math.max(60, row.clientWidth - 16 - 16));
 }
 window.addEventListener('resize', function () { setTimeout(fitBannerNote, 0); });
 
@@ -276,12 +279,14 @@ function bar(title, sub, opts) {
   var right = opts.chip || '';
   var left = opts.back ? '<button class="back" data-act="back" aria-label="رجوع">›</button>' : '';
   var me = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""></button><span class="madeby">made by ARTS</span>';
+  var cal = '<svg class="cal" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>';
   var head = opts.me
     ? '<div class="grow idhead"><div class="idrow">' + me + '</div>' +
-      '<div class="subrow"><h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>'
+      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
-  if (opts.me) setTimeout(fitBannerNote, 0);
-  var dedication = opts.me ? '<div class="banner-note"><span class="primary">صدقة جارية على روح خالي الشيخ عاشور</span><span class="secondary">اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</span></div>' : '';
+  if (opts.me) { setTimeout(fitBannerNote, 0); setTimeout(fitBannerNote, 160); }
+  var dedication = opts.me ? '<div class="banner-note"><span class="primary">صدقة جارية على روح خالي الشيخ عاشور</span>' +
+    '<span class="secrow"><i class="rule"></i><span class="secondary">اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</span><i class="rule"></i></span></div>' : '';
   return '<div class="bar' + (opts.me ? ' idbar' : '') + '">' + (opts.back ? left : '') + head + right + dedication + '</div>';
 }
 
@@ -290,13 +295,19 @@ function secBlock(sec, title, withEdit) {
   var open = !!App.editing || !!App.state.open[sec];
   var n = 0;
   list.forEach(function (h) { if (done[h.id]) n++; });
+  var ICON = {
+    d: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M8.2 12.2l2.6 2.6 5-5.2"/></svg>',
+    w: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>',
+    m: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"/></svg>'
+  };
   var html = '<div class="sh sec">' +
     '<button class="sech" data-act="sec" data-sec="' + sec + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    '<span class="secic">' + (ICON[sec] || '') + '</span>' +
     '<h2>' + esc(title) + '</h2>' +
-    '<svg class="car' + (open ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-    '<span class="cnt">' + ar(n) + ' من ' + ar(list.length) + '</span>' +
+    '<span class="cnt">من ' + ar(list.length) + '</span>' +
+    (withEdit ? '<span class="editp" role="button" tabindex="0" data-act="edit">' + (App.editing ? 'تم' : 'تعديل') + '</span>' : '') +
+    '<svg class="car' + (open ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
     '</button>' +
-    (withEdit ? '<button class="btn ghost editb" data-act="edit">' + (App.editing ? 'تم' : 'تعديل') + '</button>' : '') +
     '</div>';
   if (!open) return html;
   html += '<div class="list">';
@@ -341,10 +352,32 @@ function homeHTML() {
   var max = App.total(), done = App.ptsOf(tk);
   var st = App.streak();
   var html = bar('يومي', DAYS[(today.getDay() + 1) % 7] + ' ' + shortDate(today),
-    { me: true, chip: '<div class="chip">ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</div>' });
+    { me: true, chip: '<div class="chip"><span class="cic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.3 3.6 5.2 3.6 8.4s-1.2 6.1-3.6 8.4c-2.4-2.3-3.6-5.2-3.6-8.4S9.6 5.9 12 3.6z"/></svg></span>ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</div>' });
 
   var C = 2 * Math.PI * 54, pct = max ? Math.min(1, done / max) : 0;
   html += '<div class="card today">' +
+    '<svg class="sky" viewBox="0 0 260 100" aria-hidden="true" preserveAspectRatio="xMinYMax meet">' +
+    '<g class="mosque">' +
+    '<rect x="0" y="80" width="260" height="20" rx="5"/>' +
+    '<rect x="30" y="52" width="26" height="30" rx="4"/>' +
+    '<path d="M30 54c0-7 6-10 13-16 7 6 13 9 13 16z"/>' +
+    '<rect x="66" y="40" width="10" height="42" rx="3"/>' +
+    '<path d="M66 42l5-8 5 8z"/>' +
+    '<rect x="94" y="34" width="48" height="48" rx="6"/>' +
+    '<path d="M94 36c0-11 11-15 24-26 13 11 24 15 24 26z"/>' +
+    '<rect x="152" y="50" width="10" height="32" rx="3"/>' +
+    '<path d="M152 52l5-8 5 8z"/>' +
+    '<rect x="174" y="60" width="34" height="22" rx="4"/>' +
+    '<path d="M174 62c0-8 7-11 17-16 10 5 17 8 17 16z"/>' +
+    '<rect x="218" y="44" width="9" height="38" rx="3"/>' +
+    '<path d="M218 46l4.5-7 4.5 7z"/>' +
+    '</g>' +
+    '<g class="birds">' +
+    '<path d="M118 28c4-4 8-4 11 0 3-4 7-4 11 0"/>' +
+    '<path d="M156 18c3-3 6-3 9 0 3-3 6-3 9 0"/>' +
+    '<path d="M190 30c3-3 6-3 8 0 2-3 5-3 8 0"/>' +
+    '</g>' +
+    '</svg>' +
     '<div class="ring"><svg viewBox="0 0 124 124" aria-hidden="true">' +
     '<circle class="track" cx="62" cy="62" r="54"></circle>' +
     '<circle class="bar" cx="62" cy="62" r="54" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '"></circle>' +
@@ -361,8 +394,10 @@ function homeHTML() {
   html += secBlock('d', 'مهام يومية', true);
   html += secBlock('w', 'مهام أسبوعية', false);
   html += secBlock('m', 'مهام شهرية', false);
-  html += '<p class="credit">made by ARTS · الإصدار ' + ar(+APP_VER) + '</p>';
-  return html;
+  html += '<div class="credit"><i class="rule"></i>' +
+    '<span class="cr-tx">الإصدار ' + ar(+APP_VER) + ' · <span class="cr-by">made by ARTS</span></span>' +
+    '<i class="rule"></i></div>';
+  return '<div class="homewrap">' + html + '</div>';
 }
 
 App.screens.quran = function () {
@@ -654,7 +689,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '150';
+var APP_VER = '152';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
