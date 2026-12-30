@@ -74,6 +74,28 @@ function imsakiya(date) {
   ];
 }
 
+/* كل سطر بيتقاس على عرض الكارت بالظبط: قياس على ١٠٠ بكسل وبعدها نسبة وتناسب */
+function fitGreet() {
+  var g = document.querySelector('.rmgreet');
+  if (!g) return;
+  var tx = g.querySelector('.rmg-tx');
+  if (!tx) return;
+  var avail = tx.clientWidth;
+  if (!avail) return;
+  var lines = tx.children;
+  for (var i = 0; i < lines.length; i++) {
+    var el = lines[i];
+    el.style.fontSize = '100px';
+    var natural = el.scrollWidth;
+    if (!natural) continue;
+    var fs = Math.floor((avail * 100 / natural) * 100) / 100;
+    if (!(fs > 4)) fs = 4;
+    el.style.fontSize = fs + 'px';
+  }
+}
+App.fitRamadanGreet = fitGreet;
+window.addEventListener('resize', function () { setTimeout(fitGreet, 0); });
+
 App.screens.ramadan = function () {
   var now = new Date();
   var n = daysTo(START);
@@ -174,6 +196,7 @@ App.screens.ramadan = function () {
       '<div class="adhref">' + esc(d.src) + '</div></div>';
   });
   html += '<p class="note">مفيش دعاء ثابت عن النبي ﷺ لختم القرآن، فمحطّيتوش. والنصوص كلها منقولة من مصادرها زي ما هي.</p>';
+  setTimeout(fitGreet, 0);
   return html;
 };
 
