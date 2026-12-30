@@ -1047,3 +1047,13 @@ body.art::after{background-image:url(dua-leaf.png),url(dua-leaf.png),linear-grad
 body.with-bar #app{padding-bottom:96px}
 .credit{margin-bottom:2px}
 .pbar{margin:0 16px 10px}
+/* ===== v185: الصفحة تدخل في الشاشة والفوتر فوق الشريط ===== */
+.hd-wrap{height:clamp(190px,56vw,280px)}
+.sh.sec .sech{min-height:52px;padding-top:8px;padding-bottom:8px}
+.pbar{margin:0 16px 6px}
+.dua{margin:8px 0 8px}
+.today.photo .today-in{min-height:168px}
+.card.tasks{margin-bottom:8px}
+.credit{margin-top:10px;margin-bottom:0}
+body.with-bar #app{padding-bottom:78px}
+.homewrap{min-height:auto}
