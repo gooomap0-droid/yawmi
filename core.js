@@ -463,14 +463,14 @@ function topbar(opts) {
       '<span class="madeby">الشيخ عاشور رحمة الله عليه</span></div>' +
       (opts.noSettings ? '' : '<button class="tb-set" data-act="go" data-to="#/settings">' + gear + 'إعدادات</button>') +
     '</div>' +
-    '<div class="tb-mark"><span class="wm-cal">' + cal + '</span><span class="wm"><b>يومي</b><i>Yawmi</i></span></div>' +
+    '<div class="tb-mark"><span class="wm-cal">' + cal + '</span><span class="wm"><b>يومي</b></span></div>' +
     '</div>';
 }
 App.topbar = topbar;
 function hero(title, sub, art, photo) {
   var cls = 'hero' + (photo ? ' has-photo' : '');
-  var st = photo ? ' style="background-image:url(./' + photo + ')"' : '';
-  return '<div class="' + cls + '"' + st + '>' +
+  var img = photo ? '<img class="hero-img" src="./' + photo + '-800.webp" srcset="./' + photo + '-800.webp 800w, ./' + photo + '.webp 1600w" sizes="(max-width:430px) 92vw, 560px" alt="" decoding="async">' : '';
+  return '<div class="' + cls + '">' + img +
     (photo ? '' : '<svg class="hero-leaf" viewBox="0 0 120 120" aria-hidden="true"><path d="M8 96c0-40 26-66 66-70-4 40-26 66-66 70z" fill="currentColor" opacity=".22"/><path d="M14 92c18-18 34-30 54-38" stroke="currentColor" stroke-width="2" opacity=".3" fill="none"/></svg>') +
     '<div class="hero-tx"><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' +
     (photo ? '' : '<div class="hero-art" aria-hidden="true">' + (ART[art] || '') + '</div>') +
@@ -506,7 +506,7 @@ App.screens.tools = function () {
     tasbih: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="16.6" cy="7.4" r="1.7"/><circle cx="18.4" cy="12" r="1.7"/><circle cx="16.6" cy="16.6" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/><circle cx="7.4" cy="16.6" r="1.7"/><circle cx="5.6" cy="12" r="1.7"/><circle cx="7.4" cy="7.4" r="1.7"/><circle cx="12" cy="21.4" r="1.7"/></svg>'
   };
   var html = topbar();
-  html += hero('أدوات', 'كل حاجة في مكانها', 'tools', 'ban-tools.webp');
+  html += hero('أدوات', '', 'tools', 'ban-tools');
   html += '<div class="tools">' + [
     ['#/timer', 'مؤقت التركيز', 'timer'], ['#/cards', 'فلاش كاردز', 'cards'], ['#/money', 'المصروفات', 'money'],
     ['#/khatma', 'خطة الختمة', 'khatma'], ['#/hifz', 'حفظ القرآن', 'hifz'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/holidays', 'الإجازات الرسمية', 'calendar']
@@ -754,7 +754,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '156';
+var APP_VER = '157';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
