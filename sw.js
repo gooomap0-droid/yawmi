@@ -1,5 +1,5 @@
 /* يومي — offline shell + network-first for the app files */
-var CACHE = 'yawmi-v122';
+var CACHE = 'yawmi-v123';
 
 /* الملفات الأساسية: الصفحة، الستايل، السكربتات، الأيقونات، الخط */
 var SHELL = [
@@ -10,6 +10,7 @@ var SHELL = [
   './core.js',
   './screens.js',
   './deck.js',
+  './deck-work.js',
   './features.js',
   './content.js',
   './duas.js',
