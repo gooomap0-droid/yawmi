@@ -873,3 +873,31 @@ body.with-bar #app{padding-bottom:120px}
   .today.photo .v{font-size:21px}
   .card.tasks .sech{min-height:58px;padding:12px 13px}
 }
+/* ===== v172: شيل التدرّج من البانرات — النص على لوحة غامقة صلبة جانب الصورة ===== */
+.hd-wrap{background:url(ban-home-800.webp) center/cover no-repeat;padding:14px 16px 18px}
+.hd-row{flex-wrap:nowrap}
+.hd-stack{background:#064E32;border-radius:14px;padding:6px 10px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.hd-wrap .madeby{color:#dff3e7;text-shadow:none}
+.hd-wrap h1{color:#fff;text-shadow:none}
+.hd-wrap .sub{color:rgba(255,255,255,.88);text-shadow:none}
+.hd-wrap .cal{color:#bfe8cf}
+/* كارت النقط: صورة نضيفة على جنب ولوحة غامقة صلبة للنص */
+.today.photo .today-scrim{display:none}
+.today.photo .today-bg{inset:auto;left:0;top:0;width:42%;height:100%;object-fit:cover}
+.today.photo .today-in{margin-inline-start:auto;width:58%;background:#064E32;min-height:172px;
+  padding:16px 14px;gap:10px;align-items:center;justify-content:center}
+.today.photo .k{color:rgba(255,255,255,.85)}
+.today.photo .v{color:#fff;font-size:21px;white-space:normal;line-height:1.25}
+.today.photo .ring,.today.photo .ring svg{width:92px;height:92px}
+.today.photo .ring .big{font-size:19px;color:#fff}
+.today.photo .ring .small{font-size:10px;color:rgba(255,255,255,.85)}
+.today.photo .ring .track{stroke:rgba(255,255,255,.22)}
+.today.photo .ring .bar{stroke:#8FF0BC}
+.today.photo .ring .mid{background:none}
+@media (max-width:360px){
+  .hd-wrap{padding:12px 14px 16px}
+  .today.photo .today-in{min-height:158px;padding:14px 12px;width:60%}
+  .today.photo .today-bg{width:40%}
+  .today.photo .v{font-size:19px}
+  .today.photo .ring,.today.photo .ring svg{width:84px;height:84px}
+}
