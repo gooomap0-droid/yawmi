@@ -134,6 +134,8 @@ async function ayahText(s, a1, a2) {
 /* ---------- الشاشة ---------- */
 App.screens.hifz = function () {
   var s = S();
+  /* الورد المفتوح محفوظ لآخر يوم اشتغل فيه، فأي إعادة تحميل ترجّعه زي ما كان */
+  if (!App.hfUnit && s.open && s.open.day === tk() && unitById(s.open.id)) App.hfUnit = s.open.id;
   if (App.hfUnit) return unitScreen(unitById(App.hfUnit));
   if (App.hfEdit) return editScreen(App.hfEdit);
 
@@ -287,6 +289,8 @@ function editScreen(n) {
 /* ---------- شاشة الآيات ---------- */
 function unitScreen(u) {
   if (!u) { App.hfUnit = null; return App.screens.hifz(); }
+  /* الكشف محفوظ، فإعادة التحميل ما ترجّعش زر «وريّني الآيات» تاني */
+  App.hfShown = (S().shown === u.id);
   var html = bar(rangeText(u), (u.stage > 0 ? 'مراجعة · ' + STAGE_NAME[Math.min(u.stage, 5)] : 'ورد الحفظ') + ' · ' + ayahText2(ayahsOf(u)))
     .replace('data-act="back"', 'data-act="hf-back"');
   if (!App.hfShown) {
@@ -372,7 +376,7 @@ function planToast(wards, per, prefix) {
   if (n < per) { App.toast(prefix + ' · آخر ورد ' + ayahText2(n) + '، لأن ده اللي فاضل'); return; }
   App.toast(prefix + ' · ' + ar(wards.length) + ' ورد');
 }
-function leaveUnit() { App.hfUnit = null; App.hfText = null; App.hfShown = false; }
+function leaveUnit() { App.hfUnit = null; App.hfText = null; App.hfShown = false; if (App.state.hifz) { App.state.hifz.shown = null; App.state.hifz.open = null; } }
 function planFor(surah, per) {
   per = clampPer(per);
   if (!smeta(surah).c) { App.toast('مش لاقي السورة دي، جرّب تانية'); return; }
@@ -499,6 +503,7 @@ App.actions['hf-apply'] = function () {
 App.actions['hf-open'] = function (el) {
   App.hfUnit = el.getAttribute('data-id');
   App.hfText = null; App.hfShown = false; App.hfErr = false;
+  S().shown = null; S().open = { id: App.hfUnit, day: tk() };
   App.render();
 };
 App.actions['hf-back'] = function () {
@@ -511,6 +516,8 @@ App.actions['hf-retry'] = function () {
 };
 App.actions['hf-show'] = function () {
   App.hfShown = true;
+  S().shown = App.hfUnit || null;
+  App.save();
   App.render();
 };
 App.actions['hf-ok'] = function (el) {
