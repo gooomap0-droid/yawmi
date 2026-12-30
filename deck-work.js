@@ -54,5 +54,9 @@ window.YAWMI_DECK_WORK = [
 ["sign off","يعتمد بتوقيع","The consultant signed off the inspection.","الاستشاري اعتمد الفحص بتوقيعه.","sign off + [حاجة]"],
 ["follow up","يتابع","Follow up on the NCR with the consultant.","تابع تقرير عدم المطابقة مع الاستشاري.","follow up on + [حاجة]"],
 ["outstanding","لسه معلّق","There are three outstanding NCRs on site.","فيه تلات تقارير عدم مطابقة معلّقة في الموقع.","outstanding (صفة)"],
+["sand cone test","اختبار المخروط الرملي","We did a sand cone test every fifty metres of the subgrade.","عملنا اختبار مخروط رملي كل خمسين متر في طبقة ما تحت الأساس.","carry out / do + a sand cone test"],
+["field density test","اختبار الكثافة الحقلية","The field density test passed at ninety-five percent compaction.","اختبار الكثافة الحقلية عدّى بنسبة دمك ٩٥٪.","field density test (FDT) — بيتقاس بنفس اختبار المخروط الرملي"],
+["proctor test","اختبار بروكتور","The proctor test gives the maximum dry density for the backfill.","اختبار بروكتور بيدي أقصى كثافة جافة للردم.","proctor test = compaction test (بيتعمل في المعمل)"],
+["dry density","الكثافة الجافة","The dry density must not be less than the value in the proctor test.","الكثافة الجافة لازم ما تقلش عن القيمة اللي في اختبار بروكتور.","dry density (اسم) — العكس: wet density"],
 ["work front","واجهة عمل","We have no work front until the columns are cast.","مفيش عندنا واجهة عمل لحد ما الأعمدة تتصب.","work front / access"]
 ];
