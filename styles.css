@@ -1025,3 +1025,11 @@ body.art::after{background-image:url(dua-leaf.png),url(dua-leaf.png),linear-grad
   .today.photo .ring,.today.photo .ring svg{width:84px;height:84px}
   .today.photo .v{font-size:18px}
 }
+/* ===== v183: منع تمدد الهيدر + ترتيب كارت النقط ===== */
+.hd-wrap{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
+.hd-row,.hd-stack{min-width:0}
+.hd-wrap .chip{max-width:42%}
+.today.photo .today-bg{width:26%}
+.today.photo .today-in{width:74%;gap:6px;padding:14px 10px}
+.today.photo .ring,.today.photo .ring svg{width:92px;height:92px}
+.today.photo .v{font-size:19px}
