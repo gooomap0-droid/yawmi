@@ -282,7 +282,7 @@ function bar(title, sub, opts) {
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) setTimeout(fitBannerNote, 0);
   var dedication = opts.me ? '<div class="banner-note"><span class="primary">صدقة جارية على روح خالي الشيخ عاشور</span><span class="secondary">اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</span></div>' : '';
-  return '<div class="bar">' + (opts.back ? left : '') + head + right + dedication + '</div>';
+  return '<div class="bar' + (opts.me ? ' idbar' : '') + '">' + (opts.back ? left : '') + head + right + dedication + '</div>';
 }
 
 function secBlock(sec, title, withEdit) {
@@ -654,7 +654,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '149';
+var APP_VER = '150';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
