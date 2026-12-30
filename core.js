@@ -486,6 +486,7 @@ function hero(title, sub, art, photo) {
     (photo ? '' : '<div class="hero-art" aria-hidden="true">' + (ART[art] || '') + '</div>') +
     '</div>';
 }
+App.bar = bar; App.hero = hero;
 App.hero = hero;
 App.fitHeaderName = fitHeadName;
 
@@ -764,7 +765,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '165';
+var APP_VER = '166';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
