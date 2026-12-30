@@ -971,3 +971,17 @@ body.art::after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none
 .hd-stack{background:transparent;padding:0;box-shadow:none}
 .hd-stack .madeby,.hd-stack h1{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 @media (max-width:340px){.hd-wrap{padding:10px 10px 12px;min-height:168px}}
+/* ===== v180: الهيدر زي الموك — مشهد أطول، نص على السما مباشرة، من غير صندوق ===== */
+.hd-wrap{aspect-ratio:auto;height:clamp(200px,62vw,264px);
+  background:url(home-header-bg.webp) center bottom/cover no-repeat;
+  align-items:flex-start;padding:10px var(--pad) 14px}
+.hd-stack{background:transparent;padding:0;box-shadow:none}
+.hd-stack .madeby,.hd-stack h1{text-shadow:0 1px 3px rgba(0,0,0,.5)}
+/* كارت النقط: حلقة أكبر والنص سطر واحد */
+.today.photo .today-bg{width:26%}
+.today.photo .today-in{width:74%;padding:12px 10px;gap:6px}
+.today.photo .ring,.today.photo .ring svg{width:104px;height:104px}
+.today.photo .v{font-size:19px;white-space:nowrap}
+/* خضرة وورق في أركان الصفحة تحت ورا الشريط */
+body.art::after{background-size:130px,130px,100% 100%;
+  background-position:left -16px bottom 74px,right -16px bottom 74px,top center}
