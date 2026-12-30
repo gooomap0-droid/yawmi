@@ -805,3 +805,6 @@ body.with-bar #app{padding-bottom:120px}
   .today.photo .ring .big{font-size:23px}
   .topbar{gap:14px;padding:8px 0 18px}
 }
+/* v163: قرص غامق خفيف جوه الحلقة عشان الأرقام تبان */
+.today.photo .ring .mid{border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,rgba(4,44,26,.62) 0%,rgba(4,44,26,.44) 54%,rgba(4,44,26,0) 76%)}
