@@ -244,6 +244,24 @@ App.toast = function (msg) {
   clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 1800);
 };
 
+function fitBannerNote() {
+  var note = document.querySelector('.banner-note');
+  if (!note) return;
+  var avail = note.clientWidth;
+  if (!avail) return;
+  var lines = note.children;
+  for (var i = 0; i < lines.length; i++) {
+    var el = lines[i];
+    el.style.fontSize = '100px';
+    var natural = el.scrollWidth;
+    if (!natural) continue;
+    var fs = Math.floor((avail * 100 / natural) * 100) / 100;
+    if (!(fs > 4)) fs = 4;
+    el.style.fontSize = fs + 'px';
+  }
+}
+window.addEventListener('resize', function () { setTimeout(fitBannerNote, 0); });
+
 function route() {
   var h = (location.hash || '#/').replace(/^#/, '');
   if (h === '' || h === '/') return { name: 'home' };
@@ -257,12 +275,14 @@ function bar(title, sub, opts) {
   opts = opts || {};
   var right = opts.chip || '';
   var left = opts.back ? '<button class="back" data-act="back" aria-label="رجوع">›</button>' : '';
-  var me = '<button class="me" data-act="meface" aria-label="صورة ARTS"><img src="arts-face.jpg" alt=""></button><span class="madeby">made by ARTS</span>';
+  var me = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""></button><span class="madeby">made by ARTS</span>';
   var head = opts.me
     ? '<div class="grow idhead"><div class="idrow">' + me + '</div>' +
       '<div class="subrow"><h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
-  return '<div class="bar">' + (opts.back ? left : '') + head + right + '</div>';
+  if (opts.me) setTimeout(fitBannerNote, 0);
+  var dedication = opts.me ? '<div class="banner-note"><span class="primary">صدقة جارية على روح خالي الشيخ عاشور</span><span class="secondary">اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</span></div>' : '';
+  return '<div class="bar">' + (opts.back ? left : '') + head + right + dedication + '</div>';
 }
 
 function secBlock(sec, title, withEdit) {
@@ -634,7 +654,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '148';
+var APP_VER = '149';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
