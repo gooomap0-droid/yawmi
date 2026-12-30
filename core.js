@@ -441,9 +441,6 @@ function homeHTML() {
       '<span class="rmh-s">' + (rn >= 1 && rn <= 30 ? 'اليوم ' + ar(rn) + ' من رمضان' : 'الإمساكية وعدّاد الأيام والختمة') + '</span></button>';
   }
   html += '<div class="card tasks">' + secBlock('d', 'مهام يومية', true) + secBlock('w', 'مهام أسبوعية', false) + secBlock('m', 'مهام شهرية', false) + '</div>';
-  html += '<div class="quick">' + [['#/settings','الإعدادات','settings'],['#/tools','الأدوات','tools'],['#/ramadan','رمضان','ramadan'],['#/quran','القرآن','quran']].map(function (t) {
-    return '<button class="qtile" data-act="go" data-to="' + t[0] + '"><span class="qi" aria-hidden="true">' + NAVICON[t[2]] + '</span><span class="ql">' + t[1] + '</span></button>';
-  }).join('') + '</div>';
   html += '<div class="credit"><i class="rule"></i>' +
     '<span class="cr-tx">الإصدار ' + ar(+APP_VER) + ' · <span class="cr-by">made by ARTS</span></span>' +
     '<i class="rule"></i></div>';
@@ -786,7 +783,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '179';
+var APP_VER = '180';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
