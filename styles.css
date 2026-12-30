@@ -985,48 +985,43 @@ body.art::after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none
 /* خضرة وورق في أركان الصفحة تحت ورا الشريط */
 body.art::after{background-size:130px,130px,100% 100%;
   background-position:left -16px bottom 74px,right -16px bottom 74px,top center}
-/* ===== v181: الرئيسية زي موك 219277 حرف بحرف ===== */
-/* خلفية المشهد على الصفحة كلها */
-body.art::after{background-image:url(home-header-bg.webp),url(dua-leaf.png),url(dua-leaf.png),
-    linear-gradient(180deg,#e8f5eb 0%,#f7fcf8 44%,#eaf6ec 100%);
-  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat;
-  background-size:100% auto,132px,132px,100% 100%;
-  background-position:top center,left -18px bottom 78px,right -18px bottom 78px,top center}
-/* الهيدر: المشهد من الخلفية، والنص على السما مباشرة */
-.hd-wrap{background:none;aspect-ratio:auto;height:calc(100vw * 465 / 845);max-height:300px;min-height:172px;
+/* ===== v182: تثبيت الشكل بعد ما اتكسر في 181 ===== */
+body.art::after{background-image:url(dua-leaf.png),url(dua-leaf.png),linear-gradient(180deg,#e8f5eb 0%,#f7fcf8 44%,#eaf6ec 100%);
+  background-repeat:no-repeat,no-repeat,no-repeat;
+  background-size:120px,120px,100% 100%;
+  background-position:left -16px bottom 80px,right -16px bottom 80px,top center}
+.hd-wrap{background:url(home-header-bg.webp) center bottom/cover no-repeat;aspect-ratio:auto;
+  height:calc(100vw * 465 / 845);max-height:300px;min-height:172px;
   display:flex;align-items:flex-start;padding:12px var(--pad) 10px;border-radius:0}
-.hd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
-.hd-wrap .me{width:52px;height:52px;border:2px solid #8ad6a8;padding:2px;background:#0b5c37;flex:0 0 auto}
+.hd-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.hd-wrap .me{width:50px;height:50px;border:2px solid #8ad6a8;padding:2px;background:#0b5c37;flex:0 0 auto}
 .hd-stack{align-items:center;text-align:center;flex:1 1 auto;background:none;padding:0;box-shadow:none;gap:2px}
 .hd-stack .subrow{justify-content:center;gap:6px;flex-wrap:nowrap}
 .hd-stack .madeby{font-size:11.5px;color:#eafaf0;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .hd-stack h1{font-size:22px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .hd-stack .sub{font-size:11.5px;color:#eafaf0;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .hd-wrap .cal{color:#eafaf0}
-.hd-wrap .chip{background:#fff;border-color:#fff;color:#0a5c33;flex:0 0 auto;
-  padding:8px 11px;font-size:12px;box-shadow:0 2px 8px rgba(4,44,26,.18)}
-/* كارت النقط: مشهد على جنب + لوحة غامقة فيها الرقم بالدهبي و«من» في كبسولة دهبي */
-.today.photo .today-bg{width:38%;left:0;top:0;height:100%;object-fit:cover}
-.today.photo .today-in{width:62%;margin-inline-start:auto;background:#0b4a2c;min-height:176px;
-  padding:16px 14px;gap:0;align-items:center;justify-content:center;flex-direction:row}
-.today.photo .ring{order:0;flex:0 0 auto}
-.today.photo .ring,.today.photo .ring svg{width:104px;height:104px}
+.hd-wrap .chip{background:#fff;border-color:#fff;color:#0a5c33;flex:0 0 auto;padding:7px 10px;font-size:11.5px;box-shadow:0 2px 8px rgba(4,44,26,.18)}
+.today.photo .today-bg{left:0;top:0;width:30%;height:100%;object-fit:cover}
+.today.photo .today-in{width:70%;margin-inline-start:auto;background:#0b4a2c;min-height:176px;
+  padding:14px 12px;gap:8px;flex-direction:row;align-items:center;justify-content:center}
+.today.photo .ring{order:1;flex:0 0 auto}
+.today.photo .ring,.today.photo .ring svg{width:96px;height:96px}
 .today.photo .ring .mid{display:none}
-.today.photo .txt{order:1;align-items:center;text-align:center;gap:4px;display:flex;flex-direction:column}
+.today.photo .txt{order:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px}
 .today.photo .k{color:#d8f0e0;font-size:13px;margin:0}
-.today.photo .v{color:#fff;font-size:21px;font-weight:800;line-height:1.2;white-space:nowrap}
-.today.photo .v b{color:#e9c25e}
-.today .mpill{border:1.5px solid #e9c25e;color:#f0d68a;border-radius:999px;padding:3px 12px;
-  font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap}
-/* شريط تقدم تحت كل صف مهام */
-.sh.sec{position:relative;padding-bottom:6px}
-.pbar{height:6px;border-radius:999px;background:#e6efe8;margin:0 4px 6px;overflow:hidden}
-.pbar i{display:block;height:100%;border-radius:999px;background:#0f9d58}
+.today.photo .v{color:#fff;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap}
+.today.photo .v b{color:#e9c25e;font-weight:800}
+.today .mpill{border:1.5px solid #e9c25e;color:#f0d68a;border-radius:999px;padding:2px 12px;
+  font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
+.pbar{display:block;height:6px;border-radius:999px;background:#e6efe8;margin:0 14px 8px;overflow:hidden}
+.pbar i{display:block;height:6px;border-radius:999px;background:#0f9d58}
+.sh.sec{padding-bottom:2px}
 @media (max-width:340px){
-  .hd-wrap .me{width:46px;height:46px}
+  .hd-wrap .me{width:44px;height:44px}
   .hd-stack h1{font-size:20px}
   .hd-stack .madeby,.hd-stack .sub{font-size:10.5px}
-  .hd-wrap .chip{padding:6px 9px;font-size:11px}
-  .today.photo .ring,.today.photo .ring svg{width:92px;height:92px}
-  .today.photo .v{font-size:19px}
+  .hd-wrap .chip{padding:6px 8px;font-size:10.5px}
+  .today.photo .ring,.today.photo .ring svg{width:84px;height:84px}
+  .today.photo .v{font-size:18px}
 }
