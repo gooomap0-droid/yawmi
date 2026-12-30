@@ -938,3 +938,36 @@ body.with-bar #app{padding-bottom:120px}
 .hd-stack{background:#053b26}
 .hd-stack .madeby{text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .hd-stack h1{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+/* ===== v178: خلفية مرسومة للصفحة كلها + مربعات الاختصار ===== */
+body.art{background:#eef7f0}
+body.art::after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
+  background-image:url(dua-leaf.png),url(dua-leaf.png),linear-gradient(180deg,#e4f2e7 0%,#f6fbf7 42%,#e9f5ec 100%);
+  background-repeat:no-repeat,no-repeat,no-repeat;
+  background-size:78px,78px,100% 100%;
+  background-position:left -8px bottom -6px,right -8px bottom -6px,top center}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 6px}
+.qtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:13px 4px;border-radius:16px;border:1px solid rgba(10,92,51,.14);
+  background:rgba(255,255,255,.9);color:#0a5c33;box-shadow:0 2px 8px rgba(11,92,50,.08);
+  font-family:inherit;font-size:11.5px;font-weight:700;line-height:1}
+.qtile .qi{display:flex;color:#0a7a3b}
+.qtile .qi svg{width:22px;height:22px}
+@media (max-width:360px){.quick{gap:6px}.qtile{padding:11px 2px;font-size:10.5px;border-radius:14px}.qtile .qi svg{width:20px;height:20px}}
+/* ٣٢٠px: الهيدر يدخل بلا سكرول */
+@media (max-width:340px){
+  .hd-wrap{padding-inline:10px}
+  .hd-row{gap:5px}
+  .me{width:40px;height:40px}
+  .hd-stack{padding:4px 7px;border-radius:12px}
+  .hd-stack h1{font-size:16px}
+  .hd-stack .madeby{font-size:9.5px}
+  .chip{padding:4px 7px;font-size:9.5px;gap:3px}
+}
+/* ===== v179: صورة المشهد اللي قصها صاحبه كخلفية للهيدر ===== */
+.hd-wrap{background:url(home-header-bg.webp) center top/cover no-repeat;
+  aspect-ratio:845/465;height:auto;max-height:240px;min-height:176px;
+  align-items:flex-start;padding:12px var(--pad) 16px}
+.hd-wrap .hd-row{align-items:flex-start}
+.hd-stack{background:transparent;padding:0;box-shadow:none}
+.hd-stack .madeby,.hd-stack h1{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+@media (max-width:340px){.hd-wrap{padding:10px 10px 12px;min-height:168px}}
