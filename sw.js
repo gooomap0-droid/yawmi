@@ -1,5 +1,5 @@
 /* يومي — offline shell + network-first for the app files */
-var CACHE = 'yawmi-v156';
+var CACHE = 'yawmi-v157';
 
 /* الملفات الأساسية: الصفحة، الستايل، السكربتات، الأيقونات، الخط */
 var SHELL = [
@@ -36,9 +36,16 @@ var SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
- './ban-tools.jpg',
- './ban-quran.jpg',
- './ban-ramadan.jpg',
+ './ban-tools.webp',
+ './ban-quran.webp',
+ './ban-ramadan.webp',
+ './ban-settings.webp',
+ './ban-home.webp',
+ './ban-tools-800.webp',
+ './ban-quran-800.webp',
+ './ban-ramadan-800.webp',
+ './ban-settings-800.webp',
+ './ban-home-800.webp',
  './cairo-ar.woff2',
  './cairo-lat.woff2',
   './arts-face.jpg',
