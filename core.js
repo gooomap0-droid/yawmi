@@ -323,7 +323,7 @@ function bar(title, sub, opts) {
   var head = opts.me
     ? '<div class="grow idhead"><div class="hd-row">' + meBtn +
       '<div class="hd-stack idrow">' + meName +
-      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div></div></div>'
+      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>' + right + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); fitDua(); }, 0); setTimeout(function () { fitHeadName(); fitBannerNote(); fitDua(); }, 160); }
   if (!opts.me) setTimeout(fitHeadName, 0);
@@ -333,7 +333,7 @@ function bar(title, sub, opts) {
     '<img class="dua-leaf" src="dua-leaf.png" alt="" decoding="async">' +
     '<h2>صدقة جارية على روح خالي الشيخ عاشور</h2>' +
     '<p>اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</p></div>' : '';
-  if (opts.me) return '<div class="bar idbar"><div class="hd-wrap">' + head + right + '</div>' + dedication + '</div>';
+  if (opts.me) return '<div class="bar idbar"><div class="hd-wrap">' + head + '</div>' + dedication + '</div>';
   return '<div class="bar">' + (opts.back ? left : '') + head + right + dedication + '</div>';
 }
 
@@ -355,6 +355,7 @@ function secBlock(sec, title, withEdit) {
     (withEdit ? '<span class="editp" role="button" tabindex="0" data-act="edit">' + (App.editing ? 'تم' : 'تعديل') + '</span>' : '') +
     '<svg class="car' + (open ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
     '</button>' +
+    (App.editing ? '' : '<div class="pbar"><i style="width:' + (list.length ? Math.round(100 * n / list.length) : 0) + '%"></i></div>') +
     '</div>';
   if (!open) return html;
   html += '<div class="list">';
@@ -394,6 +395,7 @@ function secBlock(sec, title, withEdit) {
   return html;
 }
 
+function gold(t) { return String(t).replace(/^([٠-٩]+)/, '<b>$1</b>'); }
 function homeHTML() {
   var today = new Date(), tk = key(today);
   var max = App.total(), done = App.ptsOf(tk);
@@ -427,12 +429,14 @@ function homeHTML() {
     '<path d="M190 30c3-3 6-3 8 0 2-3 5-3 8 0"/>' +
     '</g>' +
     '</svg>' +
-    '<div class="today-in">' + '<div class="ring"><svg viewBox="0 0 124 124" aria-hidden="true">' +
+    '<div class="today-in">' +
+    '<div class="ring"><svg viewBox="0 0 124 124" aria-hidden="true">' +
     '<circle class="track" cx="62" cy="62" r="54"></circle>' +
     '<circle class="bar" cx="62" cy="62" r="54" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '"></circle>' +
-    '</svg><div class="mid"><div class="big">' + ar(done) + '</div><div class="small">من ' + ar(max) + '</div></div></div>' +
+    '</svg></div>' +
     '<div class="txt"><div class="k">نقاط اليوم</div><div class="v">' +
-    (max && done >= max ? 'النهارده كامل' : 'باقي ' + pts(max - done)) + '</div></div></div></div>';
+    (max && done >= max ? 'النهارده كامل' : 'باقي ' + gold(pts(max - done))) + '</div>' +
+    '<div class="mpill">من ' + ar(max) + '</div></div></div></div>';
 
   if (App.ramadanInWindow && App.ramadanInWindow(new Date())) {
     var rn = App.ramadanDay(new Date());
@@ -783,7 +787,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '180';
+var APP_VER = '181';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
