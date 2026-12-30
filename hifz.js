@@ -455,16 +455,18 @@ App.actions['hf-editsave'] = function (el) {
 App.actions['hf-review'] = function (el) {
   var n = +el.getAttribute('data-s') || 0;
   if (!n) return;
-  var t = tk(), moved = 0, already = 0;
-  S().units.forEach(function (u) {
-    if (u.s !== n || !(u.stage > 0)) return;
-    if (u.due && u.due <= t) { already++; return; }
-    u.due = t; moved++;
-  });
-  if (!moved && !already) { App.toast('مفيش حاجة محفوظة في ' + smeta(n).name + ' لسه'); return; }
+  var t = tk();
+  var units = S().units.filter(function (u) { return u.s === n && u.stage > 0; });
+  if (!units.length) { App.toast('مفيش حاجة محفوظة في ' + smeta(n).name + ' لسه'); return; }
+  /* اللي ميعاده لسه ما جاش بينزل مراجعة النهارده، واللي مستحق أصلاً بيفضل زي ما هو */
+  units.forEach(function (u) { if (!(u.due && u.due <= t)) u.due = t; });
+  /* بنفتح أول ورد مستحق في السورة (الأقل ترتيبًا) بنفس مسار hf-open، عشان ينزل يسمّع على طول */
+  var first = units.slice().sort(function (a, b) { return a.a1 - b.a1; })[0];
+  App.hfUnit = first.id;
+  App.hfText = null; App.hfShown = false; App.hfErr = false;
+  S().shown = null; S().open = { id: first.id, day: t };
   App.save();
-  App.renderKeep();
-  App.toast(moved ? 'سورة ' + smeta(n).name + ' دخلت مراجعة النهارده' : 'سورة ' + smeta(n).name + ' مراجعة النهارده أصلاً');
+  App.render();
 };
 App.actions['hf-del'] = function (el) {
   var n = +el.getAttribute('data-s') || 0;
