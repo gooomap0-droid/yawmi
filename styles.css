@@ -911,3 +911,6 @@ body.with-bar #app{padding-bottom:120px}
 @media (max-width:360px){
   .hd-wrap{margin:0 -14px 8px;padding:14px 14px 16px;min-height:136px}
 }
+/* v174: شريط القسم جوّه الكارت مش على حرفه */
+.card.tasks .sech::before{inset-inline-start:7px;width:4px;top:13px;bottom:13px}
+.card.tasks{border:1px solid var(--border)}
