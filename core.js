@@ -297,7 +297,7 @@ function bar(title, sub, opts) {
   opts = opts || {};
   var right = opts.chip || '';
   var left = opts.back ? '<button class="back" data-act="back" aria-label="رجوع">›</button>' : '';
-  var me = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""></button><span class="madeby">الشيخ عاشور رحمة الله عليه</span>';
+  var me = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""><i class="dot" aria-hidden="true"></i></button><span class="madeby">الشيخ عاشور رحمة الله عليه</span>';
   var cal = '<svg class="cal" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>';
   var head = opts.me
     ? '<div class="grow idhead"><div class="idrow">' + me + '</div>' +
@@ -322,7 +322,7 @@ function secBlock(sec, title, withEdit) {
     m: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"/></svg>'
   };
   var html = '<div class="sh sec">' +
-    '<button class="sech" data-act="sec" data-sec="' + sec + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    '<button class="sech ac-' + sec + '" data-act="sec" data-sec="' + sec + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
     '<span class="secic">' + (ICON[sec] || '') + '</span>' +
     '<h2>' + esc(title) + '</h2>' +
     '<span class="cnt">من ' + ar(list.length) + '</span>' +
@@ -376,7 +376,9 @@ function homeHTML() {
     { me: true, chip: '<div class="chip"><span class="cic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.3 3.6 5.2 3.6 8.4s-1.2 6.1-3.6 8.4c-2.4-2.3-3.6-5.2-3.6-8.4S9.6 5.9 12 3.6z"/></svg></span>ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</div>' });
 
   var C = 2 * Math.PI * 54, pct = max ? Math.min(1, done / max) : 0;
-  html += '<div class="card today">' +
+  html += '<div class="card today photo">' +
+    '<img class="today-bg" src="./ban-home-800.webp" srcset="./ban-home-800.webp 800w, ./ban-home.webp 1600w" sizes="(max-width:430px) 92vw, 560px" alt="" decoding="async">' +
+    '<span class="today-scrim" aria-hidden="true"></span>' +
     '<svg class="sky" viewBox="0 0 260 100" aria-hidden="true" preserveAspectRatio="xMinYMax meet">' +
     '<g class="mosque">' +
     '<rect x="0" y="80" width="260" height="20" rx="5"/>' +
@@ -399,12 +401,12 @@ function homeHTML() {
     '<path d="M190 30c3-3 6-3 8 0 2-3 5-3 8 0"/>' +
     '</g>' +
     '</svg>' +
-    '<div class="ring"><svg viewBox="0 0 124 124" aria-hidden="true">' +
+    '<div class="today-in">' + '<div class="ring"><svg viewBox="0 0 124 124" aria-hidden="true">' +
     '<circle class="track" cx="62" cy="62" r="54"></circle>' +
     '<circle class="bar" cx="62" cy="62" r="54" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '"></circle>' +
     '</svg><div class="mid"><div class="big">' + ar(done) + '</div><div class="small">من ' + ar(max) + '</div></div></div>' +
     '<div class="txt"><div class="k">نقاط اليوم</div><div class="v">' +
-    (max && done >= max ? 'النهارده كامل' : 'باقي ' + pts(max - done)) + '</div></div></div>';
+    (max && done >= max ? 'النهارده كامل' : 'باقي ' + pts(max - done)) + '</div></div></div></div>';
 
   if (App.ramadanInWindow && App.ramadanInWindow(new Date())) {
     var rn = App.ramadanDay(new Date());
@@ -546,7 +548,7 @@ function tabbar(name) {
     settings: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.1"/><circle cx="10" cy="17" r="2.1"/></svg>'
   };
   var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/ramadan', 'رمضان', 'ramadan'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
-  return '<nav class="tabbar" aria-label="التنقل">' + tabs.map(function (t) {
+  return '<div class="navwave" aria-hidden="true"></div><nav class="tabbar" aria-label="التنقل">' + tabs.map(function (t) {
     return '<button class="tab' + (name === t[2] ? ' on' : '') + '" data-act="go" data-to="' + t[0] + '"' + (name === t[2] ? ' aria-current="page"' : '') + '>' +
       '<span class="ic" aria-hidden="true">' + I[t[2]] + '</span><span class="lb">' + t[1] + '</span></button>';
   }).join('') + '</nav>';
@@ -754,7 +756,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '159';
+var APP_VER = '160';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
