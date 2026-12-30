@@ -1057,3 +1057,9 @@ body.with-bar #app{padding-bottom:96px}
 .credit{margin-top:10px;margin-bottom:0}
 body.with-bar #app{padding-bottom:78px}
 .homewrap{min-height:auto}
+/* ===== v186: المشهد بيدوب من غير ما يقطع الماية + الفوتر فوق الشريط ===== */
+.hd-wrap{-webkit-mask-image:linear-gradient(#000 94%,transparent 100%);
+  mask-image:linear-gradient(#000 94%,transparent 100%);background-position:center bottom}
+.sh.sec .sech{min-height:50px;padding-top:6px;padding-bottom:6px}
+.credit{margin-top:6px}
+body.with-bar #app{padding-bottom:84px}
