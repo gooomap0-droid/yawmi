@@ -1086,7 +1086,7 @@ body.art::after{background-size:150px,150px,100% 100%;
 /* ===== v191: المشهد كامل + كارت النقط نص/صورة + حلقة رفيعة + خضرة تحت ورا الشريط ===== */
 html{background:#eef7f0}
 body.art{background:transparent}
-.hd-wrap{background-size:92% auto;background-position:center bottom}
+.hd-wrap{background-size:cover;background-position:left bottom}
 .today.photo .today-bg{width:46%}
 .today.photo .today-in{width:54%;flex-direction:column;position:relative;gap:6px;padding:16px 8px}
 .today.photo .ring{position:absolute;left:0;top:50%;transform:translateY(-50%);width:104px;height:104px;order:0}
@@ -1099,3 +1099,5 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
  background-repeat:no-repeat,repeat-x,repeat-x;
  background-size:100% 100%,112px auto,112px auto;
  background-position:top center,left bottom -2px,right bottom 40px}
+/* ===== v193: المشهد يملأ الشريط من الحرف للحرف — القص من ناحية النخل يمين، والمسجد كامل ===== */
+.hd-wrap{background:url(home-header-bg.webp) left bottom/cover no-repeat}
