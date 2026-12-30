@@ -91,6 +91,17 @@ App.screens.ramadan = function () {
 
   var html = '<div class="bar"><div class="grow"><h1>رمضان ١٤٤٨</h1><div class="sub">' + sub + '</div></div></div>';
 
+  /* تهنئة اقتراب رمضان — دعاء بصيغة عامة، من غير نسبة ولا اقتباس قرآني */
+  html += '<div class="card rmgreet">' +
+    '<span class="rmg-ic" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M20.6 14.4A8.6 8.6 0 1 1 9.6 3.4a6.9 6.9 0 0 0 11 11z"/>' +
+    '<path d="M17.8 3.2l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55z"/>' +
+    '</svg></span>' +
+    '<div class="rmg-tx"><b>بلّغنا الله وإياكم رمضان</b>' +
+    '<span>وأعاننا فيه على الصيام والقيام، وجعله شهر خير وبركة.</span></div>' +
+    '</div>';
+
   /* العدّاد */
   html += '<div class="card rmcount">' +
     (started
