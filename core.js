@@ -375,6 +375,8 @@ function homeHTML() {
   var html = bar('يومي', DAYS[(today.getDay() + 1) % 7] + ' ' + shortDate(today),
     { me: true, chip: '<div class="chip"><span class="cic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.3 3.6 5.2 3.6 8.4s-1.2 6.1-3.6 8.4c-2.4-2.3-3.6-5.2-3.6-8.4S9.6 5.9 12 3.6z"/></svg></span>ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</div>' });
 
+  html += hero('النهارده', '', 'home', 'ban-home');
+
   var C = 2 * Math.PI * 54, pct = max ? Math.min(1, done / max) : 0;
   html += '<div class="card today">' +
     '<svg class="sky" viewBox="0 0 260 100" aria-hidden="true" preserveAspectRatio="xMinYMax meet">' +
@@ -754,7 +756,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '157';
+var APP_VER = '158';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
