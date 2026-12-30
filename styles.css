@@ -735,3 +735,40 @@ body.with-bar #app{padding-bottom:86px}
   .sech{min-height:70px;padding:15px 13px}
   .sech h2{font-size:16.5px}
 }
+
+/* ===== الرئيسية: كارت النقط بالصورة + شرايط الأقسام + شريط عائم (v160) ===== */
+.card.today.photo{display:block;padding:0;min-height:0;background:#eaf6ef;border-color:#d3ebdc}
+.today.photo .today-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.today.photo .today-scrim{position:absolute;inset:0;z-index:1;
+  background:linear-gradient(270deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 58%,rgba(255,255,255,.86) 100%)}
+.today.photo .sky{display:none}
+.today.photo .today-in{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:24px 18px;min-height:196px}
+.today.photo .txt,.today.photo .ring{position:relative;z-index:2}
+.today.photo .ring .track{stroke:rgba(255,255,255,.9)}
+.today.photo .k{color:#0b5c33;font-weight:700}
+.today.photo .v{color:#064E32}
+/* شرايط الألوان على حواف صفوف المهام */
+.sech{position:relative;overflow:hidden}
+.sech::before{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:5px;border-radius:99px;background:#087C43}
+.sech.ac-w::before{background:#2F80ED}
+.sech.ac-m::before{background:#D9A62E}
+.sech .secic{order:0}
+.sech h2{order:1}
+.sech .cnt,.sech .editp{order:2}
+/* نقطة الحالة على الصورة */
+.me{position:relative}
+.me .dot{position:absolute;inset-inline-start:-1px;bottom:1px;width:13px;height:13px;border-radius:99px;
+  background:#16A05B;border:2.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+/* الشريط السفلي العائم + الموجة */
+.navwave{position:fixed;left:0;right:0;bottom:0;height:180px;z-index:20;pointer-events:none;
+  background:radial-gradient(140% 115% at 50% 128%,#c6ebd6 0%,#dcf4e6 42%,rgba(245,250,247,0) 76%)}
+.tabbar{left:14px;right:14px;bottom:12px;border:1px solid #e2efe7;border-radius:24px;border-top:1px solid #e2efe7;
+  box-shadow:0 12px 28px rgba(16,80,45,.13);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar .tab+.tab{border-inline-start:1px solid #eef4f0}
+body.with-bar #app{padding-bottom:120px}
+.credit{margin-top:auto;margin-bottom:4px}
+@media (max-width:360px){
+  .today.photo .today-in{min-height:176px;padding:18px 14px;gap:10px}
+  .tabbar{left:10px;right:10px;bottom:10px;border-radius:20px}
+  body.with-bar #app{padding-bottom:112px}
+}
