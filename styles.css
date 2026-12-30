@@ -914,3 +914,6 @@ body.with-bar #app{padding-bottom:120px}
 /* v174: شريط القسم جوّه الكارت مش على حرفه */
 .card.tasks .sech::before{inset-inline-start:7px;width:4px;top:13px;bottom:13px}
 .card.tasks{border:1px solid var(--border)}
+/* v175: منع خروج سطور بانر الدعاء عن الكارت (كان بيوسّع الصفحة 21px على 360) */
+.dua{align-items:stretch}
+.dua h2,.dua p{width:100%;max-width:100%;text-align:center;box-sizing:border-box}
