@@ -248,6 +248,8 @@ function route() {
   var h = (location.hash || '#/').replace(/^#/, '');
   if (h === '' || h === '/') return { name: 'home' };
   var parts = h.replace(/^\//, '').split('/');
+  /* القسم المخفي القديم اتشال من التطبيق — أي لينك قديم ليه بيروح للرئيسية */
+  if (parts[0] === 'rukn') return { name: 'home' };
   return { name: parts[0], arg: parts[1], arg2: parts[2] ? decodeURIComponent(parts[2]) : undefined };
 }
 
@@ -384,8 +386,7 @@ App.screens.tools = function () {
     calendar: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="14.5" rx="2.4"/><path d="M3.5 10h17M8 3.5v3.5M16 3.5v3.5"/></svg>',
     prayers: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 19.5h14M7 19.5v-6.8a5 5 0 0 1 10 0v6.8"/><path d="M12 7.7V4.5"/></svg>',
     hifz: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/><path d="M15.6 5.8v4.4l1.5-1 1.5 1V6"/></svg>',
-    tasbih: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="16.6" cy="7.4" r="1.7"/><circle cx="18.4" cy="12" r="1.7"/><circle cx="16.6" cy="16.6" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/><circle cx="7.4" cy="16.6" r="1.7"/><circle cx="5.6" cy="12" r="1.7"/><circle cx="7.4" cy="7.4" r="1.7"/><circle cx="12" cy="21.4" r="1.7"/></svg>',
-    rukn: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.4"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>'
+    tasbih: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="16.6" cy="7.4" r="1.7"/><circle cx="18.4" cy="12" r="1.7"/><circle cx="16.6" cy="16.6" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/><circle cx="7.4" cy="16.6" r="1.7"/><circle cx="5.6" cy="12" r="1.7"/><circle cx="7.4" cy="7.4" r="1.7"/><circle cx="12" cy="21.4" r="1.7"/></svg>'
   };
   var html = bar('أدوات', 'كل حاجة في مكانها');
   html += '<div class="tools">' + [
@@ -633,7 +634,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '120';
+var APP_VER = '121';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
@@ -686,45 +687,6 @@ if ('serviceWorker' in navigator) {
     }
   });
 }
-
-/* قسم QC مخفي: بيتفتح بضغطة طويلة (١٫٥ ثانية) على نص «made by ARTS» في هيدر الرئيسية، أو باللينك المباشر #/rukn.
-   Pointer Events + touch-action:none عشان الضغطة الطويلة على الموبايل ما تتحولش لتحديد نص أو قائمة سياق. */
-(function () {
-  var hold = null, cur = null;
-  function pick(t) {
-    if (!t || !t.closest) return null;
-    var m = t.closest('.madeby');
-    if (!m) return null;
-    if (route().name !== 'home') return null;
-    return m;
-  }
-  function clear() {
-    if (hold) { clearTimeout(hold); hold = null; }
-    if (cur) { cur.classList.remove('pressing'); cur = null; }
-  }
-  function down(e) {
-    var m = pick(e.target);
-    if (!m) return;
-    if (e.pointerType === 'mouse' && e.button) return;
-    clear();
-    cur = m;
-    m.classList.add('pressing');
-    try { if (e.cancelable) e.preventDefault(); } catch (err) {}
-    hold = setTimeout(function () {
-      hold = null;
-      var node = cur;
-      if (node) { node.classList.remove('pressing'); node.classList.add('opened'); setTimeout(function () { node.classList.remove('opened'); }, 220); }
-      cur = null;
-      try { if (navigator.vibrate) navigator.vibrate(20); } catch (err) {}
-      App.go('#/rukn');
-    }, 1500);
-  }
-  document.addEventListener('pointerdown', down, true);
-  document.addEventListener('pointerup', clear, true);
-  document.addEventListener('pointercancel', clear, true);
-  document.addEventListener('contextmenu', function (e) { if (pick(e.target)) e.preventDefault(); }, true);
-  document.addEventListener('touchmove', function () { if (cur) clear(); }, { passive: true, capture: true });
-})();
 
 document.addEventListener('DOMContentLoaded', function () { render(); });
 if (document.readyState === 'interactive' || document.readyState === 'complete') render();
