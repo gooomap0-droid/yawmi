@@ -708,3 +708,30 @@ body.with-bar #app{padding-bottom:86px}
 .hero.has-photo .hero-tx{position:relative;z-index:1}
 .hero.has-photo .hero-leaf{display:none}
 @media (min-width:720px){.hero.has-photo{aspect-ratio:3.2/1;border-radius:24px}}
+
+/* ===== ضبط التوزيع الرأسي للرئيسية (v159) ===== */
+.homewrap{min-height:calc(100dvh - 100px)}
+.topbar{gap:12px;padding:6px 0 18px}
+.tb-id .me{width:56px;height:56px}
+.banner-note{margin-top:12px;gap:10px}
+.banner-note .primary{line-height:1.4}
+.banner-note .secondary{line-height:1.5}
+.card.today{min-height:196px;padding:22px 18px;gap:16px}
+.today .k{font-size:14px;margin-bottom:6px}
+.today .v{font-size:34px}
+.ring,.ring svg{width:136px;height:136px}
+.ring .big{font-size:30px}
+.ring .small{font-size:12.5px;margin-top:3px}
+.sh.sec{margin:14px 0}
+.sech{min-height:76px;padding:18px 16px;border-radius:20px}
+.sech h2{font-size:17.5px}
+.sech .cnt{font-size:12.5px;padding:4px 11px}
+.sech .editp{font-size:13px;padding:6px 13px}
+@media (max-width:360px){
+  .card.today{min-height:176px;padding:18px 14px;gap:12px}
+  .today .v{font-size:29px}
+  .ring,.ring svg{width:120px;height:120px}
+  .ring .big{font-size:26px}
+  .sech{min-height:70px;padding:15px 13px}
+  .sech h2{font-size:16.5px}
+}
