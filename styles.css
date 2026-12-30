@@ -1101,3 +1101,7 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
  background-position:top center,left bottom -2px,right bottom 40px}
 /* ===== v193: المشهد يملأ الشريط من الحرف للحرف — القص من ناحية النخل يمين، والمسجد كامل ===== */
 .hd-wrap{background:url(home-header-bg.webp) left bottom/cover no-repeat}
+/* ===== v194: مشهد الهيدر يملأ الشريط من الحرف للحرف زي الموك ===== */
+.homewrap .hd-wrap{width:100vw!important;max-width:100vw;
+  margin-inline:calc(-1 * var(--pad));margin-block-start:calc(-1 * var(--pad));
+  background:url(home-header-bg.webp) left bottom/cover no-repeat}
