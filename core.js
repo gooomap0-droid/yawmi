@@ -305,6 +305,7 @@ function bar(title, sub, opts) {
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); setTimeout(function () { fitHeadName(); fitBannerNote(); }, 160); }
   if (!opts.me) setTimeout(fitHeadName, 0);
+  if (!opts.me) setTimeout(function () { if (App.fitHeaderName) App.fitHeaderName(); }, 0);
   var dedication = opts.me ? '<div class="banner-note"><span class="primary">صدقة جارية على روح خالي الشيخ عاشور</span>' +
     '<span class="secrow"><i class="rule"></i><span class="secondary">اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</span><i class="rule"></i></span></div>' : '';
   return '<div class="bar' + (opts.me ? ' idbar' : '') + '">' + (opts.back ? left : '') + head + right + dedication + '</div>';
@@ -445,6 +446,7 @@ var ART = {
   settings: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><circle cx="32" cy="32" r="9"/><path d="M32 6l3.4 6.6 7.3-1.6 1.9 7.2 7.2 1.9-1.6 7.3L56.8 32l-6.6 3.4 1.6 7.3-7.2 1.9-1.9 7.2-7.3-1.6L32 58l-3.4-6.6-7.3 1.6-1.9-7.2-7.2-1.9 1.6-7.3L7.2 32l6.6-3.4-1.6-7.3 7.2-1.9 1.9-7.2 7.3 1.6z"/></svg>'
 };
 function topbar(opts) {
+  setTimeout(function () { if (typeof fitHeadName === 'function') fitHeadName(); }, 0);
   opts = opts || {};
   var cal = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>';
   var gear = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.2l1.2 2.3 2.6-.6.7 2.6 2.6.7-.6 2.6 2.3 1.2-2.3 1.2.6 2.6-2.6.7-.7 2.6-2.6-.6L12 20.8l-1.2-2.3-2.6.6-.7-2.6-2.6-.7.6-2.6L3.2 12l2.3-1.2-.6-2.6 2.6-.7.7-2.6 2.6.6z"/></svg>';
@@ -457,6 +459,7 @@ function topbar(opts) {
     '<div class="tb-mark"><span class="wm-cal">' + cal + '</span><span class="wm"><b>يومي</b><i>Yawmi</i></span></div>' +
     '</div>';
 }
+App.topbar = topbar;
 function hero(title, sub, art) {
   return '<div class="hero">' +
     '<svg class="hero-leaf" viewBox="0 0 120 120" aria-hidden="true"><path d="M8 96c0-40 26-66 66-70-4 40-26 66-66 70z" fill="currentColor" opacity=".22"/><path d="M14 92c18-18 34-30 54-38" stroke="currentColor" stroke-width="2" opacity=".3" fill="none"/></svg>' +
@@ -464,6 +467,8 @@ function hero(title, sub, art) {
     '<div class="hero-art" aria-hidden="true">' + (ART[art] || '') + '</div>' +
     '</div>';
 }
+App.hero = hero;
+App.fitHeaderName = fitHeadName;
 
 App.screens.tools = function () {
   var today = new Date(), tk = key(today);
@@ -506,11 +511,11 @@ App.screens.tools = function () {
   week.forEach(function (d, idx) {
     var k = key(d), v = App.ptsOf(k), dm = App.maxOn(k), future = k > tk, before = k < App.state.start;
     var vText = '', mText = '';
-    if (before) { vText = ''; mText = ''; }
+    if (before) { vText = '—'; mText = ''; }
     else if (future) { vText = 'لسه'; mText = ''; }
     else if (k === tk) { vText = ar(v) + ' من ' + ar(dm); mText = (dm && v >= dm) ? 'كامل' : 'باقي ' + ar(dm - v); }
     else { vText = ar(v) + ' من ' + ar(dm); mText = (dm && v >= dm) ? 'كامل' : 'فاتك ' + ar(dm - v); }
-    html += '<div class="wrow' + (k === tk ? ' today' : '') + '"><span class="d">' + DAYS[idx] + ' ' + ar(d.getDate()) + '</span><span class="v">' + vText + '</span><span class="m">' + mText + '</span></div>';
+    html += '<div class="wrow' + (k === tk ? ' today' : '') + (before ? ' pre' : '') + '"><span class="d">' + DAYS[idx] + ' ' + ar(d.getDate()) + '</span><span class="v">' + vText + '</span><span class="m">' + mText + '</span></div>';
   });
   html += '</div><p class="note">النتيجة: ' + ar(weekTotal) + ' من ' + ar(weekMax) + ' نقطة في ' + (elapsed.length === 1 ? 'يوم واحد' : ar(elapsed.length) + ' أيام') + '.</p>';
 
@@ -740,7 +745,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '154';
+var APP_VER = '155';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
