@@ -698,21 +698,13 @@ body.with-bar #app{padding-bottom:86px}
 .wrow.pre{background:#fbfcfb;border-color:#eef3f0;box-shadow:none}
 
 /* بانر بصورة حقيقية */
-.hero.has-photo{aspect-ratio:2.8/1;min-height:0;padding:12px 16px;border-radius:18px;
-  background-size:cover;background-position:center;background-repeat:no-repeat}
-.hero.has-photo::after{content:'';position:absolute;inset:0;border-radius:inherit;
-  background:linear-gradient(100deg,rgba(4,38,22,.88) 0%,rgba(4,38,22,.58) 48%,rgba(4,38,22,.22) 100%)}
+.hero.has-photo{aspect-ratio:2.8/1;min-height:0;padding:12px 16px;border-radius:18px;background:#064E32}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0}
+.hero.has-photo::after{content:'';position:absolute;inset:0;border-radius:inherit;z-index:0;
+  background:linear-gradient(180deg,rgba(3,30,17,.14) 0%,rgba(3,30,17,.52) 34%,rgba(3,30,17,.72) 62%,rgba(3,30,17,.86) 100%)}
+.hero.has-photo .hero-tx{padding:9px 16px;border-radius:18px;
+  background:radial-gradient(ellipse 120% 130% at 50% 50%,rgba(3,30,17,.62) 0%,rgba(3,30,17,.42) 55%,rgba(3,30,17,0) 100%);
+  text-shadow:0 1px 3px rgba(0,0,0,.6),0 6px 18px rgba(0,0,0,.4)}
 .hero.has-photo .hero-tx{position:relative;z-index:1}
 .hero.has-photo .hero-leaf{display:none}
 @media (min-width:720px){.hero.has-photo{aspect-ratio:3.2/1;border-radius:24px}}
-
-/* ===== spec pass v156: أحجام ومقاسات الديزاين ===== */
-.tools{grid-template-columns:repeat(2,1fr);gap:14px}
-.card{border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow)}
-.card+.card{margin-top:14px}
-.sh h2{font-size:20px;font-weight:700}
-.sh{margin:var(--section-gap) 2px 12px}
-.tcard{border-radius:var(--radius-lg);padding:18px 16px;min-height:110px;gap:10px}
-.tcard .tc-n{font-size:17px}
-@media (max-width:360px){.tcard{padding:16px 14px;min-height:104px}.tcard .tc-n{font-size:16px}}
-.btn{border-radius:14px;min-height:46px}
