@@ -1,6 +1,7 @@
 /* يومي — English deck: مصطلحات الشغل (مقاولات + جودة QC) ومصطلحات إدارية/تعاقدية.
-   w[0] = المصطلح الإنجليزي، w[1] = المعنى بالعربي، w[2] = جملة إنجليزي، w[3] = ترجمة الجملة بالمصري، w[4] = اللي بيتبع المصطلح (فعل/اسم) */
-[
+   w[0] = المصطلح الإنجليزي، w[1] = المعنى بالعربي، w[2] = جملة إنجليزي، w[3] = ترجمة الجملة بالمصري، w[4] = اللي بيتبع المصطلح،
+   w[5] = مثال تاني بالإنجليزي، w[6] = ترجمة المثال التاني */
+window.YAWMI_DECK_WORK = [
 ["ITP", "خطة الفحص والاختبار", "The consultant approved the ITP before we started the activity.", "الاستشاري اعتمد خطة الفحص والاختبار قبل ما نبدأ النشاط.", "ITP = Inspection and Test Plan (بتتقدم للاستشاري للاعتماد قبل التنفيذ)", "Keep the ITP on site so the inspector can follow it.", "خلّي خطة الفحص والاختبار في الموقع عشان المفتش يمشي عليها."],
 ["WIR", "طلب فحص أعمال", "Raise a WIR once the reinforcement is ready.", "اعمل طلب فحص أول ما الحديد يخلص.", "raise / submit + a WIR (Work Inspection Request)", "The WIR came back rejected because the cover was missing.", "طلب الفحص رجع مرفوض عشان الغطا كان ناقص."],
 ["NCR", "تقرير عدم مطابقة", "The consultant issued an NCR for the honeycombed concrete.", "الاستشاري طلع تقرير عدم مطابقة للخرسانة اللي فيها تعشيش.", "issue / close out + an NCR (Non-Conformance Report)", "We closed the NCR after we broke out the bad concrete.", "قفلنا تقرير عدم المطابقة بعد ما شلنا الخرسانة الضعيفة."],
@@ -60,3 +61,4 @@
 ["dry density", "الكثافة الجافة", "The dry density must not be less than the value in the proctor test.", "الكثافة الجافة لازم ما تقلش عن القيمة اللي في اختبار بروكتور.", "dry density (اسم) — العكس: wet density", "We recorded the dry density in the test sheet.", "سجّلنا الكثافة الجافة في ورقة الاختبار."],
 ["work front", "واجهة عمل", "We have no work front until the columns are cast.", "مفيش عندنا واجهة عمل لحد ما الأعمدة تتصب.", "work front / access", "The steel team got a new work front this morning.", "فريق الحديد خد واجهة عمل جديدة الصبح."]
 ];
+
