@@ -919,3 +919,22 @@ body.with-bar #app{padding-bottom:120px}
 .dua h2,.dua p{width:max-content;max-width:100%;text-align:center;box-sizing:border-box}
 /* v176: شريط الهيدر بعرض الشاشة بالظبط (كان بيزيد ٦px كل ناحية) */
 .hd-wrap{margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad)}
+/* ===== v177: يدخل في ٣٦٠ ===== */
+@media (max-width:400px){
+  .hd-wrap{padding-inline:12px}
+  .hd-row{gap:7px}
+  .me{width:46px;height:46px}
+  .hd-stack{padding:5px 8px}
+  .hd-stack h1{font-size:17px}
+  .hd-stack .madeby{font-size:10.5px}
+  .chip{padding:4px 8px;font-size:10.5px;gap:4px}
+}
+/* كارت النقط: النص سطر واحد والحلقة كاملة */
+.today.photo .today-bg{width:32%}
+.today.photo .today-in{width:68%;padding:14px 10px;gap:8px;min-height:172px}
+.today.photo .ring,.today.photo .ring svg{width:80px;height:80px}
+.today.photo .v{font-size:19px;white-space:nowrap}
+/* اسم الشيخ يبان على المشهد من غير سكريم */
+.hd-stack{background:#053b26}
+.hd-stack .madeby{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.hd-stack h1{text-shadow:0 1px 3px rgba(0,0,0,.45)}
