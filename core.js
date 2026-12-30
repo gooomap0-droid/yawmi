@@ -634,12 +634,14 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '121';
+var APP_VER = '122';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
   if (!host) return false;
   if (host.querySelector('[data-draft]')) return true;
+  /* كارت مقلوب: ما نعملش reload وهو بيتفرج على الإجابة */
+  if (host.querySelector('.flipcard[data-on="1"]')) return true;
   var a = document.activeElement;
   return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.value);
 }
