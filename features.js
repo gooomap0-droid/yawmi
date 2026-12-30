@@ -230,7 +230,7 @@ function setCardsPer(n) {
   if (!(n > 0)) { App.toast('اكتب رقم من ١ لـ ١٠٠'); return; }
   n = Math.min(100, n);
   var s = CD();
-  s.per = n; s.day = null;
+  s.per = n; s.day = null; s.flip = false;
   todayQueue();
   cardView = -1; flip = false;
   App.save();
@@ -244,7 +244,7 @@ function todayQueue() {
   if (s.day !== k || s.per !== per || !Array.isArray(s.queue) || s.want !== want) {
     var start = n ? (App.dayIndex() * per) % n : 0, ids = [];
     for (var i = 0; i < want; i++) ids.push((start + i) % n);
-    s.day = k; s.per = per; s.want = want; s.queue = ids; s.pos = 0; s.knew = []; s.miss = [];
+    s.day = k; s.per = per; s.want = want; s.queue = ids; s.pos = 0; s.knew = []; s.miss = []; s.flip = false; s.fPos = 0;
     App.save();
   }
   return s;
@@ -318,6 +318,8 @@ if (window.speechSynthesis && speechSynthesis.addEventListener) {
 App.screens.cards = function () {
   if (!DECK.length) return bar('فلاش كاردز', '') + '<div class="card pad">مفيش تعبيرات.</div>';
   var s = todayQueue(), total = s.queue.length, n = seenCount();
+  /* الكشف محفوظ في بيانات جلسة النهارده، فأي إعادة تحميل أو إعادة رسم ما تقلبش الكارت تاني */
+  flip = !!s.flip && +s.fPos === s.pos;
   var html = bar('فلاش كاردز', perLabel(s.want || Math.min(cardsPer(), DECK.length)));
   var pastBtn = '<div class="btns"><button class="btn ghost block" data-act="go" data-to="#/seen">' +
     (n ? 'سجل الكلمات (' + ar(n) + ')' : 'سجل الكلمات') + '</button></div>';
@@ -417,16 +419,21 @@ App.actions['sopen'] = function (t) {
   App.render();
   window.scrollTo(0, y);
 };
-App.actions['cback'] = function () { var s = todayQueue(); var v = cardView < 0 ? s.pos - 1 : cardView - 1; cardView = Math.max(0, v); flip = true; App.render(); };
+App.actions['cback'] = function () { var s = todayQueue(); var v = cardView < 0 ? s.pos - 1 : cardView - 1; cardView = Math.max(0, v); flip = true; s.flip = true; s.fPos = s.pos; App.save(); App.render(); };
 App.actions['cnext'] = function () { var s = todayQueue(); if (cardView < 0) return; cardView = cardView + 1 >= s.pos ? -1 : cardView + 1; App.render(); };
 App.actions['ccurrent'] = function () { cardView = -1; App.render(); };
-App.actions['flip'] = function () { flip = !flip; App.render(); };
+App.actions['flip'] = function () {
+  var s = todayQueue();
+  flip = !(!!s.flip && +s.fPos === s.pos);
+  s.flip = flip; s.fPos = s.pos;
+  App.save(); App.render();
+};
 App.actions['cards-per'] = function (t) { var n = +t.getAttribute('data-n') || 0; if (n) setCardsPer(n); };
 App.actions['cards-perset'] = function () { var el = document.getElementById('cfWords'); setCardsPer(numFrom(el ? el.value : '')); };
 App.actions['knew'] = function () {
   var s = todayQueue();
   markSeen(s.queue[s.pos]);
-  s.knew.push(s.queue[s.pos]); s.pos++; flip = false; cardView = -1; App.save(); App.render();
+  s.knew.push(s.queue[s.pos]); s.pos++; flip = false; s.flip = false; cardView = -1; App.save(); App.render();
 };
 App.actions['miss'] = function () {
   var s = todayQueue(), id = s.queue[s.pos];
@@ -434,7 +441,7 @@ App.actions['miss'] = function () {
   var again = s.miss.filter(function (x) { return x === id; }).length;
   if (again < 2) s.queue.push(id);
   markSeen(id);
-  flip = false; cardView = -1; App.save(); App.render();
+  flip = false; s.flip = false; cardView = -1; App.save(); App.render();
 };
 
 /* ---------- money ---------- */
