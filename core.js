@@ -304,6 +304,7 @@ function bar(title, sub, opts) {
       '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); setTimeout(function () { fitHeadName(); fitBannerNote(); }, 160); }
+  if (!opts.me) setTimeout(fitHeadName, 0);
   var dedication = opts.me ? '<div class="banner-note"><span class="primary">صدقة جارية على روح خالي الشيخ عاشور</span>' +
     '<span class="secrow"><i class="rule"></i><span class="secondary">اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</span><i class="rule"></i></span></div>' : '';
   return '<div class="bar' + (opts.me ? ' idbar' : '') + '">' + (opts.back ? left : '') + head + right + dedication + '</div>';
@@ -436,6 +437,34 @@ App.screens.quran = function () {
   return html;
 };
 
+/* ===== الهيدر والبانر الموحّد للشاشات الجديدة ===== */
+var ART = {
+  tools: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="20" width="52" height="34" rx="7"/><path d="M24 20v-4.5a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4V20"/><path d="M6 34h52"/><path d="M28 34h8v6h-8z"/></svg>',
+  ramadan: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M40 46a17 17 0 1 1-9-15 13.6 13.6 0 0 0 9 15z"/><path d="M46 12v5M43.5 14.5h5"/><path d="M14 48h36"/><rect x="44" y="30" width="9" height="12" rx="2"/><path d="M48.5 30v-3"/></svg>',
+  quran: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 14h16a8 8 0 0 1 8 8v30a6 6 0 0 0-6-6H8z"/><path d="M56 14H40a8 8 0 0 0-8 8v30a6 6 0 0 1 6-6h18z"/><path d="M32 22v30"/></svg>',
+  settings: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><circle cx="32" cy="32" r="9"/><path d="M32 6l3.4 6.6 7.3-1.6 1.9 7.2 7.2 1.9-1.6 7.3L56.8 32l-6.6 3.4 1.6 7.3-7.2 1.9-1.9 7.2-7.3-1.6L32 58l-3.4-6.6-7.3 1.6-1.9-7.2-7.2-1.9 1.6-7.3L7.2 32l6.6-3.4-1.6-7.3 7.2-1.9 1.9-7.2 7.3 1.6z"/></svg>'
+};
+function topbar(opts) {
+  opts = opts || {};
+  var cal = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>';
+  var gear = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.2l1.2 2.3 2.6-.6.7 2.6 2.6.7-.6 2.6 2.3 1.2-2.3 1.2.6 2.6-2.6.7-.7 2.6-2.6-.6L12 20.8l-1.2-2.3-2.6.6-.7-2.6-2.6-.7.6-2.6L3.2 12l2.3-1.2-.6-2.6 2.6-.7.7-2.6 2.6.6z"/></svg>';
+  return '<div class="topbar">' +
+    '<div class="tb-top">' +
+      '<div class="tb-id"><button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""></button>' +
+      '<span class="madeby">الشيخ عاشور رحمة الله عليه</span></div>' +
+      (opts.noSettings ? '' : '<button class="tb-set" data-act="go" data-to="#/settings">' + gear + 'إعدادات</button>') +
+    '</div>' +
+    '<div class="tb-mark"><span class="wm-cal">' + cal + '</span><span class="wm"><b>يومي</b><i>Yawmi</i></span></div>' +
+    '</div>';
+}
+function hero(title, sub, art) {
+  return '<div class="hero">' +
+    '<svg class="hero-leaf" viewBox="0 0 120 120" aria-hidden="true"><path d="M8 96c0-40 26-66 66-70-4 40-26 66-66 70z" fill="currentColor" opacity=".22"/><path d="M14 92c18-18 34-30 54-38" stroke="currentColor" stroke-width="2" opacity=".3" fill="none"/></svg>' +
+    '<div class="hero-tx"><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' +
+    '<div class="hero-art" aria-hidden="true">' + (ART[art] || '') + '</div>' +
+    '</div>';
+}
+
 App.screens.tools = function () {
   var today = new Date(), tk = key(today);
   var max = App.total();
@@ -462,12 +491,15 @@ App.screens.tools = function () {
     hifz: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/><path d="M15.6 5.8v4.4l1.5-1 1.5 1V6"/></svg>',
     tasbih: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="12" cy="5.6" r="1.7"/><circle cx="16.6" cy="7.4" r="1.7"/><circle cx="18.4" cy="12" r="1.7"/><circle cx="16.6" cy="16.6" r="1.7"/><circle cx="12" cy="18.4" r="1.7"/><circle cx="7.4" cy="16.6" r="1.7"/><circle cx="5.6" cy="12" r="1.7"/><circle cx="7.4" cy="7.4" r="1.7"/><circle cx="12" cy="21.4" r="1.7"/></svg>'
   };
-  var html = bar('أدوات', 'كل حاجة في مكانها');
+  var html = topbar();
+  html += hero('أدوات', 'كل حاجة في مكانها', 'tools');
   html += '<div class="tools">' + [
     ['#/timer', 'مؤقت التركيز', 'timer'], ['#/cards', 'فلاش كاردز', 'cards'], ['#/money', 'المصروفات', 'money'],
     ['#/khatma', 'خطة الختمة', 'khatma'], ['#/hifz', 'حفظ القرآن', 'hifz'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/holidays', 'الإجازات الرسمية', 'calendar']
   ].map(function (x) {
-    return '<button class="tool" data-act="go" data-to="' + x[0] + '"><span class="ti" aria-hidden="true">' + IC[x[2]] + '</span><span>' + x[1] + '</span></button>';
+    return '<button class="tcard" data-act="go" data-to="' + x[0] + '"><span class="tc-i" aria-hidden="true">' + IC[x[2]] + '</span>' +
+      '<span class="tc-n">' + x[1] + '</span>' +
+      '<svg class="tc-c" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
   }).join('') + '</div>';
 
   html += '<div class="sh"><h2>الأسبوع ده</h2><span class="s">' + shortDate(week[0]) + ' إلى ' + shortDate(week[6]) + '</span></div><div class="list">';
@@ -708,7 +740,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '153';
+var APP_VER = '154';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
