@@ -1078,3 +1078,8 @@ body.with-bar #app{padding-bottom:90px}
 .today.photo .v{font-size:17px}
 body.art::after{background-size:140px,140px,100% 100%;
   background-position:left -20px bottom 66px,right -20px bottom 66px,top center}
+/* ===== v189: الفوتر يفضل فوق الشريط + الورق يبان تحت ===== */
+.hd-wrap{height:clamp(200px,60vw,290px)}
+.sh.sec .sech{min-height:44px}
+body.art::after{background-size:150px,150px,100% 100%;
+  background-position:left -22px bottom 92px,right -22px bottom 92px,top center}
