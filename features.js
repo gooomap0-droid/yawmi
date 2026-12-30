@@ -391,7 +391,8 @@ App.screens.cards = function () {
     '<div class="cardtop"><span class="hint">تعبير ' + ar(s.pos + 1) + ' من ' + ar(total) + '</span>' + spkBtn + '</div>' +
     '<button class="flipcard" data-act="flip" data-on="' + (flip ? 1 : 0) + '">' +
     '<div class="word">' + esc(w[0]) + '</div>' +
-    (flip ? '<div class="struct">' + esc(w[4] || '') + ' <span class="mu">(' + esc(w[1]) + ')</span></div>' + '<div class="ex">' + esc(w[2]) + '</div>' + (w[3] ? '<div class="ex-ar">(' + esc(w[3]) + ')</div>' : '') : '<div class="tapme">دوس تشوف المعنى</div>') +
+    (flip ? '<div class="struct">' + esc(w[4] || '') + ' <span class="mu">(' + esc(w[1]) + ')</span></div>' + '<div class="ex">' + esc(w[2]) + '</div>' + (w[3] ? '<div class="ex-ar">(' + esc(w[3]) + ')</div>' : '') +
+      (w[5] ? '<div class="ex2"><span class="ex2lab">مثال تاني</span><div class="ex">' + esc(w[5]) + '</div>' + (w[6] ? '<div class="ex-ar">(' + esc(w[6]) + ')</div>' : '') + '</div>' : '') : '<div class="tapme">دوس تشوف المعنى</div>') +
     '</button></div>';
   if (flip) {
     html += '<div class="btns two"><button class="btn" data-act="miss">مش عارفها</button>' +
@@ -428,6 +429,7 @@ App.screens.seen = function () {
       (open ? '<div class="sx2">' +
         '<div class="ex">' + esc(w[2]) + '</div>' +
         (w[3] ? '<div class="ex-ar">(' + esc(w[3]) + ')</div>' : '') +
+        (w[5] ? '<div class="ex2"><span class="ex2lab">مثال تاني</span><div class="ex">' + esc(w[5]) + '</div>' + (w[6] ? '<div class="ex-ar">(' + esc(w[6]) + ')</div>' : '') + '</div>' : '') +
         (canSpeak() ? '<div class="exsay"><button class="btn ghost tiny" data-act="say" data-i="' + r.i + '" data-k="' + rk + '" data-what="ex">اسمع المثال</button></div>' : '') +
         '</div>' : '') +
       '</div>';
@@ -475,7 +477,8 @@ App.actions['miss'] = function () {
   var s = todayQueue(), id = s.queue[s.pos];
   s.miss.push(id); s.pos++;
   var again = s.miss.filter(function (x) { return x === id; }).length;
-  if (again < 2) s.queue.push(id);
+  /* اللي اتغلط فيه بيرجع تاني بس بعد كارتين على الأقل، ومش بيرجع خالص لو مفيش غير كارت واحد أو مفيش حاجة بعده */
+  if (again < 2 && s.queue.length - s.pos >= 2) s.queue.splice(s.pos + 2, 0, id);
   markSeen(id);
   flip = false; s.flip = false; cardView = -1; App.save(); App.render();
 };
