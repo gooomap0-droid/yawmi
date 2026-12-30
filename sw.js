@@ -1,5 +1,5 @@
 /* يومي — offline shell + network-first for the app files */
-var CACHE = 'yawmi-v164';
+var CACHE = 'yawmi-v165';
 
 /* الملفات الأساسية: الصفحة، الستايل، السكربتات، الأيقونات، الخط */
 var SHELL = [
@@ -40,7 +40,7 @@ var SHELL = [
  './ban-quran.webp',
  './ban-ramadan.webp',
  './ban-settings.webp',
- './ban-home.webp',
+
  './ban-tools-800.webp',
  './ban-quran-800.webp',
  './ban-ramadan-800.webp',
