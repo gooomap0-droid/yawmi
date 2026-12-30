@@ -385,7 +385,7 @@ function homeHTML() {
 
   var C = 2 * Math.PI * 54, pct = max ? Math.min(1, done / max) : 0;
   html += '<div class="card today photo">' +
-    '<img class="today-bg" src="./ban-home-800.webp" srcset="./ban-home-800.webp 800w, ./ban-home.webp 1600w" sizes="(max-width:430px) 92vw, 560px" alt="" decoding="async">' +
+    '<img class="today-bg" src="./ban-home-800.webp" alt="" decoding="async">' +
     '<span class="today-scrim" aria-hidden="true"></span>' +
     '<svg class="sky" viewBox="0 0 260 100" aria-hidden="true" preserveAspectRatio="xMinYMax meet">' +
     '<g class="mosque">' +
@@ -764,7 +764,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '164';
+var APP_VER = '165';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
