@@ -37,7 +37,15 @@ var App = window.App = {
 };
 
 function ar(n) { return String(n).split('').map(function (c) { return AR[+c] !== undefined ? AR[+c] : c; }).join(''); }
-function pts(n) { return n === 1 ? 'نقطة' : n === 2 ? 'نقطتين' : ar(n) + ' نقط'; }
+function pts(n) {
+  n = Math.round(Math.abs(+n || 0));
+  var h = n % 100;
+  if (n === 0) return ar(0) + ' نقطة';
+  if (n === 1) return 'نقطة';
+  if (n === 2) return 'نقطتان';
+  if (h >= 3 && h <= 10) return ar(n) + ' نقاط';
+  return ar(n) + ' نقطة';
+}
 function key(d) { var m = d.getMonth() + 1, x = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (x < 10 ? '0' : '') + x; }
 function shortDate(d) { return ar(d.getDate()) + ' ' + MONTHS[d.getMonth()]; }
 function startOfWeek(d) { var s = new Date(d.getFullYear(), d.getMonth(), d.getDate()); s.setDate(s.getDate() - ((s.getDay() + 1) % 7)); return s; }
@@ -756,7 +764,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '163';
+var APP_VER = '164';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
