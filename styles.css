@@ -1063,3 +1063,7 @@ body.with-bar #app{padding-bottom:78px}
 .sh.sec .sech{min-height:50px;padding-top:6px;padding-bottom:6px}
 .credit{margin-top:6px}
 body.with-bar #app{padding-bottom:84px}
+/* ===== v187: الفوتر يطلع فوق شريط التنقل ===== */
+.credit{margin-top:0;margin-bottom:6px}
+.sh.sec .sech{min-height:48px}
+body.with-bar #app{padding-bottom:90px}
