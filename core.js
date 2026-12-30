@@ -441,6 +441,9 @@ function homeHTML() {
       '<span class="rmh-s">' + (rn >= 1 && rn <= 30 ? 'اليوم ' + ar(rn) + ' من رمضان' : 'الإمساكية وعدّاد الأيام والختمة') + '</span></button>';
   }
   html += '<div class="card tasks">' + secBlock('d', 'مهام يومية', true) + secBlock('w', 'مهام أسبوعية', false) + secBlock('m', 'مهام شهرية', false) + '</div>';
+  html += '<div class="quick">' + [['#/settings','الإعدادات','settings'],['#/tools','الأدوات','tools'],['#/ramadan','رمضان','ramadan'],['#/quran','القرآن','quran']].map(function (t) {
+    return '<button class="qtile" data-act="go" data-to="' + t[0] + '"><span class="qi" aria-hidden="true">' + NAVICON[t[2]] + '</span><span class="ql">' + t[1] + '</span></button>';
+  }).join('') + '</div>';
   html += '<div class="credit"><i class="rule"></i>' +
     '<span class="cr-tx">الإصدار ' + ar(+APP_VER) + ' · <span class="cr-by">made by ARTS</span></span>' +
     '<i class="rule"></i></div>';
@@ -564,14 +567,15 @@ App.screens.tools = function () {
   return html;
 };
 
-function tabbar(name) {
-  var I = {
+var NAVICON = {
     home: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 11.4 12 5l8 6.4"/><path d="M6.6 10.4V19h10.8v-8.6"/></svg>',
     quran: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h5.4A2.6 2.6 0 0 1 12 8.1V19a1.7 1.7 0 0 0-1.7-1.7H4z"/><path d="M20 5.5h-5.4A2.6 2.6 0 0 0 12 8.1V19a1.7 1.7 0 0 1 1.7-1.7H20z"/></svg>',
     tools: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.6"/></svg>',
     ramadan: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>',
     settings: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.1"/><circle cx="10" cy="17" r="2.1"/></svg>'
   };
+function tabbar(name) {
+  var I = NAVICON;
   var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/ramadan', 'رمضان', 'ramadan'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
   return '<div class="navwave" aria-hidden="true"></div><nav class="tabbar" aria-label="التنقل">' + tabs.map(function (t) {
     return '<button class="tab' + (name === t[2] ? ' on' : '') + '" data-act="go" data-to="' + t[0] + '"' + (name === t[2] ? ' aria-current="page"' : '') + '>' +
@@ -626,6 +630,7 @@ function render(keepScroll) {
   var isRoot = r.name === 'home' || ROOTS[r.name];
   if (isRoot) host.innerHTML += tabbar(r.name);
   document.body.classList.toggle('with-bar', !!isRoot);
+  document.body.classList.toggle('art', r.name === 'home');
   if (!keepScroll) window.scrollTo(0, drafts ? drafts.y : 0);
   if (deferred) { var b = document.getElementById('installBtn'); if (b) b.hidden = false; }
   putDrafts(drafts);
@@ -781,7 +786,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '177';
+var APP_VER = '179';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
