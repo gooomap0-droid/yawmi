@@ -305,11 +305,14 @@ function bar(title, sub, opts) {
   opts = opts || {};
   var right = opts.chip || '';
   var left = opts.back ? '<button class="back" data-act="back" aria-label="رجوع">›</button>' : '';
-  var me = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""><i class="dot" aria-hidden="true"></i></button><span class="madeby">الشيخ عاشور رحمة الله عليه</span>';
+  var meBtn = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""><i class="dot" aria-hidden="true"></i></button>';
+  var meName = '<span class="madeby">الشيخ عاشور رحمة الله عليه</span>';
+  var me = meBtn + meName;
   var cal = '<svg class="cal" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>';
   var head = opts.me
-    ? '<div class="grow idhead"><div class="idrow">' + me + '</div>' +
-      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>'
+    ? '<div class="grow idhead"><div class="hd-row">' + meBtn +
+      '<div class="hd-stack idrow">' + meName +
+      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div></div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); setTimeout(function () { fitHeadName(); fitBannerNote(); }, 160); }
   if (!opts.me) setTimeout(fitHeadName, 0);
@@ -765,7 +768,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '166';
+var APP_VER = '167';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
