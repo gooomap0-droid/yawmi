@@ -280,6 +280,17 @@ function fitHeadName() {
   if (!(fs > 4)) fs = 4;
   el.style.fontSize = fs + 'px';
 }
+function fitDua() {
+  var d = document.querySelector('.dua');
+  if (!d) return;
+  var h2 = d.querySelector('h2'), p = d.querySelector('p');
+  [h2, p].forEach(function (el) {
+    if (!el) return;
+    var avail = el.clientWidth;
+    if (avail) fitLine(el, avail);
+  });
+}
+
 function fitBannerNote() {
   var note = document.querySelector('.banner-note');
   if (!note) return;
@@ -314,11 +325,14 @@ function bar(title, sub, opts) {
       '<div class="hd-stack idrow">' + meName +
       '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div></div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
-  if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); setTimeout(function () { fitHeadName(); fitBannerNote(); }, 160); }
+  if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); fitDua(); }, 0); setTimeout(function () { fitHeadName(); fitBannerNote(); fitDua(); }, 160); }
   if (!opts.me) setTimeout(fitHeadName, 0);
   if (!opts.me) setTimeout(function () { if (App.fitHeaderName) App.fitHeaderName(); }, 0);
-  var dedication = opts.me ? '<div class="banner-note"><span class="primary">صدقة جارية على روح خالي الشيخ عاشور</span>' +
-    '<span class="secrow"><i class="rule"></i><span class="secondary">اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</span><i class="rule"></i></span></div>' : '';
+  var dedication = opts.me ? '<div class="dua">' +
+    '<img class="dua-mosque" src="dua-mosque.png" alt="" decoding="async">' +
+    '<img class="dua-leaf" src="dua-leaf.png" alt="" decoding="async">' +
+    '<h2>صدقة جارية على روح خالي الشيخ عاشور</h2>' +
+    '<p>اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</p></div>' : '';
   return '<div class="bar' + (opts.me ? ' idbar' : '') + '">' + (opts.back ? left : '') + head + right + dedication + '</div>';
 }
 
@@ -768,7 +782,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '169';
+var APP_VER = '170';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
