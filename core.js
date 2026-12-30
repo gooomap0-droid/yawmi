@@ -253,6 +253,25 @@ function fitLine(el, avail) {
   if (!(fs > 4)) fs = 4;
   el.style.fontSize = fs + 'px';
 }
+function fitHeadName() {
+  var row = document.querySelector('.idrow');
+  var el = row && row.querySelector('.madeby');
+  if (!row || !el) return;
+  var photo = row.querySelector('.me');
+  var avail = row.clientWidth - (photo ? photo.getBoundingClientRect().width : 0) - 9;
+  if (avail <= 0) return;
+  var cssPx = parseFloat(getComputedStyle(el).fontSize) || 13;
+  el.style.fontSize = '100px';
+  el.style.width = 'max-content';
+  el.style.overflow = 'visible';
+  var natural = el.scrollWidth;
+  el.style.width = '';
+  el.style.overflow = '';
+  if (!natural) return;
+  var fs = Math.min(cssPx, Math.floor((avail * 100 / natural) * 100) / 100);
+  if (!(fs > 4)) fs = 4;
+  el.style.fontSize = fs + 'px';
+}
 function fitBannerNote() {
   var note = document.querySelector('.banner-note');
   if (!note) return;
@@ -278,13 +297,13 @@ function bar(title, sub, opts) {
   opts = opts || {};
   var right = opts.chip || '';
   var left = opts.back ? '<button class="back" data-act="back" aria-label="رجوع">›</button>' : '';
-  var me = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""></button><span class="madeby">made by ARTS</span>';
+  var me = '<button class="me" data-act="meface" aria-label="صورة الشيخ عاشور"><img src="arts-face.jpg" alt=""></button><span class="madeby">الشيخ عاشور رحمة الله عليه</span>';
   var cal = '<svg class="cal" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>';
   var head = opts.me
     ? '<div class="grow idhead"><div class="idrow">' + me + '</div>' +
       '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
-  if (opts.me) { setTimeout(fitBannerNote, 0); setTimeout(fitBannerNote, 160); }
+  if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); setTimeout(function () { fitHeadName(); fitBannerNote(); }, 160); }
   var dedication = opts.me ? '<div class="banner-note"><span class="primary">صدقة جارية على روح خالي الشيخ عاشور</span>' +
     '<span class="secrow"><i class="rule"></i><span class="secondary">اللهم اغفر له وارحمه واجعل هذا العمل صدقة جارية له</span><i class="rule"></i></span></div>' : '';
   return '<div class="bar' + (opts.me ? ' idbar' : '') + '">' + (opts.back ? left : '') + head + right + dedication + '</div>';
@@ -382,7 +401,7 @@ function homeHTML() {
     '<circle class="track" cx="62" cy="62" r="54"></circle>' +
     '<circle class="bar" cx="62" cy="62" r="54" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '"></circle>' +
     '</svg><div class="mid"><div class="big">' + ar(done) + '</div><div class="small">من ' + ar(max) + '</div></div></div>' +
-    '<div class="txt"><div class="k">نقط النهارده</div><div class="v">' +
+    '<div class="txt"><div class="k">نقاط اليوم</div><div class="v">' +
     (max && done >= max ? 'النهارده كامل' : 'باقي ' + pts(max - done)) + '</div></div></div>';
 
   if (App.ramadanInWindow && App.ramadanInWindow(new Date())) {
@@ -689,7 +708,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '152';
+var APP_VER = '153';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
