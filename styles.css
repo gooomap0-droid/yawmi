@@ -1089,10 +1089,10 @@ body.art{background:transparent}
 .hd-wrap{background-size:92% auto;background-position:center bottom}
 .today.photo .today-bg{width:46%}
 .today.photo .today-in{width:54%;flex-direction:column;position:relative;gap:6px;padding:16px 8px}
-.today.photo .ring{position:absolute;left:0;top:50%;transform:translateY(-50%);width:64px;height:64px;order:0}
+.today.photo .ring{position:absolute;left:0;top:50%;transform:translateY(-50%);width:104px;height:104px;order:0}
 .today.photo .ring .track{stroke:rgba(255,255,255,.3);stroke-width:5}
 .today.photo .ring .bar{stroke:#8fe0b0;stroke-width:5}
-.today.photo .txt{order:1;width:100%;padding-inline-start:0;padding-inline-end:60px}
+.today.photo .txt{order:1;width:100%;padding-inline-start:0;padding-inline-end:72px}
 .today.photo .v{font-size:17px}
 body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;z-index:-2;pointer-events:none;
  background-image:linear-gradient(180deg,rgba(238,247,240,0) 0%,rgba(180,220,190,.45) 30%,rgba(140,199,155,.92) 62%,#7fbe8f 100%),url(dua-leaf.png),url(dua-leaf.png);
