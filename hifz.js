@@ -92,6 +92,14 @@ function streak() {
   return n;
 }
 function todayDone() { return !!S().log[tk()]; }
+/* رقم اليوم من أول يوم فتح فيه شاشة الحفظ: أول يوم = ١، وبيزيد واحد كل يوم */
+function dayNo(k) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(k || ''))) return 1;
+  var a = String(k).split('-'), b = tk().split('-');
+  var d0 = new Date(+a[0], +a[1] - 1, +a[2]), d1 = new Date(+b[0], +b[1] - 1, +b[2]);
+  var n = Math.round((d1 - d0) / 86400000) + 1;
+  return n > 0 ? n : 1;
+}
 function markDone() { var s = S(), t = tk(); s.log[t] = (s.log[t] || 0) + 1; }
 
 /* ---------- نص الآيات من ملفات التطبيق نفسها ---------- */
@@ -134,6 +142,8 @@ async function ayahText(s, a1, a2) {
 /* ---------- الشاشة ---------- */
 App.screens.hifz = function () {
   var s = S();
+  /* أول يوم يفتح فيه شاشة الحفظ بيتسجل مرة واحدة، ومنه بنحسب «الأيام» */
+  if (!s.since) { s.since = tk(); App.save(); }
   /* الورد المفتوح محفوظ لآخر يوم اشتغل فيه، فأي إعادة تحميل ترجّعه زي ما كان */
   if (!App.hfUnit && s.open && s.open.day === tk() && unitById(s.open.id)) App.hfUnit = s.open.id;
   if (App.hfUnit) return unitScreen(unitById(App.hfUnit));
@@ -157,7 +167,9 @@ App.screens.hifz = function () {
 
   /* ملخص */
   var total = smeta(p.s).c, mem = memAyahs(p.s), pct = total ? Math.round(mem / total * 100) : 0;
+  var dn = dayNo(s.since);
   html += '<div class="card pad" style="margin-bottom:12px">' +
+    '<div class="kv"><span>الأيام من البداية</span><span class="v">' + ar(dn) + (dn === 1 ? ' يوم' : ' أيام') + '</span></div>' +
     '<div class="kv"><span>ستريك</span><span class="v" style="font-weight:700;color:var(--teal)">' + (st ? ar(st) + (st === 1 ? ' يوم' : ' أيام') : 'ابدأ النهارده') + '</span></div>' +
     '<div class="kv"><span>محفوظ من ' + esc(smeta(p.s).name) + '</span><span class="v">' + ar(mem) + ' من ' + ar(total) + ' آية</span></div>' +
     '<div class="hfbar"><span style="width:' + pct + '%"></span></div>' +
