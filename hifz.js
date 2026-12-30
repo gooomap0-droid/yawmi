@@ -47,6 +47,12 @@ function addDays(k, n) {
   return key(d);
 }
 /* الاختيار بيتحفظ عشان إعادة الرسم ما ترجّعش السورة الأولى */
+/* أي خروج من شاشة الحفظ (رجوع النظام، تاب، أي تنقّل) بيقفل الورد المفتوح ويحفظ */
+window.addEventListener('hashchange', function () {
+  var h = (location.hash || '#/').replace(/^#/, '');
+  if (h.indexOf('/hifz') !== 0) leaveUnit();
+});
+
 document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'hf-surah') {
     App.hfPick = +e.target.value;
@@ -140,12 +146,16 @@ async function ayahText(s, a1, a2) {
 }
 
 /* ---------- الشاشة ---------- */
+/* الورد المفتوح بيترجع بعد إعادة تحميل الصفحة بس (مرة واحدة في كل تحميل)، مش بعد أي تنقّل */
+var openRestored = false;
 App.screens.hifz = function () {
   var s = S();
   /* أول يوم يفتح فيه شاشة الحفظ بيتسجل مرة واحدة، ومنه بنحسب «الأيام» */
   if (!s.since) { s.since = tk(); App.save(); }
-  /* الورد المفتوح محفوظ لآخر يوم اشتغل فيه، فأي إعادة تحميل ترجّعه زي ما كان */
-  if (!App.hfUnit && s.open && s.open.day === tk() && unitById(s.open.id)) App.hfUnit = s.open.id;
+  if (!openRestored) {
+    openRestored = true;
+    if (!App.hfUnit && s.open && s.open.day === tk() && unitById(s.open.id)) App.hfUnit = s.open.id;
+  }
   if (App.hfUnit) return unitScreen(unitById(App.hfUnit));
   if (App.hfEdit) return editScreen(App.hfEdit);
 
@@ -388,7 +398,12 @@ function planToast(wards, per, prefix) {
   if (n < per) { App.toast(prefix + ' · آخر ورد ' + ayahText2(n) + '، لأن ده اللي فاضل'); return; }
   App.toast(prefix + ' · ' + ar(wards.length) + ' ورد');
 }
-function leaveUnit() { App.hfUnit = null; App.hfText = null; App.hfShown = false; if (App.state.hifz) { App.state.hifz.shown = null; App.state.hifz.open = null; } }
+function leaveUnit() {
+  var had = App.hfUnit || (App.state.hifz && App.state.hifz.open);
+  App.hfUnit = null; App.hfText = null; App.hfShown = false;
+  if (App.state.hifz) { App.state.hifz.shown = null; App.state.hifz.open = null; }
+  if (had) App.save();
+}
 function planFor(surah, per) {
   per = clampPer(per);
   if (!smeta(surah).c) { App.toast('مش لاقي السورة دي، جرّب تانية'); return; }
@@ -518,6 +533,7 @@ App.actions['hf-open'] = function (el) {
   App.hfUnit = el.getAttribute('data-id');
   App.hfText = null; App.hfShown = false; App.hfErr = false;
   S().shown = null; S().open = { id: App.hfUnit, day: tk() };
+  App.save();
   App.render();
 };
 App.actions['hf-back'] = function () {
