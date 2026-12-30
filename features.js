@@ -229,18 +229,39 @@ function setCardsPer(n) {
   n = Math.round(+n || 0);
   if (!(n > 0)) { App.toast('اكتب رقم من ١ لـ ١٠٠'); return; }
   n = Math.min(100, n);
-  var s = CD();
-  s.per = n; s.day = null; s.flip = false;
+  var c = CD();
+  c.per = n;
+  if (c.sess && typeof c.sess === 'object') {
+    Object.keys(c.sess).forEach(function (kk) { if (c.sess[kk] && typeof c.sess[kk] === 'object') { c.sess[kk].day = null; c.sess[kk].flip = false; } });
+  }
   todayQueue();
   cardView = -1; flip = false;
   App.save();
   App.renderKeep();
-  var t = Math.min(n, DECK.length);
-  if (n > DECK.length) App.toast('المجموعة فيها ' + ar(DECK.length) + ' بس، فجلسة النهارده هتبقى ' + ar(t) + ' بدل ' + ar(n));
+  var t = Math.min(n, deckList().length);
+  if (n > deckList().length) App.toast('المجموعة فيها ' + ar(deckList().length) + ' بس، فجلسة النهارده هتبقى ' + ar(t) + ' بدل ' + ar(n));
   else App.toast('جلسة النهارده ' + countText(t));
 }
+/* مجموعتين: تعبيرات عامة، ومصطلحات شغل (مقاولات وجودة) */
+function deckKey() { return CD().deck === 'work' ? 'work' : 'gen'; }
+function deckOf(k) { return k === 'work' ? (window.YAWMI_DECK_WORK || []) : DECK; }
+function deckList() { return deckOf(deckKey()); }
+function deckName(k) { return k === 'work' ? 'شغل وQC' : 'تعبيرات عامة'; }
+/* كل مجموعة ليها جلسة النهارده بتاعتها، فالتبديل بينهم ما بيضيّعش تقدم التانية */
+function sess() {
+  var c = CD();
+  if (!c.sess || typeof c.sess !== 'object') {
+    c.sess = {};
+    if (Array.isArray(c.queue)) {
+      c.sess.gen = { day: c.day, per: c.per, want: c.want, queue: c.queue, pos: c.pos, knew: c.knew || [], miss: c.miss || [], flip: c.flip, fPos: c.fPos };
+    }
+  }
+  var k = deckKey(), s = c.sess[k];
+  if (!s || typeof s !== 'object') s = c.sess[k] = {};
+  return s;
+}
 function todayQueue() {
-  var s = CD(), k = tk(), n = DECK.length, per = cardsPer(), want = Math.min(per, n);
+  var s = sess(), k = tk(), deck = deckList(), n = deck.length, per = cardsPer(), want = Math.min(per, n);
   if (s.day !== k || s.per !== per || !Array.isArray(s.queue) || s.want !== want) {
     var start = n ? (App.dayIndex() * per) % n : 0, ids = [];
     for (var i = 0; i < want; i++) ids.push((start + i) % n);
@@ -261,23 +282,25 @@ function perCard(want) {
   o += '<div class="hfwe"><input id="cfWords" inputmode="numeric" maxlength="3" placeholder="رقم تاني" value="' + (custom ? ar(per) : '') + '" aria-label="عدد التعبيرات في اليوم">' +
     '<button class="btn" data-act="cards-perset">حدّد</button></div>' +
     '<p class="note" style="margin:6px 0 0">العدد بيتحفظ على جهازك، ويفضل زي ما هو.</p>';
-  if (per > DECK.length) {
-    o += '<p class="note" style="margin:6px 0 0">المجموعة فيها ' + ar(DECK.length) + ' بس، فجلسة النهارده هتبقى ' + ar(want) + ' بدل ' + ar(per) + '.</p>';
+  if (per > deckList().length) {
+    o += '<p class="note" style="margin:6px 0 0">المجموعة فيها ' + ar(deckList().length) + ' بس، فجلسة النهارده هتبقى ' + ar(want) + ' بدل ' + ar(per) + '.</p>';
   }
   return o + '</div>';
 }
 function markSeen(i) {
   var c = App.state.cards;
   if (!Array.isArray(c.seen)) c.seen = [];
-  c.seen.push({ i: i, d: tk() });
+  c.seen.push({ i: i, d: tk(), k: deckKey() });
   if (c.seen.length > 400) c.seen = c.seen.slice(-400);
 }
 function seenUnique() {
   var c = App.state.cards, list = Array.isArray(c.seen) ? c.seen : [], out = [], seen = {};
   for (var i = list.length - 1; i >= 0; i--) {
     var r = list[i];
-    if (!r || typeof r.i !== 'number' || seen[r.i]) continue;
-    seen[r.i] = 1; out.push(r);
+    if (!r || typeof r.i !== 'number') continue;
+    var key = (r.k === 'work' ? 'work' : 'gen') + ':' + r.i;
+    if (seen[key]) continue;
+    seen[key] = 1; out.push(r);
   }
   return out;
 }
@@ -316,16 +339,21 @@ if (window.speechSynthesis && speechSynthesis.addEventListener) {
   });
 }
 App.screens.cards = function () {
-  if (!DECK.length) return bar('فلاش كاردز', '') + '<div class="card pad">مفيش تعبيرات.</div>';
+  var deck = deckList();
+  if (!deck.length) return bar('فلاش كاردز', '') + '<div class="card pad">مفيش تعبيرات.</div>';
   var s = todayQueue(), total = s.queue.length, n = seenCount();
   /* الكشف محفوظ في بيانات جلسة النهارده، فأي إعادة تحميل أو إعادة رسم ما تقلبش الكارت تاني */
   flip = !!s.flip && +s.fPos === s.pos;
-  var html = bar('فلاش كاردز', perLabel(s.want || Math.min(cardsPer(), DECK.length)));
+  var html = bar('فلاش كاردز', deckName(deckKey()) + ' · ' + perLabel(s.want || Math.min(cardsPer(), deck.length)));
+  html += '<div class="chips wrap deckpick">' +
+    '<button class="chip-btn" data-act="deck" data-k="gen" data-on="' + (deckKey() === 'gen' ? 1 : 0) + '">تعبيرات عامة</button>' +
+    '<button class="chip-btn" data-act="deck" data-k="work" data-on="' + (deckKey() === 'work' ? 1 : 0) + '">شغل وQC</button>' +
+    '</div>';
   var pastBtn = '<div class="btns"><button class="btn ghost block" data-act="go" data-to="#/seen">' +
     (n ? 'سجل الكلمات (' + ar(n) + ')' : 'سجل الكلمات') + '</button></div>';
 
   if (cardView >= 0 && cardView < s.pos) {
-    var rw = DECK[s.queue[cardView]] || ['—', '—', '—', '', ''];
+    var rw = deck[s.queue[cardView]] || ['—', '—', '—', '', ''];
     var rspk = canSpeak() ? '<button class="spk" data-act="say" data-i="' + s.queue[cardView] + '" data-what="chunk" aria-label="اسمع التعبير">' + SPK + '</button>' : '';
     html += '<div class="card pad center">' +
       '<div class="cardtop"><span class="hint">مراجعة تعبير ' + ar(cardView + 1) + ' من ' + ar(total) + '</span>' + rspk + '</div>' +
@@ -357,7 +385,7 @@ App.screens.cards = function () {
     html += perCard(s.want);
     return html;
   }
-  var w = DECK[s.queue[s.pos]] || ['—', '—', '—', '', ''];
+  var w = deck[s.queue[s.pos]] || ['—', '—', '—', '', ''];
   var spkBtn = canSpeak() ? '<button class="spk" data-act="say" data-i="' + s.queue[s.pos] + '" data-what="chunk" aria-label="اسمع التعبير">' + SPK + '</button>' : '';
   html += '<div class="card pad center">' +
     '<div class="cardtop"><span class="hint">تعبير ' + ar(s.pos + 1) + ' من ' + ar(total) + '</span>' + spkBtn + '</div>' +
@@ -388,10 +416,11 @@ App.screens.seen = function () {
   }
   html += '<div class="list">';
   list.forEach(function (r) {
-    var w = DECK[r.i];
+    var w = deckOf(r.k)[r.i];
     if (!w) return;
     var open = logOpen === r.i;
-    var sp = canSpeak() ? '<button class="spk sm2" data-act="say" data-i="' + r.i + '" data-what="chunk" aria-label="اسمع التعبير">' + SPK + '</button>' : '';
+    var rk = r.k === 'work' ? 'work' : 'gen';
+    var sp = canSpeak() ? '<button class="spk sm2" data-act="say" data-i="' + r.i + '" data-k="' + rk + '" data-what="chunk" aria-label="اسمع التعبير">' + SPK + '</button>' : '';
     html += '<div class="seenrow' + (open ? ' open' : '') + '" data-act="sopen" data-i="' + r.i + '" role="button" tabindex="0">' +
       '<div class="srowtop"><div class="sc">' + esc(w[0]) + '</div>' + sp + '</div>' +
       '<div class="sm">' + esc(w[1]) + '</div>' +
@@ -399,7 +428,7 @@ App.screens.seen = function () {
       (open ? '<div class="sx2">' +
         '<div class="ex">' + esc(w[2]) + '</div>' +
         (w[3] ? '<div class="ex-ar">(' + esc(w[3]) + ')</div>' : '') +
-        (canSpeak() ? '<div class="exsay"><button class="btn ghost tiny" data-act="say" data-i="' + r.i + '" data-what="ex">اسمع المثال</button></div>' : '') +
+        (canSpeak() ? '<div class="exsay"><button class="btn ghost tiny" data-act="say" data-i="' + r.i + '" data-k="' + rk + '" data-what="ex">اسمع المثال</button></div>' : '') +
         '</div>' : '') +
       '</div>';
   });
@@ -408,7 +437,7 @@ App.screens.seen = function () {
   return html;
 };
 App.actions['say'] = function (t) {
-  var i = +t.getAttribute('data-i'), w = DECK[i];
+  var i = +t.getAttribute('data-i'), k = t.getAttribute('data-k'), w = (k ? deckOf(k) : deckList())[i];
   if (!w) return;
   var what = t.getAttribute('data-what') || 'chunk';
   say(what === 'ex' ? w[2] : w[0]);
@@ -426,6 +455,13 @@ App.actions['flip'] = function () {
   var s = todayQueue();
   flip = !(!!s.flip && +s.fPos === s.pos);
   s.flip = flip; s.fPos = s.pos;
+  App.save(); App.render();
+};
+App.actions['deck'] = function (t) {
+  var k = t.getAttribute('data-k') === 'work' ? 'work' : 'gen';
+  if (deckKey() === k) return;
+  CD().deck = k;
+  flip = false; cardView = -1;
   App.save(); App.render();
 };
 App.actions['cards-per'] = function (t) { var n = +t.getAttribute('data-n') || 0; if (n) setCardsPer(n); };
