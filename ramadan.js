@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var App = window.App;
-var ar = App.ar, esc = App.esc;
+var ar = App.ar, esc = App.esc, bar = App.bar, hero = App.hero;
 
 var START = new Date(2027, 1, 8);           /* الاثنين ٨ فبراير ٢٠٢۷ */
 var DAY = 86400000;
@@ -106,12 +106,13 @@ App.screens.ramadan = function () {
   var khCount = Object.keys(s.khatma).filter(function (k) { return s.khatma[k]; }).length;
   var pages = Math.ceil(604 / 30);
 
-  var sub = started
-    ? '<span class="adhpill">اليوم ' + ar(today) + ' من رمضان</span>'
-    : n > 0 ? '<span class="adhpill">باقي ' + ar(n) + ' يوم</span>'
-      : '<span class="adhpill done">خلص رمضان</span>';
+  var pill = started
+    ? 'اليوم ' + ar(today) + ' من رمضان'
+    : n > 0 ? 'باقي ' + ar(n) + ' يوم'
+      : 'خلص رمضان';
 
-  var html = '<div class="bar"><div class="grow"><h1>رمضان ١٤٤٨</h1><div class="sub">' + sub + '</div></div></div>';
+  var html = bar('رمضان ١٤٤٨', '', {});
+  html += hero('رمضان ١٤٤٨', pill, 'ramadan', 'ban-ramadan');
 
   /* تهنئة اقتراب رمضان — دعاء بصيغة عامة، من غير نسبة ولا اقتباس قرآني */
   html += '<div class="card rmgreet">' +
