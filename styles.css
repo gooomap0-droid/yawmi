@@ -819,7 +819,7 @@ body.with-bar #app{padding-bottom:120px}
 .hd-stack .sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar.idbar .banner-note{margin-top:2px;gap:6px}
 .me{overflow:hidden;border-radius:999px}
-.me img{object-fit:cover;object-position:65% 70%;transform:scale(1.15);transform-origin:50% 50%}
+.me img{object-fit:cover;object-position:60% 78%;transform:scale(1.55);transform-origin:50% 50%}
 @media (max-width:360px){
   .hd-stack h1{font-size:19px}
   .hd-stack .madeby{font-size:11px}
