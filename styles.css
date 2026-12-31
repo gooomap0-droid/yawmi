@@ -1119,7 +1119,7 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .hd-stack .subrow{flex-wrap:wrap!important;justify-content:center!important;row-gap:2px!important}
 .hd-stack .subrow .sub{flex-basis:100%!important;text-align:center!important}
 
-/* ===== v203: كارت النقط بتصميم صاحبه — الصورة مالية الكارت والنص شمال والحلقة يمين ===== */
+/* ===== v204: كارت النقط بتصميم صاحبه — الصورة مالية الكارت والنص شمال والحلقة يمين ===== */
 .card.today.photo{position:relative;overflow:hidden;border-radius:26px;min-height:210px;
   border-color:rgba(11,85,53,.3);background:#0b5535}
 .today.photo .today-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
@@ -1134,11 +1134,11 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
   flex:0 0 auto;width:110px;height:110px;z-index:3}
 .today.photo .ring svg{width:110px;height:110px;transform:rotate(-90deg);display:block;
   filter:drop-shadow(0 2px 7px rgba(0,40,20,.35))}
-.today.photo .ring .track{fill:none;stroke:rgba(255,255,255,.22);stroke-width:12}
-.today.photo .ring .bar{fill:none;stroke:#c6f6d6;stroke-width:13;stroke-linecap:round;
-  filter:drop-shadow(0 0 6px rgba(150,240,190,.7))}
+.today.photo .ring .track{fill:none;stroke:rgba(3,40,24,.36);stroke-width:12}
+.today.photo .ring .bar{fill:none;stroke:#a9ecc6;stroke-width:13;stroke-linecap:round;
+  filter:drop-shadow(0 0 5px rgba(150,245,195,.85))}
 .today.photo .ring .mid{display:flex!important;flex-direction:column;align-items:center;justify-content:center;
-  position:absolute;inset:12px;background:rgba(4,44,26,.16);border-radius:50%}
+  position:absolute;inset:12px;background:rgba(4,44,26,.34);border-radius:50%}
 .today.photo .ring .big{font-size:20px;font-weight:800;color:#fff;line-height:1;letter-spacing:-.5px}
 .today.photo .ring .small{font-size:10px;font-weight:600;color:rgba(255,255,255,.88);margin-top:3px}
 .today.photo .txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
