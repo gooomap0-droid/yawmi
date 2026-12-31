@@ -620,12 +620,23 @@ function putDrafts(d) {
   }
   if (typeof App.afterDrafts === 'function') { try { App.afterDrafts(); } catch (err4) {} }
 }
+var HOMEICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.6 12 4.2l8 6.4"/><path d="M6.6 9.9V19h10.8V9.9"/></svg>';
+function addHomeBtn(host) {
+  var bars = host.querySelectorAll('.bar'), i, b;
+  for (i = 0; i < bars.length; i++) {
+    b = bars[i];
+    if (b.querySelector('.homeb')) continue;
+    if (b.querySelector('[data-act="go"][data-to="#/"]')) continue;
+    b.insertAdjacentHTML('beforeend', '<button class="back homeb" data-act="go" data-to="#/" aria-label="الرئيسية">' + HOMEICON + '</button>');
+  }
+}
 function render(keepScroll) {
   var r = route();
   var screen = r.name === 'home' ? null : App.screens[r.name];
   var host = document.getElementById('app');
   var drafts = grabDrafts();
   host.innerHTML = screen ? screen(r.arg, r.arg2) : homeHTML();
+  if (r.name !== 'home') addHomeBtn(host);
   var isRoot = r.name === 'home' || ROOTS[r.name];
   if (isRoot) host.innerHTML += tabbar(r.name);
   document.body.classList.toggle('with-bar', !!isRoot);
@@ -785,7 +796,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '223';
+var APP_VER = '224';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
