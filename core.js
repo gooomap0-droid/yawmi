@@ -449,7 +449,7 @@ function homeHTML() {
 }
 
 App.screens.quran = function () {
-  var html = bar('القرآن', 'حديث وآية ودعاء وسور');
+  var html = topbar() + hero('القرآن', 'حديث وآية ودعاء وسور', 'quran', 'ban-quran');
   var items = [
     ['#/hadith', 'حديث اليوم', 'حديث مختلف كل يوم بمصدره', '📜'],
     ['#/dua', 'دعاء اليوم', 'دعاء بدليله', '🤲'],
@@ -784,7 +784,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '212';
+var APP_VER = '213';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
