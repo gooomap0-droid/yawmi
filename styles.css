@@ -1379,3 +1379,9 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .rmtk-box{background:none;padding:0;cursor:pointer;font-family:inherit}
 .rmtk-go{flex:0 0 auto;color:#8aa595;font-size:20px;line-height:1;margin-inline-start:2px}
 
+/* ===== v287: تعديل مهام رمضان ===== */
+.rmtask.ed{gap:10px}
+.rmtk-in{flex:1 1 auto;min-width:0;background:none;border:0;border-bottom:1px solid var(--line2);font:inherit;font-size:15px;color:var(--ink);padding:4px 0}
+.rmtk-del{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:none;border:1px solid var(--line2);color:var(--muted);font-size:16px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;font-family:inherit}
+.rmtk-add{margin:6px 0 12px}
+
