@@ -246,7 +246,7 @@ App.toggle = function (id, sec) {
   }
   save(); renderKeep();
 };
-App.go = function (h) { location.hash = h; };
+App.go = function (h) { App.scrollMem = App.scrollMem || {}; App.scrollMem[location.hash] = window.scrollY; location.hash = h; };
 App.toast = function (msg) {
   var t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
@@ -663,7 +663,7 @@ function render(keepScroll) {
   if (isRoot) host.innerHTML += tabbar(r.name);
   document.body.classList.toggle('with-bar', !!isRoot);
   document.body.classList.toggle('art', r.name === 'home');
-  if (!keepScroll) window.scrollTo(0, drafts ? drafts.y : 0);
+  if (!keepScroll) { var _mem = App.scrollMem && App.scrollMem[location.hash]; window.scrollTo(0, _mem || (drafts ? drafts.y : 0)); }
   if (deferred) { var b = document.getElementById('installBtn'); if (b) b.hidden = false; }
   putDrafts(drafts);
 }
