@@ -449,7 +449,7 @@ function homeHTML() {
     '<div class="ring"><svg viewBox="0 0 124 124" aria-hidden="true">' +
     '<circle class="track" cx="62" cy="62" r="54"></circle>' +
     '<circle class="bar" cx="62" cy="62" r="54" stroke-dasharray="' + Math.max(0, C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="0"></circle>' +
-    '</svg><div class="mid"><div class="big">' + ar(Math.max(0, max - done)) + '</div>' +
+    '</svg><div class="mid"><div class="big">' + ar(Math.max(0, done)) + '</div>' +
     '<div class="small">من ' + ar(max) + '</div></div></div>' +
     '<div class="txt"><div class="k">نقاط اليوم</div><div class="v">' +
     (max && done >= max ? 'النهارده كامل' : 'باقي ' + gold(pts(max - done))) + '</div></div></div></div>';
@@ -818,7 +818,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '280';
+var APP_VER = '281';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
