@@ -164,21 +164,21 @@ App.actions['ptoggle'] = function (t) {
   if (day[p]) delete day[p]; else day[p] = 1;
   if (!Object.keys(day).length) delete log[k];
   syncHabit();
-  App.save(); App.render();
+  App.save(); App.renderKeep();
 };
 App.actions['pmethod'] = function (t) {
   var m = t.getAttribute('data-m');
-  if (METHODS[m]) { cfg().method = m; App.save(); App.render(); }
+  if (METHODS[m]) { cfg().method = m; App.save(); App.renderKeep(); }
 };
 App.actions['pasr'] = function (t) {
   var v = t.getAttribute('data-v');
   cfg().asr = v === 'hanafi' ? 'hanafi' : 'shafi';
-  App.save(); App.render();
+  App.save(); App.renderKeep();
 };
 App.actions['poff'] = function (t) {
   var p = t.getAttribute('data-p'), d = +t.getAttribute('data-d') || 0, c = cfg();
   c.off[p] = Math.max(-30, Math.min(60, (c.off[p] || 0) + d));
-  App.save(); App.render();
+  App.save(); App.renderKeep();
 };
 App.actions['pgeo'] = function () {
   if (!navigator.geolocation) { App.toast('الجهاز مش بيدعم تحديد الموقع'); return; }
@@ -188,12 +188,12 @@ App.actions['pgeo'] = function () {
     c.lat = Math.round(pos.coords.latitude * 10000) / 10000;
     c.lon = Math.round(pos.coords.longitude * 10000) / 10000;
     c.auto = true;
-    App.save(); App.render(); App.toast('اتظبط على موقعك');
+    App.save(); App.renderKeep(); App.toast('اتظبط على موقعك');
   }, function () { App.toast('معرفتش آخد الموقع. المواقيت على القاهرة.'); }, { timeout: 8000, maximumAge: 600000 });
 };
 App.actions['pcairo'] = function () {
   var c = cfg(); c.lat = 30.0444; c.lon = 31.2357; c.auto = false;
-  App.save(); App.render(); App.toast('رجعت للقاهرة');
+  App.save(); App.renderKeep(); App.toast('رجعت للقاهرة');
 };
 
 /* refresh the countdown as the day passes */
@@ -203,6 +203,6 @@ setInterval(function () {
   if (App.editing) return;
   var a = document.activeElement;
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
-  App.render();
+  App.renderKeep();
 }, 30000);
 })();
