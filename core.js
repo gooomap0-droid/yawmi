@@ -48,6 +48,7 @@ function pts(n) {
 }
 function key(d) { var m = d.getMonth() + 1, x = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (x < 10 ? '0' : '') + x; }
 function shortDate(d) { return ar(d.getDate()) + ' ' + MONTHS[d.getMonth()]; }
+function todayLine() { var d = new Date(); return DAYS[(d.getDay() + 1) % 7] + ' ' + shortDate(d); }
 function startOfWeek(d) { var s = new Date(d.getFullYear(), d.getMonth(), d.getDate()); s.setDate(s.getDate() - ((s.getDay() + 1) % 7)); return s; }
 function uid() { return 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -320,7 +321,7 @@ function bar(title, sub, opts) {
   var head = opts.me
     ? '<div class="grow idhead"><div class="hd-row">' + meBtn +
       '<div class="hd-stack idrow">' + meName +
-      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>' + right + '</div></div>'
+      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1></div>' + (sub ? '<span class="hd-date">' + esc(sub) + '</span>' : '') + '</div></div>' + right + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); }
   if (!opts.me) setTimeout(fitHeadName, 0);
@@ -397,7 +398,7 @@ function homeHTML() {
   var today = new Date(), tk = key(today);
   var max = App.total(), done = App.ptsOf(tk);
   var st = App.streak();
-  var html = bar('يومي', DAYS[(today.getDay() + 1) % 7] + ' ' + shortDate(today),
+  var html = bar('يومي', todayLine(),
     { me: true, chip: '<div class="chip"><span class="cic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.3 3.6 5.2 3.6 8.4s-1.2 6.1-3.6 8.4c-2.4-2.3-3.6-5.2-3.6-8.4S9.6 5.9 12 3.6z"/></svg></span>ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</div>' });
 
   var C = 2 * Math.PI * 54, pct = max ? Math.min(1, Math.max(0, done) / max) : 0;
@@ -491,7 +492,7 @@ function topbar(opts) {
       '<span class="madeby">الشيخ عاشور رحمة الله عليه</span></div>' +
       (opts.noSettings ? '' : '<button class="tb-set" data-act="go" data-to="#/settings">' + gear + 'إعدادات</button>') +
     '</div>' +
-    '<div class="tb-mark"><span class="wm-cal">' + cal + '</span><span class="wm"><b>يومي</b></span></div>' +
+    '<div class="tb-mark"><span class="wm-cal">' + cal + '</span><span class="wm"><b>يومي</b><i>' + todayLine() + '</i></span></div>' +
     '</div>';
 }
 App.topbar = topbar;
@@ -799,7 +800,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '259';
+var APP_VER = '260';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
