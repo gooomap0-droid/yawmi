@@ -449,7 +449,7 @@ function homeHTML() {
 }
 
 App.screens.quran = function () {
-  var html = topbar() + hero('القرآن', 'حديث وآية ودعاء وسور', 'quran', 'ban-quran');
+  var html = topbar() + hero('القرآن الكريم', 'حديث وآية ودعاء وسور', 'quran', 'ban-quran', true);
   var items = [
     ['#/hadith', 'حديث اليوم', 'حديث مختلف كل يوم بمصدره', '📜'],
     ['#/dua', 'دعاء اليوم', 'دعاء بدليله', '🤲'],
@@ -494,8 +494,8 @@ function topbar(opts) {
     '</div>';
 }
 App.topbar = topbar;
-function hero(title, sub, art, photo) {
-  var cls = 'hero' + (photo ? ' has-photo' : '');
+function hero(title, sub, art, photo, plain) {
+  var cls = 'hero' + (photo ? ' has-photo' : '') + (plain ? ' plain' : '');
   var img = photo ? '<img class="hero-img" src="./' + photo + '-800.webp" srcset="./' + photo + '-800.webp 800w, ./' + photo + '.webp 1600w" sizes="(max-width:430px) 92vw, 560px" alt="" decoding="async">' : '';
   return '<div class="' + cls + '">' + img +
     (photo ? '' : '<svg class="hero-leaf" viewBox="0 0 120 120" aria-hidden="true"><path d="M8 96c0-40 26-66 66-70-4 40-26 66-66 70z" fill="currentColor" opacity=".22"/><path d="M14 92c18-18 34-30 54-38" stroke="currentColor" stroke-width="2" opacity=".3" fill="none"/></svg>') +
@@ -784,7 +784,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '213';
+var APP_VER = '214';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
