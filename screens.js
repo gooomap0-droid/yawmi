@@ -264,7 +264,7 @@ App.screens.surahs = function () {
   for (i = 1; i <= 114; i++) {
     var m = QS[i];
     if (!m) continue;
-    html += '<button class="srow" data-act="open-page" data-n="' + i + '">' +
+    html += '<button class="srow" data-act="open-surah" data-n="' + i + '">' +
       '<span class="num">' + ar(i) + '</span>' +
       '<span class="nm">سورة ' + esc(m.n) + '</span>' +
       '<span class="ct">' + ar(m.c) + ' آية</span></button>';
