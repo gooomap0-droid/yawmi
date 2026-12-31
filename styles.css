@@ -1288,3 +1288,8 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .rmsheet.open{display:flex}
 .rmsheet-in{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px var(--pad) calc(18px + env(safe-area-inset-bottom))}
 .rmsheet-in p{margin:0 0 14px;font-size:14px;line-height:1.9;color:var(--ink)}
+
+
+/* الصلوات الخمس في كارت مهام رمضان: صف واحد مدمج */
+.rmgrid.rm5{grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 4px}
+.rmgrid.rm5 .rmcell{height:40px;font-size:12px;padding:0 2px}
