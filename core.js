@@ -252,13 +252,17 @@ App.toast = function (msg) {
   clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 1800);
 };
 
+var FITC = {};
 function fitLine(el, avail) {
   if (!el || !avail) return;
+  var fk = (el.textContent || '').slice(0, 80) + '|' + Math.round(avail);
+  if (FITC[fk]) { el.style.fontSize = FITC[fk] + 'px'; return; }
   el.style.fontSize = '100px';
   var natural = el.scrollWidth;
   if (!natural) return;
   var fs = Math.floor((avail * 100 / natural) * 100) / 100;
   if (!(fs > 4)) fs = 4;
+  FITC[fk] = fs;
   el.style.fontSize = fs + 'px';
 }
 function fitHeadName() {
@@ -577,7 +581,7 @@ var NAVICON = {
   };
 function tabbar(name) {
   var I = NAVICON;
-  var tabs = [['#/', 'النهارده', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/ramadan', 'رمضان', 'ramadan'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
+  var tabs = [['#/', 'يومي', 'home'], ['#/quran', 'القرآن', 'quran'], ['#/ramadan', 'رمضان', 'ramadan'], ['#/tools', 'أدوات', 'tools'], ['#/settings', 'إعدادات', 'settings']];
   return '<div class="navwave" aria-hidden="true"></div><nav class="tabbar" aria-label="التنقل">' + tabs.map(function (t) {
     return '<button class="tab' + (name === t[2] ? ' on' : '') + '" data-act="go" data-to="' + t[0] + '"' + (name === t[2] ? ' aria-current="page"' : '') + '>' +
       '<span class="ic" aria-hidden="true">' + I[t[2]] + '</span><span class="lb">' + t[1] + '</span></button>';
@@ -787,7 +791,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '206';
+var APP_VER = '207';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
