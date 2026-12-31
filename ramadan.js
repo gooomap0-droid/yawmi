@@ -43,6 +43,17 @@ var DUAS = [
   }
 ];
 
+/* ملاحظة الموعد — في أيقونة فوق البانر، بتفتح في شيت */
+var RMNOTE = 'أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.';
+function rmInfoSheet() {
+  if (!App.rmInfo) return '';
+  return '<div class="rmsheet open" data-act="rminfo">' +
+    '<div class="rmsheet-in" data-act="rmnoop">' +
+    '<p>' + esc(RMNOTE) + '</p>' +
+    '<div class="btns"><button class="btn primary" data-act="rminfo">تم</button></div>' +
+    '</div></div>';
+}
+
 /* مهام رمضان اليومية */
 var RMTASKS = ['التراويح', 'ورد القرآن', 'قيام الليل', 'تصدق ولو بالقليل', 'صلة رحم'];
 function rmtasksHTML(s, day) {
@@ -292,10 +303,8 @@ App.screens.ramadan = function () {
       : 'خلص رمضان';
 
   var html = App.topbar ? App.topbar() : bar('رمضان ١٤٤٨', '');
-  html += hero('رمضان ١٤٤٨', pill, 'ramadan', 'ban-ramadan', true, true);
-
-  /* ملاحظة الموعد تحت البانر */
-  html += '<p class="note">أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.</p>';
+  html += '<div class="rmherowrap">' + hero('رمضان ١٤٤٨', pill, 'ramadan', 'ban-ramadan', true, true) +
+    '<button class="rminfo" data-act="rminfo" aria-label="ملاحظة الموعد" title="ملاحظة الموعد">!</button></div>';
 
   /* ١) كارت التهنئة تحت العنوان */
   html += '<div class="card rmgreet">' +
@@ -370,6 +379,7 @@ App.screens.ramadan = function () {
       '<div class="adhref">' + esc(d.src) + '</div></div>';
   });
   html += '<p class="note">مفيش دعاء ثابت عن النبي ﷺ لختم القرآن، فمحطّيتوش. والنصوص كلها منقولة من مصادرها زي ما هي.</p>';
+  html += rmInfoSheet();
   setTimeout(fitGreet, 0);
   return html;
 };
@@ -379,6 +389,8 @@ function khBump() {
   var k = khS();
   k.man = 0; k.manDay = App.key(new Date());
 }
+App.actions.rminfo = function () { App.rmInfo = !App.rmInfo; App.renderKeep(); };
+App.actions.rmnoop = function () {};
 App.actions.rmkcount = function (t) {
   var k = khS(), d = +t.getAttribute('data-d');
   k.count = Math.max(1, Math.min(3, k.count + d));
