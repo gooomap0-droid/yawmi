@@ -1370,3 +1370,7 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 [data-theme="dark"] .drow-n{background:rgba(120,200,150,.16);color:#9fe0bb}
 [data-theme="dark"] .drow-c{color:#6f8a7c}
 
+.dsech{margin:16px 2px 10px}
+.dsech h2{margin:0;font-size:17px;font-weight:800;line-height:1.55;color:var(--ink)}
+.dsecc{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--muted)}
+
