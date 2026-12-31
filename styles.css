@@ -1255,3 +1255,20 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .rmtk-box{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:13px;line-height:1;color:#fff}
 .rmtask.on .rmtk-box{background:var(--teal);border-color:var(--teal)}
 .rmtask.on .rmtk-tx{color:var(--muted);text-decoration:line-through}
+
+/* ===== ختمة رمضان: الورد اليومي وخطة الختمة ===== */
+.rmkh{padding:14px}
+.rmkh-prog{display:block;width:100%;background:none;border:0;padding:0;text-align:start;font-family:inherit;cursor:pointer}
+.rmkh-lb{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.rmkh .pbar{margin:0 0 14px}
+.rmkh-wird{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.rmkh-wird-tx{flex:1 1 auto;min-width:0}
+.rmkh-wird-tx b{font-size:15px;color:var(--ink)}
+.rmkh-wird-tx .rmnote{display:block;margin-top:3px}
+.rmkh-done{flex:0 0 auto;padding:10px 22px;font-size:15px;font-weight:800}
+.rmkh-set{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.rmkh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px;color:var(--ink)}
+.rmkh-row.col{flex-direction:column;align-items:stretch;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipsel{font-family:inherit;font-size:12.5px;padding:8px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer}
+.chipsel.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
