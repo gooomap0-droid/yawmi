@@ -446,6 +446,18 @@ App.screens.ramadan = function () {
   /* ٣) مهام اليوم */
   html += rmtasksHTML(s, started ? today : (n > 0 ? 1 : 30));
 
+  /* الأدعية — سطر بيفتح صفحة لوحدها */
+  var dTotal = DUAS.reduce(function (n, g) { return n + g.items.length; }, 0);
+  html += '<div class="sh sec">' +
+    '<button class="sech" data-act="go" data-to="#/duas" aria-label="أدعية">' +
+    '<span class="secic">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"/></svg>' +
+    '</span>' +
+    '<h2>أدعية</h2>' +
+    '<span class="cnt">' + duaCount(dTotal) + '</span>' +
+    '<svg class="car" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '</button></div>';
+
   /* ٤) ختمة رمضان */
   html += '<div class="sh"><h2>ختمة رمضان</h2></div>';
   html += rmKhHTML();
@@ -493,18 +505,6 @@ App.screens.ramadan = function () {
     '<li>عن نفسه وعمن تلزمه نفقته.</li>' +
     '<li>تُخرج قبل صلاة العيد.</li>' +
     '</ul></div>';
-
-  /* الأدعية — سطر بيفتح صفحة لوحدها */
-  var dTotal = DUAS.reduce(function (n, g) { return n + g.items.length; }, 0);
-  html += '<div class="sh sec">' +
-    '<button class="sech" data-act="go" data-to="#/duas" aria-label="أدعية">' +
-    '<span class="secic">' +
-    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"/></svg>' +
-    '</span>' +
-    '<h2>أدعية</h2>' +
-    '<span class="cnt">' + duaCount(dTotal) + '</span>' +
-    '<svg class="car" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-    '</button></div>';
 
   html += rmInfoSheet();
   setTimeout(fitGreet, 0);
