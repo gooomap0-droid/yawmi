@@ -97,7 +97,7 @@ App.actions['theme'] = function (t) {
 
 /* ---------- الإشعارات ---------- */
 /* ===== إعدادات الإشعارات: عبّي القيمتين دول لما يتبعتوا ===== */
-var PUSH = { endpoint: 'https://yawmi-push.yawmi-arts.workers.dev', publicKey: 'BEnxvq7DNXk8XJXC-tlpTlWD6O4_D9ExKFmFmUFcGPAOeOgsuGw0ZCN4xzBZ08lPKnf-ZASFFujFQzFJ-qUHoCt4' };
+var PUSH = { endpoint: 'https://yawmi-push.yawmi-arts.workers.dev', publicKey: '' };
 var NOTIFS = [
   { id: 'adhkar_m', t: 'أذكار الصباح', base: 'fajr', body: 'وقت أذكار الصباح', url: './#/adhkar/m' },
   { id: 'adhkar_e', t: 'أذكار المساء', base: 'asr', body: 'وقت أذكار المساء', url: './#/adhkar/e' }
@@ -245,24 +245,49 @@ function pushSync(sub) {
     else pushSubscribe();
   }).catch(function (e) { pushDiag('sync-fail', e); });
 }
-function pushSubscribe() {
-  if (!PUSH.endpoint || !PUSH.publicKey) return;
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { pushDiag('subscribe-fail', 'no push support'); return; }
-  navigator.serviceWorker.ready.then(function (reg) {
-    return reg.pushManager.getSubscription().then(function (old) {
-      return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(PUSH.publicKey) });
-    });
-  }).then(function (sub) {
-    if (sub) pushSync(sub.toJSON ? sub.toJSON() : sub);
+/* المفتاح بييجي من الـworker نفسه (مش ثابت في الكود) */
+function pushKey(done) {
+  if (!PUSH.endpoint) return;
+  if (PUSH.publicKey) { done(); return; }
+  fetch(PUSH.endpoint.replace(/\/+$/, '') + '/vapid').then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.publicKey) PUSH.publicKey = j.publicKey;
+    if (PUSH.publicKey) done();
+    else pushDiag('subscribe-fail', 'no vapid key');
   }).catch(function (e) { pushDiag('subscribe-fail', e); });
+}
+function pushSubscribe(tried) {
+  if (!PUSH.endpoint) return;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { pushDiag('subscribe-fail', 'no push support'); return; }
+  pushKey(function () {
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (old) {
+        return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(PUSH.publicKey) });
+      });
+    }).then(function (sub) {
+      if (sub) pushSync(sub.toJSON ? sub.toJSON() : sub);
+    }).catch(function (e) {
+      /* لو فيه اشتراك قديم بمفتاح تاني، نلغيه ونجرب مرة واحدة */
+      if (!tried && e && e.name === 'InvalidStateError') {
+        navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); })
+          .then(function (old) { return old ? old.unsubscribe() : null; })
+          .then(function () { pushSubscribe(true); })
+          .catch(function (e2) { pushDiag('subscribe-fail', e2); });
+        return;
+      }
+      pushDiag('subscribe-fail', e);
+    });
+  });
 }
 /* تسجيل الاشتراك أول ما التطبيق يفتح (لو الإذن متاح) — من غير أي طلب إذن */
 function pushBoot() {
   try {
-    if (!PUSH.endpoint || !PUSH.publicKey) return;
+    if (!PUSH.endpoint) return;
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) { pushDiag('boot-fail', 'no push support'); return; }
-    pushSubscribe();
+    fetch(PUSH.endpoint.replace(/\/+$/, '') + '/vapid').then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.publicKey) PUSH.publicKey = j.publicKey;
+      pushSubscribe();
+    }).catch(function (e) { pushDiag('boot-fail', e); });
   } catch (e) { pushDiag('boot-fail', e); }
 }
 if (document.readyState === 'loading') {
