@@ -126,14 +126,14 @@ function rmInfoSheet() {
 /* مهام رمضان اليومية */
 var RMTASKS = [
   { t: 'التراويح' },
-  { t: 'ورد القرآن' },
+  { t: 'ورد القرآن', act: 'rmkhkopen' },
   { t: 'قيام الليل' },
   { t: 'تصدق ولو بالقليل' },
   { t: 'صلة رحم' },
   /* دول مربوطين بعادتي الأذكار نفسهم في التطبيق، مش نسخة لوحدهم */
-  { t: 'أذكار الصباح', habit: 'adhkar_m' },
-  { t: 'أذكار المساء', habit: 'adhkar_e' },
-  { t: 'الاستغفار', habit: 'istighfar' }
+  { t: 'أذكار الصباح', habit: 'adhkar_m', to: '#/adhkar/m' },
+  { t: 'أذكار المساء', habit: 'adhkar_e', to: '#/adhkar/e' },
+  { t: 'الاستغفار', habit: 'istighfar', to: '#/counter/istighfar' }
 ];
 var PRAYERS = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
 function prayerOn(id) {
@@ -154,9 +154,14 @@ function rmtasksHTML(s, day) {
   RMTASKS.forEach(function (item, i) {
     var on = item.habit ? habitOn(item.habit) : !!s.tasks[k]['t' + i];
     if (on) done++;
-    rows += '<button class="rmtask' + (on ? ' on' : '') + '" data-act="rmtask" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+    var jump = item.to ? ' data-act="go" data-to="' + item.to + '"' : (item.act ? ' data-act="' + item.act + '"' : ' data-act="rmtask" data-i="' + i + '"');
+    rows += '<div class="rmtask' + (on ? ' on' : '') + '">' +
+      '<button class="rmtk-main"' + jump + '>' +
       '<span class="rmtk-tx">' + esc(item.t) + '</span>' +
-      '<span class="rmtk-box" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
+      ((item.to || item.act) ? '<span class="rmtk-go" aria-hidden="true">‹</span>' : '') +
+      '</button>' +
+      '<button class="rmtk-box" data-act="rmtask" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="تحديد المهمة">' + (on ? '✓' : '') + '</button>' +
+      '</div>';
   });
   var pdone = PRAYERS.filter(function (x) { return prayerOn(x[0]); }).length;
   rows += '<div class="rmkh-row"><span>الصلوات الخمس</span><b>' + ar(pdone) + ' من ' + ar(PRAYERS.length) + '</b></div>' +
