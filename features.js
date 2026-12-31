@@ -83,6 +83,8 @@ App.screens.settings = function () {
     html += '<p class="note">الحساب بيحصل جوه التطبيق من غير نت. لو مسجدك بيختلف عن الحساب، زوّد أو قلل دقايق لكل صلاة على حدة.</p>';
   }
 
+  html += '<div class="btns"><button class="btn" data-act="go" data-to="#/notifs">الإشعارات</button></div>';
+
   html += '<div class="sh"><h2>البيانات</h2></div>';
   html += '<div class="btns"><button class="btn" data-act="export">تصدير البيانات</button><button class="btn" data-act="import">استيراد</button></div>';
   html += '<div class="btns"><button class="btn primary" id="installBtn" data-act="install" hidden>أضف على الشاشة الرئيسية</button></div>';
@@ -93,6 +95,70 @@ App.actions['theme'] = function (t) {
   App.state.theme = t.getAttribute('data-mode') || 'light';
   App.save(); applyTheme(); App.renderKeep();
 };
+
+/* ---------- الإشعارات ---------- */
+var NOTIFS = [
+  { id: 'adhkar_m', t: 'أذكار الصباح', base: 'fajr' },
+  { id: 'adhkar_e', t: 'أذكار المساء', base: 'asr' }
+];
+function notifStore() {
+  var s = App.state.notifs;
+  if (!s || typeof s !== 'object') s = App.state.notifs = {};
+  return s;
+}
+function notifDefault(def) {
+  var mins = def && def.base === 'asr' ? 15 * 60 + 30 : 6 * 60 + 30;
+  try {
+    if (App.prayerTimes) {
+      var t = App.prayerTimes(new Date());
+      var h = t && def && t[def.base];
+      if (typeof h === 'number' && !isNaN(h)) mins = Math.round(h * 60 / 5) * 5;
+    }
+  } catch (e) {}
+  if (mins < 0) mins = 0;
+  if (mins > 1439) mins = 1439;
+  return mins;
+}
+function notifGet(id) {
+  var s = notifStore();
+  var def = NOTIFS.filter(function (x) { return x.id === id; })[0] || { base: 'fajr' };
+  if (!s[id] || typeof s[id] !== 'object') s[id] = { on: 1, at: notifDefault(def) };
+  if (typeof s[id].at !== 'number') s[id].at = notifDefault(def);
+  if (s[id].on === undefined) s[id].on = 1;
+  return s[id];
+}
+function hhmm(m) {
+  m = Math.max(0, Math.min(1439, Math.round(m)));
+  return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
+}
+App.screens.notifs = function () {
+  var html = bar('الإشعارات', '');
+  html += '<div class="card pad">';
+  NOTIFS.forEach(function (d) {
+    var st = notifGet(d.id);
+    html += '<div class="kv"><span>' + esc(d.t) + '</span><span class="nrow">' +
+      '<input class="ntime" type="time" value="' + hhmm(st.at) + '" data-ntime="' + d.id + '" aria-label="' + esc(d.t) + '">' +
+      '<button class="nsw" data-act="ntog" data-nid="' + d.id + '" data-on="' + (st.on ? 1 : 0) + '" aria-pressed="' + (st.on ? 'true' : 'false') + '" aria-label="' + esc(d.t) + '"></button>' +
+      '</span></div>';
+  });
+  html += '</div>';
+  return html;
+};
+App.actions['ntog'] = function (t) {
+  var st = notifGet(t.getAttribute('data-nid'));
+  st.on = st.on ? 0 : 1;
+  App.save(); App.renderKeep();
+};
+document.getElementById('app').addEventListener('change', function (e) {
+  var el = e.target;
+  if (!el || !el.getAttribute) return;
+  var nid = el.getAttribute('data-ntime');
+  if (!nid) return;
+  var m = /^(\d{1,2}):(\d{2})$/.exec(el.value || '');
+  if (!m) return;
+  notifGet(nid).at = (+m[1]) * 60 + (+m[2]);
+  App.save();
+});
 
 /* ---------- timer ---------- */
 function T() {
