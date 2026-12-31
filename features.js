@@ -152,6 +152,50 @@ function notifRow(id, t, at, on, custom) {
     (custom ? '<button class="ndel" data-act="ndel" data-nid="' + id + '" aria-label="حذف">\u00d7</button>' : '') +
     '</span></div>';
 }
+function notifCfg() {
+  var s = notifStore();
+  if (!s.cfg || typeof s.cfg !== 'object') s.cfg = { endpoint: '', vapid: '' };
+  return s.cfg;
+}
+function urlB64ToU8(s) {
+  var pad = '='.repeat((4 - s.length % 4) % 4);
+  var b = (s + pad).replace(/-/g, '+').replace(/_/g, '/');
+  var raw = atob(b), out = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function notifList() {
+  var s = notifStore(), out = [];
+  NOTIFS.forEach(function (d) { var st = notifGet(d.id); out.push({ id: d.id, t: d.t, at: st.at, on: st.on ? 1 : 0 }); });
+  s.custom.forEach(function (c) { out.push({ id: c.id, t: c.t, at: c.at, on: c.on ? 1 : 0 }); });
+  return out;
+}
+function notifSync(sub) {
+  var c = notifCfg();
+  if (!c.endpoint) return;
+  var body = { items: notifList(), tz: new Date().getTimezoneOffset() };
+  if (sub) body.sub = sub;
+  try {
+    fetch(c.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {});
+  } catch (e) {}
+}
+function notifPush() {
+  var c = notifCfg();
+  if (!c.endpoint || !c.vapid) return;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  navigator.serviceWorker.ready.then(function (reg) {
+    return reg.pushManager.getSubscription().then(function (old) {
+      if (old) return old;
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(c.vapid) });
+    });
+  }).then(function (sub) { notifSync(sub && sub.toJSON ? sub.toJSON() : null); }).catch(function () {});
+}
+function notifAsk() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'granted') { notifPush(); return; }
+  if (Notification.permission === 'denied') return;
+  Notification.requestPermission().then(function (r) { if (r === 'granted') notifPush(); }).catch(function () {});
+}
 App.screens.notifs = function () {
   var s = notifStore();
   var html = bar('الإشعارات', '');
@@ -160,19 +204,24 @@ App.screens.notifs = function () {
   s.custom.forEach(function (c) { html += notifRow(c.id, c.t, c.at, c.on, true); });
   html += '</div>';
   html += '<div class="btns"><button class="btn" data-act="nadd">+ أضف إشعار</button></div>';
+  if (!('Notification' in window) || Notification.permission !== 'granted') {
+    html += '<p class="note">عشان الإشعارات توصل، لازم تسمح بيها للتطبيق من المتصفح.</p>';
+  }
   return html;
 };
 App.actions['ntog'] = function (t) {
   var st = notifOne(t.getAttribute('data-nid'));
   st.on = st.on ? 0 : 1;
-  App.save(); App.renderKeep();
+  App.save();
+  if (st.on) notifAsk(); else notifSync();
+  App.renderKeep();
 };
 App.actions['nadd'] = function () {
   var s = notifStore();
   var now = new Date();
   var at = Math.min(1439, now.getHours() * 60 + now.getMinutes() + 60);
   s.custom.push({ id: 'n' + Date.now().toString(36), t: '', at: at, on: 1 });
-  App.save(); App.renderKeep();
+  App.save(); notifSync(); App.renderKeep();
   var ins = document.querySelectorAll('input[data-nname]');
   if (ins.length) { var last = ins[ins.length - 1]; last.focus(); }
 };
@@ -180,7 +229,7 @@ App.actions['ndel'] = function (t) {
   var s = notifStore();
   var id = t.getAttribute('data-nid');
   s.custom = s.custom.filter(function (x) { return x.id !== id; });
-  App.save(); App.renderKeep();
+  App.save(); notifSync(); App.renderKeep();
 };
 document.getElementById('app').addEventListener('change', function (e) {
   var el = e.target;
@@ -191,7 +240,7 @@ document.getElementById('app').addEventListener('change', function (e) {
   if (!m) return;
   var st = notifOne(nid);
   st.at = (+m[1]) * 60 + (+m[2]);
-  App.save();
+  App.save(); notifSync();
   var lbl = el.parentNode && el.parentNode.querySelector('.ntimelbl');
   if (lbl) lbl.textContent = notifLabel(st.at);
 });
@@ -203,7 +252,7 @@ document.getElementById('app').addEventListener('input', function (e) {
   var c = notifCustom(nid);
   if (!c) return;
   c.t = (el.value || '').slice(0, 40);
-  App.save();
+  App.save(); notifSync();
 });
 
 /* ---------- timer ---------- */
