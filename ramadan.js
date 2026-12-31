@@ -249,10 +249,16 @@ function rmKhHTML() {
 }
 
 /* ---------- عدّاد الإفطار ---------- */
-function maghribMs(d) {
-  var t = App.prayerTimes(d);
-  return midnight(d).getTime() + t.maghrib * 3600000;
+/* العدّاد: للإفطار قبل المغرب، وبعد المغرب بيقلب للإمساك لحد أذان الفجر، وبعد الفجر يرجع للإفطار */
+function rmCountdown(now) {
+  var t = App.prayerTimes(now), mid = midnight(now).getTime(), ms = now.getTime();
+  var mag = mid + t.maghrib * 3600000, fajr = mid + t.fajr * 3600000;
+  if (ms < mag) return { mode: 'iftar', at: mag, head: 'عدّاد الإفطار', label: 'باقي للإفطار', sub: 'المغرب ' + fmtTime(t.maghrib) };
+  var nd = new Date(mid + DAY), nt = App.prayerTimes(nd);
+  var nextFajr = mid + DAY + nt.fajr * 3600000;
+  return { mode: 'imsak', at: nextFajr, head: 'عدّاد الإمساك', label: 'باقي للإمساك', sub: 'الفجر ' + fmtTime(nt.fajr) };
 }
+App.rmCountdown = rmCountdown;
 function leftText(ms) {
   if (ms < 0) ms = 0;
   var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
@@ -260,18 +266,22 @@ function leftText(ms) {
   return ar(p(h) + ':' + p(m) + ':' + p(ss));
 }
 function rmIftarHTML(now) {
-  var t = App.prayerTimes(now);
-  return '<div class="sh"><h2>عدّاد الإفطار</h2></div>' +
+  var c = rmCountdown(now);
+  return '<div class="sh"><h2 id="rmifh">' + c.head + '</h2></div>' +
     '<div class="card rmif">' +
-    '<div class="rmif-t">باقي للإفطار</div>' +
-    '<div class="rmif-n" id="rmif">' + leftText(maghribMs(now) - now.getTime()) + '</div>' +
-    '<div class="rmif-s">المغرب ' + fmtTime(t.maghrib) + '</div>' +
+    '<div class="rmif-t" id="rmifl">' + c.label + '</div>' +
+    '<div class="rmif-n" id="rmif">' + leftText(c.at - now.getTime()) + '</div>' +
+    '<div class="rmif-s" id="rmifs">' + c.sub + '</div>' +
     '</div>';
 }
 setInterval(function () {
   var el = document.getElementById('rmif');
   if (!el) return;
-  el.textContent = leftText(maghribMs(new Date()) - Date.now());
+  var now = new Date(), c = rmCountdown(now);
+  el.textContent = leftText(c.at - now.getTime());
+  var l = document.getElementById('rmifl'); if (l) l.textContent = c.label;
+  var s = document.getElementById('rmifs'); if (s) s.textContent = c.sub;
+  var h = document.getElementById('rmifh'); if (h) h.textContent = c.head;
 }, 1000);
 
 function fmtTime(h) {
