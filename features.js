@@ -1004,13 +1004,13 @@ function khatmaCardHTML(s, pre) {
   var p = portionOf(s);
   var h = '';
   h += '<div class="card pad center">' +
-    '<div class="clock small">' + read + '<span class="of2"> / ' + TOTAL_PAGES + '</span></div>' +
+    '<div class="clock small">' + App.ar(read) + '<span class="of2"> / ' + App.ar(TOTAL_PAGES) + '</span></div>' +
     '<div class="cbar"><span style="width:' + (pct * 100).toFixed(1) + '%"></span></div>' +
-    '<div class="hint">' + (left === 0 ? 'خلصت الختمة، تقبل الله' : 'فاضل ' + left + ' صفحة') + '</div></div>';
+    '<div class="hint">' + (left === 0 ? 'خلصت الختمة، تقبل الله' : 'فاضل ' + App.ar(left) + ' صفحة') + '</div></div>';
   if (left > 0) {
     h += '<div class="card pad">' +
-      '<div class="kv"><span>ورد اليوم</span><b>' + (p.size > 0 ? 'من صفحة ' + p.start + ' إلى ' + p.end : '—') + '</b></div>' +
-      '<div class="kv"><span>تقدمك في الورد</span><b>' + p.done + ' من ' + p.size + ' صفحات</b></div>' +
+      '<div class="kv"><span>ورد اليوم</span><b>' + (p.size > 0 ? 'من صفحة ' + App.ar(p.start) + ' إلى ' + App.ar(p.end) : '—') + '</b></div>' +
+      '<div class="kv"><span>تقدمك في الورد</span><b>' + App.ar(p.done) + ' من ' + App.ar(p.size) + ' صفحات</b></div>' +
       (p.remaining > 0
         ? '<div class="btns"><button class="btn block" data-act="' + pre + 'kopen">افتح ورد اليوم واقرا</button></div>' +
           '<div class="btns"><button class="btn primary block" data-act="' + pre + 'kdone">خلصت ورد اليوم</button></div>'
@@ -1019,18 +1019,18 @@ function khatmaCardHTML(s, pre) {
       '</div>';
   }
   h += '<div class="card pad"><div class="kv"><span>صفحات في اليوم</span>' +
-    '<span class="step2"><button data-act="' + pre + 'kminus">\u2212</button><b>' + s.perDay + '</b><button data-act="' + pre + 'kplus">+</button></span></div>' +
-    '<div class="kv"><span>لو مشيت كده تخلص</span><b>' + (left === 0 ? 'خلصت' : dayName(fin) + ' ' + fin.getDate() + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][fin.getMonth()]) + '</b></div>' +
-    '<div class="kv"><span>النهارده</span><b>' + (s.log[tk()] || 0) + ' صفحة</b></div></div>';
+    '<span class="step2"><button data-act="' + pre + 'kminus">\u2212</button><b>' + App.ar(s.perDay) + '</b><button data-act="' + pre + 'kplus">+</button></span></div>' +
+    '<div class="kv"><span>لو مشيت كده تخلص</span><b>' + (left === 0 ? 'خلصت' : dayName(fin) + ' ' + App.ar(fin.getDate()) + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][fin.getMonth()]) + '</b></div>' +
+    '<div class="kv"><span>النهارده</span><b>' + App.ar(s.log[tk()] || 0) + ' صفحة</b></div></div>';
   h += '<div class="btns two"><button class="btn" data-act="' + pre + 'kadd" data-n="1">+ صفحة</button>' +
-    '<button class="btn" data-act="' + pre + 'kadd" data-n="5">+ 5 صفحات</button></div>' +
+    '<button class="btn" data-act="' + pre + 'kadd" data-n="5">+ ٥ صفحات</button></div>' +
     '<div class="btns"><button class="btn ghost" data-act="' + pre + 'kundo">رجّع صفحة</button></div>';
   h += '<p class="note">العدّاد بيسجل اللي قرأته النهارده، وبيتحفظ لوحده. المشروع ده تقديري، مش وعد.</p>';
   return h;
 }
 App.khatmaCardHTML = khatmaCardHTML;
 App.screens.khatma = function () {
-  return bar('خطة الختمة', 'القرآن 604 صفحة') + khatmaCardHTML(K(), '');
+  return bar('خطة الختمة', 'القرآن ٦٠٤ صفحة') + khatmaCardHTML(K(), '');
 };
 App.actions['kdone'] = function () {
   var s = K(), p = khatmaPortion();
@@ -1044,7 +1044,7 @@ App.actions['kplus'] = function () { var s = K(); s.perDay = Math.min(40, s.perD
 App.actions['kminus'] = function () { var s = K(); s.perDay = Math.max(1, s.perDay - 1); App.save(); App.renderKeep(); };
 App.actions['kadd'] = function (t) {
   var n = +t.getAttribute('data-n') || 1, s = K(), k = tk();
-  s.log[k] = (s.log[k] || 0) + n; App.save(); App.renderKeep(); App.toast('اتسجلت ' + n + ' صفحة');
+  s.log[k] = (s.log[k] || 0) + n; App.save(); App.renderKeep(); App.toast('اتسجلت ' + App.ar(n) + ' صفحة');
 };
 App.actions['kundo'] = function () {
   var s = K(), k = tk();
@@ -1098,8 +1098,8 @@ App.screens.read = function () {
   cur = Math.max(p.start, Math.min(p.end, cur));
   App.readPage = cur;
   if ((+K().pos || 0) !== cur) ksetpage(cur);
-  var html = bar('ورد اليوم', 'من صفحة ' + p.start + ' إلى ' + p.end, { back: true });
-  html += '<div class="qpos">صفحة ' + (cur - p.start + 1) + ' من ' + p.size + '</div>';
+  var html = bar('ورد اليوم', 'من صفحة ' + App.ar(p.start) + ' إلى ' + App.ar(p.end), { back: true });
+  html += '<div class="qpos">صفحة ' + App.ar(cur - p.start + 1) + ' من ' + App.ar(p.size) + '</div>';
   var rows = qpageRows(cur);
   if (!rows) {
     if (!App.readErr) {
