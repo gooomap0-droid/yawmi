@@ -1335,12 +1335,12 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .rmdsec .car{flex:0 0 auto;color:var(--muted);transition:transform .15s}
 .rmdsec .car.on{transform:rotate(-90deg)}
 
-/* ===== v270: هيدر الرئيسية — الصورة فوق يمين، الستريك شمال، الاسم أكبر ===== */
+/* ===== v272: هيدر الرئيسية — الصورة فوق يمين، الستريك شمال، الاسم أكبر ===== */
 .bar .idhead{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"photo pill" "photo text";align-items:start;column-gap:8px;row-gap:5px}
-.idhead .hd-pillrow{grid-area:pill;width:auto;justify-content:flex-start;margin:0}
+.idhead .hd-pillrow{grid-area:pill;width:auto;justify-content:flex-end;margin:0}
 .idhead .me{grid-area:photo;align-self:start;margin:0}
-.idhead .hd-row{grid-area:text;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;margin:0}
-.idhead .hd-stack{flex:1 1 auto;min-width:0}
-.idhead .streak-min{margin:0;flex:0 0 auto;align-self:flex-start}
+.idhead .hd-row{grid-area:text;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0;margin:0}
+.idhead .hd-stack{flex:1 1 auto;min-width:0;align-items:flex-start}
+.idhead .streak-min{margin:0;flex:0 0 auto;align-self:flex-start;font-size:10.5px;padding:1px 8px;gap:4px}
 .hd-stack .madeby{font-size:15.5px;line-height:1.25}
 @media (max-width:380px){.hd-stack .madeby{font-size:14.5px}}
