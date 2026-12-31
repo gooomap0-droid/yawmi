@@ -1167,3 +1167,7 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .tabbar .tab+.tab::before{content:"";position:absolute;inset-inline-start:0;top:24%;bottom:20%;
   width:1px;background:#e4eae6;border-radius:1px;pointer-events:none}
 @media (max-width:360px){.tabbar .tab+.tab::before{top:22%;bottom:18%}}
+
+/* ===== v209: مقاسات نص بانر الدعاء ثابتة بالـvw — مفيش أي قياس أو تصغير بالجافاسكريبت ===== */
+.dua h2{font-size:clamp(10.5px,3.86vw,15.5px);white-space:nowrap;max-width:100%;width:auto!important}
+.dua p{font-size:clamp(8.6px,2.95vw,10.5px);white-space:nowrap;max-width:100%;width:auto!important}
