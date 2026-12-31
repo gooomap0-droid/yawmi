@@ -246,6 +246,12 @@ App.toggle = function (id, sec) {
   }
   save(); renderKeep();
 };
+App.rmCtx = false;
+App.homeTo = function () {
+  var h = location.hash || '';
+  if (App.rmCtx && h.indexOf('#/ramadan') !== 0) return '#/ramadan';
+  return '#/';
+};
 App.go = function (h) { App.scrollMem = App.scrollMem || {}; App.scrollMem[location.hash] = window.scrollY; location.hash = h; };
 App.toast = function (msg) {
   var t = document.getElementById('toast');
@@ -649,11 +655,17 @@ function addHomeBtn(host) {
     b = bars[i];
     if (b.querySelector('.homeb')) continue;
     if (b.querySelector('[data-act="go"][data-to="#/"]')) continue;
-    b.insertAdjacentHTML('beforeend', '<button class="back homeb" data-act="go" data-to="#/" aria-label="الرئيسية">' + HOMEICON + '</button>');
+    b.insertAdjacentHTML('beforeend', '<button class="back homeb" data-act="go" data-to="' + App.homeTo() + '" aria-label="الرئيسية">' + HOMEICON + '</button>');
   }
 }
 function render(keepScroll) {
   var r = route();
+  var _h = location.hash || '#/';
+  if (App.curHash === undefined) { App.curHash = _h; App.rmCtx = false; }
+  else if (_h !== App.curHash) {
+    App.rmCtx = App.curHash.indexOf('#/ramadan') === 0 && !ROOTS[r.name];
+    App.curHash = _h;
+  }
   var screen = r.name === 'home' ? null : App.screens[r.name];
   var host = document.getElementById('app');
   var drafts = grabDrafts();
@@ -825,7 +837,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '288';
+var APP_VER = '289';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
