@@ -96,9 +96,11 @@ App.actions['theme'] = function (t) {
 };
 
 /* ---------- الإشعارات ---------- */
+/* ===== إعدادات الإشعارات: عبّي القيمتين دول لما يتبعتوا ===== */
+var PUSH = { endpoint: '', publicKey: '' };
 var NOTIFS = [
-  { id: 'adhkar_m', t: 'أذكار الصباح', base: 'fajr' },
-  { id: 'adhkar_e', t: 'أذكار المساء', base: 'asr' }
+  { id: 'adhkar_m', t: 'أذكار الصباح', base: 'fajr', body: 'وقت أذكار الصباح', url: './#/adhkar/m' },
+  { id: 'adhkar_e', t: 'أذكار المساء', base: 'asr', body: 'وقت أذكار المساء', url: './#/adhkar/e' }
 ];
 function notifStore() {
   var s = App.state.notifs;
@@ -152,49 +154,68 @@ function notifRow(id, t, at, on, custom) {
     (custom ? '<button class="ndel" data-act="ndel" data-nid="' + id + '" aria-label="حذف">\u00d7</button>' : '') +
     '</span></div>';
 }
-function notifCfg() {
-  var s = notifStore();
-  if (!s.cfg || typeof s.cfg !== 'object') s.cfg = { endpoint: '', vapid: '' };
-  return s.cfg;
-}
 function urlB64ToU8(s) {
   var pad = '='.repeat((4 - s.length % 4) % 4);
-  var b = (s + pad).replace(/-/g, '+').replace(/_/g, '/');
-  var raw = atob(b), out = new Uint8Array(raw.length);
+  var v = (s + pad).replace(/-/g, '+').replace(/_/g, '/');
+  var raw = atob(v), out = new Uint8Array(raw.length);
   for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
 }
-function notifList() {
-  var s = notifStore(), out = [];
-  NOTIFS.forEach(function (d) { var st = notifGet(d.id); out.push({ id: d.id, t: d.t, at: st.at, on: st.on ? 1 : 0 }); });
-  s.custom.forEach(function (c) { out.push({ id: c.id, t: c.t, at: c.at, on: c.on ? 1 : 0 }); });
+function notifItems() {
+  var out = [];
+  NOTIFS.forEach(function (d) {
+    var st = notifGet(d.id);
+    out.push({ id: d.id, title: d.t, body: d.body, time: hhmm(st.at), enabled: !!st.on, url: d.url });
+  });
+  notifStore().custom.forEach(function (c) {
+    out.push({ id: c.id, title: c.t || '', body: 'تذكير من يومي', time: hhmm(c.at), enabled: !!c.on, url: './' });
+  });
   return out;
 }
-function notifSync(sub) {
-  var c = notifCfg();
-  if (!c.endpoint) return;
-  var body = { items: notifList(), tz: new Date().getTimezoneOffset() };
-  if (sub) body.sub = sub;
+function pushPost(path, payload) {
+  if (!PUSH.endpoint) return;
   try {
-    fetch(c.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {});
+    fetch(PUSH.endpoint.replace(/\/+$/, '') + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(function () {});
   } catch (e) {}
 }
-function notifPush() {
-  var c = notifCfg();
-  if (!c.endpoint || !c.vapid) return;
+function pushUnsub() {
+  if (!PUSH.endpoint || !('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready.then(function (reg) {
+    return reg.pushManager.getSubscription();
+  }).then(function (old) {
+    if (!old) return;
+    var ep = old.endpoint;
+    return old.unsubscribe().then(function () { pushPost('/unsubscribe', { endpoint: ep }); });
+  }).catch(function () {});
+}
+function pushSync(sub) {
+  if (!PUSH.endpoint) return;
+  var items = notifItems();
+  var any = items.some(function (x) { return x.enabled; });
+  if (!any) { pushUnsub(); return; }
+  if (sub) { pushPost('/subscribe', { subscription: sub, tz: 'Africa/Cairo', items: items }); return; }
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready.then(function (reg) {
+    return reg.pushManager.getSubscription();
+  }).then(function (old) {
+    if (old) pushPost('/subscribe', { subscription: old.toJSON ? old.toJSON() : old, tz: 'Africa/Cairo', items: items });
+    else pushSubscribe();
+  }).catch(function () {});
+}
+function pushSubscribe() {
+  if (!PUSH.endpoint || !PUSH.publicKey) return;
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
   navigator.serviceWorker.ready.then(function (reg) {
     return reg.pushManager.getSubscription().then(function (old) {
-      if (old) return old;
-      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(c.vapid) });
+      return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(PUSH.publicKey) });
     });
-  }).then(function (sub) { notifSync(sub && sub.toJSON ? sub.toJSON() : null); }).catch(function () {});
-}
-function notifAsk() {
-  if (!('Notification' in window)) return;
-  if (Notification.permission === 'granted') { notifPush(); return; }
-  if (Notification.permission === 'denied') return;
-  Notification.requestPermission().then(function (r) { if (r === 'granted') notifPush(); }).catch(function () {});
+  }).then(function (sub) {
+    if (sub) pushSync(sub.toJSON ? sub.toJSON() : sub);
+  }).catch(function () {});
 }
 App.screens.notifs = function () {
   var s = notifStore();
@@ -211,9 +232,22 @@ App.screens.notifs = function () {
 };
 App.actions['ntog'] = function (t) {
   var st = notifOne(t.getAttribute('data-nid'));
-  st.on = st.on ? 0 : 1;
+  var on = !st.on;
+  st.on = on ? 1 : 0;
   App.save();
-  if (st.on) notifAsk(); else notifSync();
+  if (on && 'Notification' in window && Notification.permission === 'denied') {
+    st.on = 0; App.save(); App.toast('الإشعارات مقفولة من المتصفح'); App.renderKeep(); return;
+  }
+  if (on && 'Notification' in window && Notification.permission !== 'granted') {
+    App.renderKeep();
+    Notification.requestPermission().then(function (r) {
+      if (r === 'granted') { pushSubscribe(); }
+      else { st.on = 0; App.save(); App.toast('الإشعارات مقفولة من المتصفح'); }
+      App.renderKeep();
+    }).catch(function () {});
+    return;
+  }
+  if (on) pushSubscribe(); else pushSync();
   App.renderKeep();
 };
 App.actions['nadd'] = function () {
@@ -221,7 +255,7 @@ App.actions['nadd'] = function () {
   var now = new Date();
   var at = Math.min(1439, now.getHours() * 60 + now.getMinutes() + 60);
   s.custom.push({ id: 'n' + Date.now().toString(36), t: '', at: at, on: 1 });
-  App.save(); notifSync(); App.renderKeep();
+  App.save(); pushSync(); App.renderKeep();
   var ins = document.querySelectorAll('input[data-nname]');
   if (ins.length) { var last = ins[ins.length - 1]; last.focus(); }
 };
@@ -229,7 +263,7 @@ App.actions['ndel'] = function (t) {
   var s = notifStore();
   var id = t.getAttribute('data-nid');
   s.custom = s.custom.filter(function (x) { return x.id !== id; });
-  App.save(); notifSync(); App.renderKeep();
+  App.save(); pushSync(); App.renderKeep();
 };
 document.getElementById('app').addEventListener('change', function (e) {
   var el = e.target;
@@ -240,7 +274,7 @@ document.getElementById('app').addEventListener('change', function (e) {
   if (!m) return;
   var st = notifOne(nid);
   st.at = (+m[1]) * 60 + (+m[2]);
-  App.save(); notifSync();
+  App.save(); pushSync();
   var lbl = el.parentNode && el.parentNode.querySelector('.ntimelbl');
   if (lbl) lbl.textContent = notifLabel(st.at);
 });
@@ -252,7 +286,7 @@ document.getElementById('app').addEventListener('input', function (e) {
   var c = notifCustom(nid);
   if (!c) return;
   c.t = (el.value || '').slice(0, 40);
-  App.save(); notifSync();
+  App.save(); pushSync();
 });
 
 /* ---------- timer ---------- */
