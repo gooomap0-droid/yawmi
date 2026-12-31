@@ -1349,3 +1349,24 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .hd-stack .madeby{font-size:15.5px;line-height:1.25}
 .hd-wrap .hd-date{color:#fff;font-weight:800;opacity:1;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6);margin-top:6px}
 @media (max-width:380px){.hd-stack .madeby{font-size:18px!important}}
+
+/* ===== v282: صفحة الأدعية — تصميم المستخدم (بانر + صفوف مرقّمة) ===== */
+.dhrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 2px}
+.dhbtn{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line2);color:var(--ink);display:grid;place-items:center;font-size:22px;line-height:1;padding:0;font-family:inherit;cursor:pointer}
+.dhbtn svg{width:20px;height:20px}
+.dht{font-size:20px;font-weight:800;color:var(--ink)}
+.dban{position:relative;margin:12px 0 0;border-radius:22px;overflow:hidden;border:2px solid #d9b65c;background:#0d3b36}
+.dban-svg{display:block;width:100%;height:auto}
+.dban-tx{position:absolute;top:18px;left:0;right:0;text-align:center;color:#fff;padding:0 62px;text-shadow:0 2px 6px rgba(0,0,0,.55);line-height:1.25}
+.dban-h{font-size:26px;font-weight:900}
+.dban-s{font-size:12.5px;margin-top:3px;color:#eafaf0;font-weight:600}
+.dlist{display:flex;flex-direction:column;gap:8px;padding:14px 0 10px}
+.drow{display:flex;align-items:center;gap:12px;min-height:66px;box-sizing:border-box;padding:9px 12px;background:var(--card);border:0;border-radius:18px;box-shadow:0 3px 10px rgba(28,43,36,.07);font-family:inherit;text-align:start;cursor:pointer;width:100%}
+.drow-n{flex:none;width:42px;height:42px;border-radius:13px;background:#e3f2e7;color:#1f6a40;display:grid;place-items:center;font-weight:900;font-size:19px}
+.drow-t{flex:1 1 auto;min-width:0;font-weight:700;font-size:15px;line-height:1.45;color:var(--ink)}
+.drow-c{flex:none;color:#8aa595;font-size:24px;line-height:1}
+@media (max-width:380px){.dban-tx{padding:0 54px;top:14px}.dban-h{font-size:21px}.dban-s{font-size:11.5px}.drow-t{font-size:14.5px}}
+[data-theme="dark"] .drow{box-shadow:0 3px 10px rgba(0,0,0,.4)}
+[data-theme="dark"] .drow-n{background:rgba(120,200,150,.16);color:#9fe0bb}
+[data-theme="dark"] .drow-c{color:#6f8a7c}
+
