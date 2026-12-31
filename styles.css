@@ -1293,3 +1293,8 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 /* الصلوات الخمس في كارت مهام رمضان: صف واحد مدمج */
 .rmgrid.rm5{grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 4px}
 .rmgrid.rm5 .rmcell{height:40px;font-size:12px;padding:0 2px}
+
+
+/* أقسام الأدعية جوه كارت «أدعية» */
+.rmdsec{font-size:13px;font-weight:700;color:var(--teal);margin:14px 4px 6px}
+.rmdsec:first-of-type{margin-top:2px}
