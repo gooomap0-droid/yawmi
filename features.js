@@ -712,8 +712,8 @@ function K() {
   if (!s.log || typeof s.log !== 'object') s.log = {};
   return s;
 }
-function khatmaPortion() {
-  var s = K(), k = tk(), today = +s.log[k] || 0, readAll = sum(s.log);
+function portionOf(s) {
+  var k = tk(), today = +s.log[k] || 0, readAll = sum(s.log);
   var before = Math.max(0, Math.min(TOTAL_PAGES, readAll - today));
   var per = s.perDay || 4;
   var end = Math.min(TOTAL_PAGES, before + per);
@@ -721,12 +721,15 @@ function khatmaPortion() {
   var done = Math.min(today, size);
   return { today: today, before: before, per: per, start: Math.min(TOTAL_PAGES, before + 1), end: end, size: size, done: done, remaining: Math.max(0, size - done) };
 }
-function khatmaCardHTML() {
-  var s = K(), read = Math.min(TOTAL_PAGES, sum(s.log)), left = Math.max(0, TOTAL_PAGES - read);
+function khatmaPortion() { return portionOf(K()); }
+App.portionOf = portionOf;
+function khatmaCardHTML(s, pre) {
+  pre = pre || '';
+  var read = Math.min(TOTAL_PAGES, sum(s.log)), left = Math.max(0, TOTAL_PAGES - read);
   var days = s.perDay ? Math.ceil(left / s.perDay) : 0;
   var fin = daysAgo(-days);
   var pct = read / TOTAL_PAGES;
-  var p = khatmaPortion();
+  var p = portionOf(s);
   var h = '';
   h += '<div class="card pad center">' +
     '<div class="clock small">' + read + '<span class="of2"> / ' + TOTAL_PAGES + '</span></div>' +
@@ -737,25 +740,25 @@ function khatmaCardHTML() {
       '<div class="kv"><span>ورد اليوم</span><b>' + (p.size > 0 ? 'من صفحة ' + p.start + ' إلى ' + p.end : '—') + '</b></div>' +
       '<div class="kv"><span>تقدمك في الورد</span><b>' + p.done + ' من ' + p.size + ' صفحات</b></div>' +
       (p.remaining > 0
-        ? '<div class="btns"><button class="btn block" data-act="kopen">افتح ورد اليوم واقرا</button></div>' +
-        '<div class="btns"><button class="btn primary block" data-act="kdone">خلصت ورد اليوم</button></div>'
+        ? '<div class="btns"><button class="btn block" data-act="' + pre + 'kopen">افتح ورد اليوم واقرا</button></div>' +
+          '<div class="btns"><button class="btn primary block" data-act="' + pre + 'kdone">خلصت ورد اليوم</button></div>'
         : '<div class="btns"><button class="btn block" disabled>خلصت ورد اليوم</button></div>' +
           '<div class="hint" style="text-align:center;margin-top:8px">ورد اليوم خلص، تقبل الله. بكرة ورد جديد لوحده.</div>') +
       '</div>';
   }
   h += '<div class="card pad"><div class="kv"><span>صفحات في اليوم</span>' +
-    '<span class="step2"><button data-act="kminus">\u2212</button><b>' + s.perDay + '</b><button data-act="kplus">+</button></span></div>' +
+    '<span class="step2"><button data-act="' + pre + 'kminus">\u2212</button><b>' + s.perDay + '</b><button data-act="' + pre + 'kplus">+</button></span></div>' +
     '<div class="kv"><span>لو مشيت كده تخلص</span><b>' + (left === 0 ? 'خلصت' : dayName(fin) + ' ' + fin.getDate() + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][fin.getMonth()]) + '</b></div>' +
     '<div class="kv"><span>النهارده</span><b>' + (s.log[tk()] || 0) + ' صفحة</b></div></div>';
-  h += '<div class="btns two"><button class="btn" data-act="kadd" data-n="1">+ صفحة</button>' +
-    '<button class="btn" data-act="kadd" data-n="5">+ 5 صفحات</button></div>' +
-    '<div class="btns"><button class="btn ghost" data-act="kundo">رجّع صفحة</button></div>';
+  h += '<div class="btns two"><button class="btn" data-act="' + pre + 'kadd" data-n="1">+ صفحة</button>' +
+    '<button class="btn" data-act="' + pre + 'kadd" data-n="5">+ 5 صفحات</button></div>' +
+    '<div class="btns"><button class="btn ghost" data-act="' + pre + 'kundo">رجّع صفحة</button></div>';
   h += '<p class="note">العدّاد بيسجل اللي قرأته النهارده، وبيتحفظ لوحده. المشروع ده تقديري، مش وعد.</p>';
   return h;
 }
 App.khatmaCardHTML = khatmaCardHTML;
 App.screens.khatma = function () {
-  return bar('خطة الختمة', 'القرآن 604 صفحة') + khatmaCardHTML();
+  return bar('خطة الختمة', 'القرآن 604 صفحة') + khatmaCardHTML(K(), '');
 };
 App.actions['kdone'] = function () {
   var s = K(), p = khatmaPortion();
