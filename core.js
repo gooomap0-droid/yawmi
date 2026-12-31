@@ -343,7 +343,7 @@ function bar(title, sub, opts) {
       '<div class="hd-row"><div class="hd-stack idrow">' + meName +
       '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1></div>' + (sub ? '<span class="hd-date">' + esc(sub) + '</span>' : '') + '</div>' + (opts.under || '') + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
-  if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); }
+  if (opts.me) { setTimeout(function () { fitBannerNote(); }, 0); }
   if (!opts.me) setTimeout(fitHeadName, 0);
   if (!opts.me) setTimeout(function () { if (App.fitHeaderName) App.fitHeaderName(); }, 0);
   var dedication = opts.me ? '<div class="dua">' +
@@ -820,7 +820,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '274';
+var APP_VER = '275';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
