@@ -1119,31 +1119,35 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .hd-stack .subrow{flex-wrap:wrap!important;justify-content:center!important;row-gap:2px!important}
 .hd-stack .subrow .sub{flex-basis:100%!important;text-align:center!important}
 
-/* ===== v198: كارت النقط — الشكل لاصق في الحرف بحرف منحني وخط دهبي عليه ===== */
-.card.today.photo{position:relative;overflow:hidden;border-radius:22px;min-height:172px;
+/* ===== v199: كارت النقط بتصميم صاحبه — الصورة مالية الكارت والنص شمال والحلقة يمين ===== */
+.card.today.photo{position:relative;overflow:hidden;border-radius:26px;min-height:200px;
   border-color:rgba(11,85,53,.3);background:#0b5535}
 .today.photo .today-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  object-position:22% center;display:block}
-.today.photo .today-scrim{display:none}
-.today.photo .ring{display:none!important}
-.today.photo .today-in{position:absolute;z-index:2;top:0;bottom:0;right:0;left:auto;margin:0;
-  width:58%;min-height:0;box-sizing:border-box;padding:14px 12px 14px 30px;
-  background:linear-gradient(160deg,rgba(15,106,68,.97) 0%,rgba(6,67,42,.99) 100%);
-  border:0;border-radius:40px 0 0 40px/50% 0 0 50%;
-  display:flex;align-items:center;justify-content:center;gap:0}
-.today.photo .today-in::before{content:"";position:absolute;inset:0;pointer-events:none;
-  border:2px solid rgba(240,205,110,.95);border-radius:inherit;
-  filter:drop-shadow(0 0 5px rgba(233,194,94,.45));
-  -webkit-mask-image:linear-gradient(to right,#000 0 42%,rgba(0,0,0,.45) 56%,transparent 74%);
-  mask-image:linear-gradient(to right,#000 0 42%,rgba(0,0,0,.45) 56%,transparent 74%)}
+  object-position:center;display:block}
+.today.photo .today-scrim{display:block;position:absolute;inset:0;z-index:1;
+  background:rgba(4,44,26,.22)}
+.today.photo .today-in{position:absolute;inset:0;z-index:2;margin:0;width:auto;min-height:0;
+  box-sizing:border-box;padding:16px 14px;background:none;border:0;box-shadow:none;border-radius:0;
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.today.photo .ring{position:relative;flex:0 0 auto;width:104px;height:104px;z-index:3}
+.today.photo .ring svg{width:104px;height:104px;transform:rotate(-90deg);display:block}
+.today.photo .ring .track{fill:none;stroke:rgba(255,255,255,.2);stroke-width:11}
+.today.photo .ring .bar{fill:none;stroke:#b7e9c9;stroke-width:11;stroke-linecap:round}
+.today.photo .ring .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:absolute;inset:0;background:none;border-radius:0}
+.today.photo .ring .big{font-size:19px;font-weight:800;color:#fff;line-height:1;letter-spacing:-.5px}
+.today.photo .ring .small{font-size:9.5px;font-weight:600;color:rgba(255,255,255,.88);margin-top:3px}
 .today.photo .txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
-  align-items:center;text-align:center;gap:6px;padding:0!important}
-.today.photo .k{font-size:13.5px;margin:0;color:rgba(255,255,255,.92);white-space:nowrap}
-.today.photo .v{font-size:22px;line-height:1.2;white-space:nowrap;color:#fff}
-.today.photo .v b{color:#e9c25e}
-.today.photo .mpill{margin-top:2px;font-size:12px;padding:3px 13px;align-self:center}
+  align-items:stretch;text-align:right;gap:2px;padding:0!important}
+.today.photo .k{font-size:11.5px;margin:0;color:rgba(255,255,255,.9);white-space:nowrap}
+.today.photo .v{font-size:20px;font-weight:800;color:#fff;white-space:nowrap;line-height:1.25}
+.today.photo .v b{color:#fff}
+.today.photo .mpill{display:none}
 @media (max-width:360px){
-  .card.today.photo{min-height:160px}
-  .today.photo .today-in{width:59%;padding:12px 10px 12px 26px;border-radius:34px 0 0 34px/50% 0 0 50%}
-  .today.photo .v{font-size:21px}
+  .card.today.photo{min-height:190px}
+  .today.photo .today-in{padding:14px 12px;gap:8px}
+  .today.photo .ring,.today.photo .ring svg{width:96px;height:96px}
+  .today.photo .ring .big{font-size:18px}
+  .today.photo .v{font-size:19px}
+  .today.photo .k{font-size:11px}
 }
