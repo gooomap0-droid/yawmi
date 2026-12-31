@@ -108,15 +108,13 @@ function khPerDay(k) {
   return k.man ? Math.min(KH_CAP, k.man) : need;
 }
 function khSlotsN(when) { return when === 'all' ? 5 : when === 'two' ? 2 : 1; }
+function atHours(at) { var p = String(at).split(':'); return (+p[0] || 0) + (+p[1] || 0) / 60; }
 function khSlotTimes(k) {
   var t = App.prayerTimes(new Date());
   var all = [['الفجر', t.fajr], ['الظهر', t.dhuhr], ['العصر', t.asr], ['المغرب', t.maghrib], ['العشاء', t.isha]];
   if (k.when === 'all') return all;
   if (k.when === 'two') return [all[0], all[2]];
-  if (k.when === 'custom' && k.at) {
-    var p = String(k.at).split(':'), h = (+p[0] || 0) + (+p[1] || 0) / 60;
-    return [['وقت معين', h]];
-  }
+  if (k.when === 'custom' && k.at) return [['وقت معين', atHours(k.at)]];
   return [all[0]];
 }
 function khPlan(k) {
@@ -150,7 +148,7 @@ function khWhenHTML() {
     return '<button class="chipsel' + (k.when === v ? ' on' : '') + '" data-act="rmkwhen" data-v="' + v + '">' + tx + '</button>';
   }
   var line = k.when === 'custom'
-    ? (k.at ? 'الساعة ' + k.at : '')
+    ? (k.at ? 'الساعة ' + fmtTime(atHours(k.at)) : '')
     : khSlotTimes(k).map(function (x) { return x[0] + ' ' + fmtTime(x[1]); }).join(' · ');
   return '<div class="card rmkh-when">' +
     '<div class="rmkh-row col"><span>موعد القراءة</span><span class="chips">' +
