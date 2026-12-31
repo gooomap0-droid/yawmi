@@ -253,10 +253,11 @@ function rmKhHTML() {
 function rmCountdown(now) {
   var t = App.prayerTimes(now), mid = midnight(now).getTime(), ms = now.getTime();
   var mag = mid + t.maghrib * 3600000, fajr = mid + t.fajr * 3600000;
+  /* بعد نص الليل وقبل الفجر إحنا في نافذة الإمساك، مش في نافذة إفطار اليوم الجديد */
+  if (ms < fajr) return { mode: 'imsak', at: fajr, head: 'عدّاد الإمساك', label: 'باقي للإمساك', sub: 'الفجر ' + fmtTime(t.fajr) };
   if (ms < mag) return { mode: 'iftar', at: mag, head: 'عدّاد الإفطار', label: 'باقي للإفطار', sub: 'المغرب ' + fmtTime(t.maghrib) };
-  var nd = new Date(mid + DAY), nt = App.prayerTimes(nd);
-  var nextFajr = mid + DAY + nt.fajr * 3600000;
-  return { mode: 'imsak', at: nextFajr, head: 'عدّاد الإمساك', label: 'باقي للإمساك', sub: 'الفجر ' + fmtTime(nt.fajr) };
+  var nt = App.prayerTimes(new Date(mid + DAY));
+  return { mode: 'imsak', at: mid + DAY + nt.fajr * 3600000, head: 'عدّاد الإمساك', label: 'باقي للإمساك', sub: 'الفجر ' + fmtTime(nt.fajr) };
 }
 App.rmCountdown = rmCountdown;
 function leftText(ms) {
