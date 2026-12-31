@@ -1169,3 +1169,7 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 /* ===== v209: مقاسات نص بانر الدعاء ثابتة بالـvw — مفيش أي قياس أو تصغير بالجافاسكريبت ===== */
 .dua h2{font-size:clamp(10.5px,3.86vw,15.5px);white-space:nowrap;max-width:100%;width:auto!important}
 .dua p{font-size:clamp(7.8px,2.55vw,9.35px);white-space:nowrap;max-width:100%;width:auto!important}
+
+/* ===== v214: بانر القرآن من غير أوفرلاي — الصورة بكامل إضاءتها والعنوان فوقها بظل خفيف ===== */
+.hero.has-photo.plain::after{display:none}
+.hero.has-photo.plain .hero-tx{background:none;text-shadow:0 2px 7px rgba(0,20,10,.75),0 1px 2px rgba(0,0,0,.6)}
