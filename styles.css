@@ -1175,3 +1175,32 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 /* ===== v214: بانر القرآن من غير أوفرلاي — الصورة بكامل إضاءتها والعنوان فوقها بظل خفيف ===== */
 .hero.has-photo.plain::after{display:none}
 .hero.has-photo.plain .hero-tx{background:none;text-shadow:0 2px 7px rgba(0,20,10,.75),0 1px 2px rgba(0,0,0,.6)}
+
+/* ===== صفحة المصحف — تصميم أحمد (موك ٣١ ديسمبر ٢٠٢٦) ===== */
+.mframe{background:#123f34;padding:10px;border-radius:18px;border:2px solid #b8933f;box-shadow:0 10px 28px rgba(18,63,52,.25);margin:8px 0 0}
+.mpage{position:relative;background:#fdf8ea;border:3px double #b8933f;border-radius:10px;padding:20px 12px 14px;outline:1px solid #e8d59a;outline-offset:4px;color:#1b1a16}
+.mcorner{position:absolute;width:14px;height:14px;background:#b8933f;border:3px solid #fdf8ea;outline:1px solid #b8933f;transform:rotate(45deg)}
+.mcorner.c1{top:5px;left:5px}.mcorner.c2{top:5px;right:5px}.mcorner.c3{bottom:5px;left:5px}.mcorner.c4{bottom:5px;right:5px}
+.mbanner{display:flex;align-items:center;gap:6px;background:#123f34;border:2px solid #b8933f;outline:1px solid #b8933f;outline-offset:3px;border-radius:8px;padding:7px 6px;margin:6px 2px 0}
+.mcirc{flex:none;width:46px;height:46px;border-radius:50%;border:3px double #b8933f;color:#e8d59a;display:grid;place-items:center;text-align:center;font-size:10.5px;line-height:1.25;font-family:var(--font)}
+.mname{flex:1;text-align:center;background:#fdf8ea;color:#123f34;border:2px solid #b8933f;border-radius:50%/50%;font-family:'Amiri Quran',serif;font-size:clamp(18px,5.2vw,23px);line-height:2.1;padding:0 4px}
+.mbasmala{text-align:center;font-family:'Amiri Quran',serif;font-size:clamp(20px,5.8vw,27px);line-height:2.1;margin:12px 8px 2px;color:#123f34;border-bottom:1px solid #e8d59a;padding-bottom:2px}
+.mayat{font-family:'Amiri Quran',serif;font-size:clamp(19px,5.5vw,25px);line-height:2.4;text-align:justify;text-align-last:center;margin:10px 2px 0;color:#1b1a16}
+.mnum{display:inline-grid;place-items:center;position:relative;width:1.5em;height:1.5em;margin:0 .12em;vertical-align:-.28em;font-size:.62em;line-height:1;color:#123f34}
+.mnum svg{position:absolute;inset:0;width:100%;height:100%;fill:#f4e8c1;stroke:#b8933f;stroke-width:2;stroke-linejoin:round}
+.mnum b{position:relative;font-family:var(--font);font-size:.95em;font-weight:700}
+.may.on{background:#f6e6a8;border-radius:8px;box-shadow:0 0 0 2px #e3cd85}
+.mpageno{width:64px;margin:12px auto 0;text-align:center;border:1px solid #b8933f;border-radius:20px;color:#123f34;font-weight:700;font-size:14px;padding:2px 0;font-family:var(--font)}
+.mnav{display:flex;gap:10px;margin-top:14px}
+.mnav button{flex:1;padding:11px;border-radius:12px;border:2px solid #123f34;font-weight:700;font-size:15px;font-family:var(--font);background:#fdf8ea;color:#123f34}
+.mnav button.next{background:#123f34;color:#e8d59a}
+.mnav button[disabled]{opacity:.4}
+[data-theme="dark"] .mpage{background:#15130f;outline-color:#4a3d24;color:#efe7d6}
+[data-theme="dark"] .mcorner{border-color:#15130f}
+[data-theme="dark"] .mname{background:#15130f;color:#e8d59a}
+[data-theme="dark"] .mbasmala{color:#e8d59a;border-bottom-color:#4a3d24}
+[data-theme="dark"] .mayat{color:#efe7d6}
+[data-theme="dark"] .mnum{color:#e8d59a}
+[data-theme="dark"] .mpageno{color:#e8d59a}
+[data-theme="dark"] .mnav button{background:#15130f;color:#e8d59a;border-color:#b8933f}
+[data-theme="dark"] .mnav button.next{background:#123f34;color:#e8d59a}
