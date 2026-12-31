@@ -589,7 +589,7 @@ function srchNorm(t) {
   return out.replace(/\s+/g, ' ').trim();
 }
 function srchLoad() {
-  if (SRCH.list) return Promise.resolve(SRCH.list);
+  if (SRCH.list && SRCH.list.length) return Promise.resolve(SRCH.list);
   if (SRCH.loading) return new Promise(function (res) { SRCH.waiters.push(res); });
   SRCH.loading = true;
   var pages = [], p;
@@ -598,35 +598,44 @@ function srchLoad() {
     var out = [], seen = {};
     Object.keys(window.QP || {}).forEach(function (c) {
       (window.QP[c] || []).forEach(function (pg) {
-        (pg || []).forEach(function (grp) {
-          (grp || []).forEach(function (t) {
-            if (!t || t.length !== 3) return;
-            var k = t[0] + ':' + t[1];
-            if (seen[k]) return;
-            seen[k] = 1;
-            out.push([t[0], t[1], String(t[2]).replace(/^\uFEFF/, ''), srchNorm(t[2])]);
-          });
+        (pg || []).forEach(function (t) {
+          if (!t || t.length !== 3) return;
+          var k = t[0] + ':' + t[1];
+          if (seen[k]) return;
+          seen[k] = 1;
+          out.push([t[0], t[1], String(t[2]).replace(/^\uFEFF/, ''), srchNorm(t[2])]);
         });
       });
     });
     out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
-    SRCH.list = out; SRCH.loading = false;
+    SRCH.list = out.length ? out : null; SRCH.loading = false;
     SRCH.waiters.forEach(function (f) { f(out); });
     SRCH.waiters = [];
     return out;
   });
 }
-function srchRun(q) {
-  var list = SRCH.list || [], nq = srchNorm(q), toks = nq.split(' ').filter(function (x) { return x.length > 1; });
-  if (!nq || !toks.length) return [];
-  var res = [], i, it, hit;
+function srchSkel(t) {
+  return String(t || '').replace(/[\u0627\u0648\u064A]/g, '');
+}
+function srchPass(list, toks, fn) {
+  var res = [], i, j, it, hay, hit;
   for (i = 0; i < list.length && res.length < 80; i++) {
     it = list[i];
+    hay = fn ? fn(it[3]) : it[3];
     hit = true;
-    for (var j = 0; j < toks.length; j++) { if (it[3].indexOf(toks[j]) < 0) { hit = false; break; } }
+    for (j = 0; j < toks.length; j++) { if (hay.indexOf(toks[j]) < 0) { hit = false; break; } }
     if (hit) res.push(it);
   }
   return res;
+}
+function srchRun(q) {
+  var list = SRCH.list || [], nq = srchNorm(q), toks = nq.split(' ').filter(function (x) { return x.length > 1; });
+  if (!nq || !toks.length) return [];
+  var res = srchPass(list, toks);
+  if (res.length) return res;
+  var sk = toks.map(srchSkel);
+  if (sk.some(function (x) { return x.length < 3; })) return [];
+  return srchPass(list, sk, srchSkel);
 }
 App.screens.search = function () {
   var q = (App.state.searchQ || '');
