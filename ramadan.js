@@ -97,8 +97,21 @@ function rmtasksHTML(s, day) {
     }).join('') + '</div>';
   var total = RMTASKS.length + PRAYERS.length, allDone = done + pdone;
   var pct = Math.round(100 * allDone / total);
-  return '<div class="sh"><h2>مهام اليوم</h2><span class="cnt">' + ar(allDone) + ' من ' + ar(total) + '</span></div>' +
-    '<div class="card rmtasks"><div class="pbar"><i style="width:' + pct + '%"></i></div>' + rows + '</div>';
+  var open = !!s.open;
+  /* نفس شكل مجموعات الرئيسية: سطر مقفول فيه العدّاد، وتفتح بالضغط، والحالة بتتحفظ */
+  var head = '<div class="sh sec">' +
+    '<button class="sech" data-act="rmopen" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    '<span class="secic">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M8.2 12.2l2.6 2.6 5-5.2"/></svg>' +
+    '</span>' +
+    '<h2>مهام اليوم</h2>' +
+    '<span class="cnt">' + ar(allDone) + ' من ' + ar(total) + '</span>' +
+    '<svg class="car' + (open ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '</button>' +
+    '<div class="pbar"><i style="width:' + pct + '%"></i></div>' +
+    '</div>';
+  if (!open) return head;
+  return head + '<div class="card rmtasks">' + rows + '</div>';
 }
 
 /* ---------- ختمة رمضان: عدد الختمات + أنهي في كام يوم + موعد القراءة + توزيع الباقي ---------- */
@@ -108,6 +121,7 @@ function st() {
   if (!s.fast || typeof s.fast !== 'object') s.fast = {};
   if (!s.tasks || typeof s.tasks !== 'object') s.tasks = {};
   if (!s.zakat || typeof s.zakat !== 'object') s.zakat = { n: 1 };
+  if (typeof s.open !== 'number') s.open = 0;
   if (typeof s.zakat.n !== 'number' || s.zakat.n < 1) s.zakat.n = 1;
   return s;
 }
@@ -492,6 +506,11 @@ App.actions.rmkwhen = function (t) {
   var k = khS();
   var v = t.getAttribute('data-v');
   k.when = ['two', 'one', 'custom'].indexOf(v) >= 0 ? v : 'all';
+  App.save(); App.renderKeep();
+};
+App.actions.rmopen = function () {
+  var s = st();
+  s.open = s.open ? 0 : 1;
   App.save(); App.renderKeep();
 };
 App.actions.rmtask = function (t) {
