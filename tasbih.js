@@ -133,9 +133,9 @@ App.actions.tbtap = function (el) {
   if (hit) App.toast('تم الهدف — ' + it.name);
   App.renderKeep();
 };
-App.actions.tbnew = function () { App.tbDel = null; App.tbForm = {}; App.render(); };
-App.actions.tbedit = function (el) { App.tbDel = null; App.tbForm = { id: el.getAttribute('data-id') }; App.render(); };
-App.actions.tbcancel = function () { App.tbForm = null; App.render(); };
+App.actions.tbnew = function () { App.tbDel = null; App.tbForm = {}; App.renderKeep(); };
+App.actions.tbedit = function (el) { App.tbDel = null; App.tbForm = { id: el.getAttribute('data-id') }; App.renderKeep(); };
+App.actions.tbcancel = function () { App.tbForm = null; App.renderKeep(); };
 App.actions.tbnum = function (el) {
   var f = document.getElementById('tb-target');
   if (f) { f.value = ar(el.getAttribute('data-n')); f.focus(); }
@@ -154,7 +154,7 @@ App.actions.tbsave = function () {
   } else {
     s.items.push({ id: App.uid(), name: name, target: target });
   }
-  App.tbForm = null; App.save(); App.render();
+  App.tbForm = null; App.save(); App.renderKeep();
   App.toast('اتحفظت');
 };
 App.actions.tbzero = function (el) {
@@ -167,7 +167,7 @@ App.actions.tbdel = function (el) {
   if (App.tbDel !== id) { App.tbDel = id; App.renderKeep(); return; }
   s.items = s.items.filter(function (it) { return it.id !== id; });
   Object.keys(s.log).forEach(function (k) { if (s.log[k] && typeof s.log[k] === 'object') delete s.log[k][id]; });
-  App.tbDel = null; App.save(); App.render();
+  App.tbDel = null; App.save(); App.renderKeep();
 };
 App.actions.tbvib = function (el) {
   var s = S();
