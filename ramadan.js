@@ -55,18 +55,31 @@ function rmInfoSheet() {
 }
 
 /* مهام رمضان اليومية */
-var RMTASKS = ['التراويح', 'ورد القرآن', 'قيام الليل', 'تصدق ولو بالقليل', 'صلة رحم'];
+var RMTASKS = [
+  { t: 'التراويح' },
+  { t: 'ورد القرآن' },
+  { t: 'قيام الليل' },
+  { t: 'تصدق ولو بالقليل' },
+  { t: 'صلة رحم' },
+  /* دول مربوطين بعادتي الأذكار نفسهم في التطبيق، مش نسخة لوحدهم */
+  { t: 'أذكار الصباح', habit: 'adhkar_m' },
+  { t: 'أذكار المساء', habit: 'adhkar_e' }
+];
+function habitOn(id) {
+  var d = App.state.days && App.state.days[App.key(new Date())];
+  return !!(d && d[id]);
+}
 function rmtasksHTML(s, day) {
   if (!RMTASKS.length) return '';
   var k = 'd' + day;
   if (!s.tasks || typeof s.tasks !== 'object') s.tasks = {};
   if (!s.tasks[k] || typeof s.tasks[k] !== 'object') s.tasks[k] = {};
   var done = 0, rows = '';
-  RMTASKS.forEach(function (tx, i) {
-    var on = !!s.tasks[k]['t' + i];
+  RMTASKS.forEach(function (item, i) {
+    var on = item.habit ? habitOn(item.habit) : !!s.tasks[k]['t' + i];
     if (on) done++;
     rows += '<button class="rmtask' + (on ? ' on' : '') + '" data-act="rmtask" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      '<span class="rmtk-tx">' + esc(tx) + '</span>' +
+      '<span class="rmtk-tx">' + esc(item.t) + '</span>' +
       '<span class="rmtk-box" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
   });
   var pct = Math.round(100 * done / RMTASKS.length);
@@ -458,6 +471,8 @@ App.actions.rmkwhen = function (t) {
 };
 App.actions.rmtask = function (t) {
   var i = +t.getAttribute('data-i');
+  var item = RMTASKS[i];
+  if (item && item.habit) { App.toggle(item.habit, 'd'); return; }
   var s = st(), day = ramadanDay(new Date());
   if (!(day >= 1 && day <= 30)) day = 1;
   var k = 'd' + day;
