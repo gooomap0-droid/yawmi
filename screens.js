@@ -637,11 +637,27 @@ function srchRun(q) {
   if (sk.some(function (x) { return x.length < 3; })) return [];
   return srchPass(list, sk, srchSkel);
 }
+function surahIndexHTML() {
+  var QS = window.QS || {}, html = '<div class="list">', i, m;
+  for (i = 1; i <= 114; i++) {
+    m = QS[i];
+    if (!m) continue;
+    html += '<button class="srow" data-act="open-surah" data-n="' + i + '">' +
+      '<span class="num">' + ar(i) + '</span>' +
+      '<span class="nm">سورة ' + esc(m.n) + '</span>' +
+      '<span class="ct">' + ar(m.c) + ' آية</span></button>';
+  }
+  return html + '</div>';
+}
+function srchBodyHTML(q) {
+  if (!String(q || '').trim()) return surahIndexHTML();
+  return srchResultsHTML(q);
+}
 App.screens.search = function () {
   var q = (App.state.searchQ || '');
-  var html = bar('بحث', '');
+  var html = bar('القرآن الكريم', '');
   html += '<div class="card pad"><input id="qsearch" data-draft="1" type="search" autocomplete="off" placeholder="اكتب كلمة" value="' + esc(q) + '" aria-label="بحث في القرآن"></div>';
-  html += '<div id="qres">' + srchResultsHTML(q) + '</div>';
+  html += '<div id="qres">' + srchBodyHTML(q) + '</div>';
   return html;
 };
 function srchResultsHTML(q) {
@@ -673,9 +689,9 @@ if (!window.__qsearchBound) {
     var box = document.getElementById('qres');
     var run = function () {
       var b2 = document.getElementById('qres');
-      if (b2) b2.innerHTML = srchResultsHTML(App.state.searchQ);
+      if (b2) b2.innerHTML = srchBodyHTML(App.state.searchQ);
     };
-    if (!SRCH.list) { run(); srchLoad().then(run); }
+    if (String(App.state.searchQ || '').trim() && !SRCH.list) { run(); srchLoad().then(run); }
     clearTimeout(qsT);
     qsT = setTimeout(run, 220);
   }, true);
