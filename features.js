@@ -104,6 +104,7 @@ var NOTIFS = [
 function notifStore() {
   var s = App.state.notifs;
   if (!s || typeof s !== 'object') s = App.state.notifs = {};
+  if (!Array.isArray(s.custom)) s.custom = [];
   return s;
 }
 function notifDefault(def) {
@@ -127,6 +128,11 @@ function notifGet(id) {
   if (s[id].on === undefined) s[id].on = 1;
   return s[id];
 }
+function notifCustom(id) {
+  var s = notifStore();
+  return s.custom.filter(function (x) { return x.id === id; })[0] || null;
+}
+function notifOne(id) { return notifCustom(id) || notifGet(id); }
 function hhmm(m) {
   m = Math.max(0, Math.min(1439, Math.round(m)));
   return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
@@ -137,23 +143,44 @@ function notifLabel(m) {
   if (h12 === 0) h12 = 12;
   return ar(h12) + ':' + (mm < 10 ? '\u0660' : '') + ar(mm) + ' ' + (hh < 12 ? '\u0635' : '\u0645');
 }
+function notifRow(id, t, at, on, custom) {
+  return '<div class="kv"><span class="nname">' +
+    (custom ? '<input class="nin" value="' + esc(t) + '" data-nname="' + id + '" aria-label="اسم الإشعار">' : esc(t)) +
+    '</span><span class="nrow">' +
+    '<span class="ntimewrap"><span class="ntimelbl">' + notifLabel(at) + '</span>' +
+    '<input class="ntime" type="time" value="' + hhmm(at) + '" data-ntime="' + id + '" aria-label="الوقت"></span>' +
+    '<button class="nsw" data-act="ntog" data-nid="' + id + '" data-on="' + (on ? 1 : 0) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t) + '"></button>' +
+    (custom ? '<button class="ndel" data-act="ndel" data-nid="' + id + '" aria-label="حذف">\u00d7</button>' : '') +
+    '</span></div>';
+}
 App.screens.notifs = function () {
+  var s = notifStore();
   var html = bar('الإشعارات', '');
   html += '<div class="card pad">';
-  NOTIFS.forEach(function (d) {
-    var st = notifGet(d.id);
-    html += '<div class="kv"><span>' + esc(d.t) + '</span><span class="nrow">' +
-      '<span class="ntimewrap"><span class="ntimelbl">' + notifLabel(st.at) + '</span>' +
-      '<input class="ntime" type="time" value="' + hhmm(st.at) + '" data-ntime="' + d.id + '" aria-label="' + esc(d.t) + '"></span>' +
-      '<button class="nsw" data-act="ntog" data-nid="' + d.id + '" data-on="' + (st.on ? 1 : 0) + '" aria-pressed="' + (st.on ? 'true' : 'false') + '" aria-label="' + esc(d.t) + '"></button>' +
-      '</span></div>';
-  });
+  NOTIFS.forEach(function (d) { var st = notifGet(d.id); html += notifRow(d.id, d.t, st.at, st.on, false); });
+  s.custom.forEach(function (c) { html += notifRow(c.id, c.t, c.at, c.on, true); });
   html += '</div>';
+  html += '<div class="btns"><button class="btn" data-act="nadd">+ أضف إشعار</button></div>';
   return html;
 };
 App.actions['ntog'] = function (t) {
-  var st = notifGet(t.getAttribute('data-nid'));
+  var st = notifOne(t.getAttribute('data-nid'));
   st.on = st.on ? 0 : 1;
+  App.save(); App.renderKeep();
+};
+App.actions['nadd'] = function () {
+  var s = notifStore();
+  var now = new Date();
+  var at = Math.min(1439, now.getHours() * 60 + now.getMinutes() + 60);
+  s.custom.push({ id: 'n' + Date.now().toString(36), t: '', at: at, on: 1 });
+  App.save(); App.renderKeep();
+  var ins = document.querySelectorAll('input[data-nname]');
+  if (ins.length) { var last = ins[ins.length - 1]; last.focus(); }
+};
+App.actions['ndel'] = function (t) {
+  var s = notifStore();
+  var id = t.getAttribute('data-nid');
+  s.custom = s.custom.filter(function (x) { return x.id !== id; });
   App.save(); App.renderKeep();
 };
 document.getElementById('app').addEventListener('change', function (e) {
@@ -163,11 +190,21 @@ document.getElementById('app').addEventListener('change', function (e) {
   if (!nid) return;
   var m = /^(\d{1,2}):(\d{2})$/.exec(el.value || '');
   if (!m) return;
-  var _st = notifGet(nid);
-  _st.at = (+m[1]) * 60 + (+m[2]);
+  var st = notifOne(nid);
+  st.at = (+m[1]) * 60 + (+m[2]);
   App.save();
-  var _lbl = el.parentNode && el.parentNode.querySelector('.ntimelbl');
-  if (_lbl) _lbl.textContent = notifLabel(_st.at);
+  var lbl = el.parentNode && el.parentNode.querySelector('.ntimelbl');
+  if (lbl) lbl.textContent = notifLabel(st.at);
+});
+document.getElementById('app').addEventListener('input', function (e) {
+  var el = e.target;
+  if (!el || !el.getAttribute) return;
+  var nid = el.getAttribute('data-nname');
+  if (!nid) return;
+  var c = notifCustom(nid);
+  if (!c) return;
+  c.t = (el.value || '').slice(0, 40);
+  App.save();
 });
 
 /* ---------- timer ---------- */
