@@ -1242,3 +1242,6 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .rmhero .rmlab{color:#eaf7ee;font-size:13.5px;margin-top:4px;text-shadow:0 1px 6px rgba(0,0,0,.35)}
 .rmgridcard{padding:12px 12px 6px;margin:6px 0 4px}
 .rmgridcard .rmgrid{margin:0 0 6px}
+
+/* سطر الأيام الباقية في بانر رمضان — أكبر وأوضح */
+.hero-tx span.big{font-size:clamp(26px,8vw,34px);font-weight:800;color:#fff;line-height:1.15;letter-spacing:-.2px;margin-top:2px}
