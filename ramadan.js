@@ -609,7 +609,8 @@ App.screens.duas = function (arg) {
   var i = arg ? parseInt(arg, 10) - 1 : -1;
   if (i >= 0 && DUAS[i]) {
     var g = DUAS[i];
-    var out = bar(duaSecTitle(g.sec), duaCount(g.items.length), { back: true });
+    var out = duaHead('أدعية');
+    out += '<div class="dsech"><h2>' + esc(duaSecTitle(g.sec)) + '</h2><span class="dsecc">' + duaCount(g.items.length) + '</span></div>';
     g.items.forEach(function (d) { out += duaCard(d); });
     return out;
   }
