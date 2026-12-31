@@ -612,7 +612,7 @@ function duaHead(title) {
   return '<div class="dhrow">' +
     '<button class="dhbtn" data-act="back" aria-label="رجوع">›</button>' +
     '<b class="dht">' + esc(title) + '</b>' +
-    '<button class="dhbtn" data-act="go" data-to="#/" aria-label="الرئيسية">' + "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10.6 12 4.2l8 6.4\"/><path d=\"M6.6 9.9V19h10.8V9.9\"/></svg>" + '</button>' +
+    '<button class="dhbtn homeb" data-act="go" data-to="' + App.homeTo() + '" aria-label="الرئيسية">' + "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10.6 12 4.2l8 6.4\"/><path d=\"M6.6 9.9V19h10.8V9.9\"/></svg>" + '</button>' +
     '</div>';
 }
 function duaBanner(title, sub) {
