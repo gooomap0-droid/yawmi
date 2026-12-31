@@ -264,7 +264,7 @@ App.screens.surahs = function () {
   for (i = 1; i <= 114; i++) {
     var m = QS[i];
     if (!m) continue;
-    html += '<button class="srow" data-act="open-surah" data-n="' + i + '">' +
+    html += '<button class="srow" data-act="open-page" data-n="' + i + '">' +
       '<span class="num">' + ar(i) + '</span>' +
       '<span class="nm">سورة ' + esc(m.n) + '</span>' +
       '<span class="ct">' + ar(m.c) + ' آية</span></button>';
@@ -573,6 +573,75 @@ function adhkarComplete(part) {
   App.toast('خلصت ' + adhkarName(part) + ' ✓ اتعلّمت العادة');
 }
 
+/* ---------------- قارئ المصحف بالصفحة (٦٠٤ صفحة) ---------------- */
+var PHL = '';
+var QCORN = '<svg class="qcorn" viewBox="0 0 44 44" aria-hidden="true"><path d="M40 8c0-2.2-1.8-4-4-4H12C6.5 4 4 6.5 4 12v22" fill="none" stroke="currentColor" stroke-width="1"/><path d="M33 11c0-1.7-1.3-3-3-3H17c-2.8 0-5 2.2-5 5v11" fill="none" stroke="currentColor" stroke-width=".7"/></svg>';
+App.screens.page = function (arg) {
+  var p = +arg || 1;
+  if (!(p >= 1)) p = 1;
+  if (p > 604) p = 604;
+  var html = bar('القرآن الكريم', 'صفحة ' + ar(p) + ' من ' + ar(604));
+  var rows = qrows2(p);
+  if (!rows) {
+    if (!App.pageErr) {
+      qload2(p).then(function () { App.pageErr = false; App.render(); }, function () { App.pageErr = true; App.render(); });
+    }
+    html += '<div class="card pad center"><div class="hint">' +
+      (App.pageErr ? 'الصفحة محتاجة نت أول مرة عشان تتنزّل، وبعد كده بتتخزن وتشتغل من غير نت.' : 'بيتحمّل…') + '</div>' +
+      (App.pageErr ? '<div class="btns"><button class="btn" data-act="page-retry">جرّب تاني</button></div>' : '') + '</div>';
+    return html;
+  }
+  App.pageErr = false;
+  html += '<div class="mushaf">' +
+    QCORN.replace('qcorn', 'qcorn tl') + QCORN.replace('qcorn', 'qcorn tr') +
+    QCORN.replace('qcorn', 'qcorn bl') + QCORN.replace('qcorn', 'qcorn br') +
+    '<div class="qbody">';
+  var lastS = 0, hit = false;
+  rows.forEach(function (r) {
+    var sn = +r[0], ay = +r[1], tx = String(r[2] || '');
+    if (sn !== lastS) {
+      if (lastS) html += '</p>';
+      lastS = sn;
+      var m = (window.QS || {})[sn] || { n: '', c: 0, t: '' };
+      html += '<div class="qsura">' +
+        (m.c ? '<span class="qmed"><i>' + m.t + '</i></span>' : '') +
+        '<span class="qcart"><span class="nm">سُورَةُ ' + m.n + '</span></span>' +
+        (m.c ? '<span class="qmed"><i>آياتها ' + ar(m.c) + '</i></span>' : '') + '</div>';
+      if (ay === 1 && sn !== 1 && sn !== 9) html += '<div class="qbism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+      html += '<p>';
+    }
+    if (ay === 1 && sn !== 1 && sn !== 9) { var sp = splitBism(tx); if (sp[0]) tx = sp[1]; }
+    var on = (PHL === sn + ':' + ay);
+    if (on) hit = true;
+    html += '<span class="ay' + (on ? ' on' : '') + '"' + (on ? ' id="ayhl"' : '') + '>' + tx +
+      ' <span class="orn' + (ay > 99 ? ' d3' : '') + '">' + ar(ay) + '</span></span> ';
+  });
+  html += '</p></div></div>';
+  if (hit) PHL = '';
+  html += '<div class="btns two">' +
+    '<button class="btn" data-act="page-prev"' + (p <= 1 ? ' disabled style="opacity:.4"' : '') + '>الصفحة السابقة</button>' +
+    '<button class="btn primary" data-act="page-next"' + (p >= 604 ? ' disabled style="opacity:.4"' : '') + '>الصفحة التالية</button>' +
+    '</div>';
+  if (hit) setTimeout(function () { var e = document.getElementById('ayhl'); if (e) { try { e.scrollIntoView({ block: 'center' }); } catch (err) { e.scrollIntoView(); } } }, 40);
+  return html;
+};
+App.actions['page-prev'] = function () {
+  var p = Math.max(1, (+((location.hash || '').split('/')[2]) || 1) - 1);
+  PHL = '';
+  App.go('#/page/' + p);
+};
+App.actions['page-next'] = function () {
+  var p = Math.min(604, (+((location.hash || '').split('/')[2]) || 1) + 1);
+  PHL = '';
+  App.go('#/page/' + p);
+};
+App.actions['page-retry'] = function () { App.pageErr = false; App.render(); };
+App.actions['open-page'] = function (t) {
+  var n = +t.getAttribute('data-n') || 1;
+  PHL = '';
+  App.go('#/page/' + ((window.QIDX || {})[n] || 1));
+};
+
 /* ---------------- البحث في القرآن (أوفلاين) ---------------- */
 var SRCH = { list: null, loading: false, waiters: [] };
 function srchNorm(t) {
@@ -642,7 +711,7 @@ function surahIndexHTML() {
   for (i = 1; i <= 114; i++) {
     m = QS[i];
     if (!m) continue;
-    html += '<button class="srow" data-act="open-surah" data-n="' + i + '">' +
+    html += '<button class="srow" data-act="open-page" data-n="' + i + '">' +
       '<span class="num">' + ar(i) + '</span>' +
       '<span class="nm">سورة ' + esc(m.n) + '</span>' +
       '<span class="ct">' + ar(m.c) + ' آية</span></button>';
@@ -677,7 +746,8 @@ function srchResultsHTML(q) {
 App.actions['gosurah'] = function (t) {
   var n = +t.getAttribute('data-s') || 1, a = +t.getAttribute('data-a') || 1;
   state.surah = n; state.pos = a;
-  App.go('#/surah/' + n);
+  PHL = n + ':' + a;
+  App.go('#/page/' + apageOf(n, a));
 };
 if (!window.__qsearchBound) {
   window.__qsearchBound = 1;
