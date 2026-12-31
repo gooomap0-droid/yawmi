@@ -597,6 +597,7 @@ body.with-bar #app{padding-bottom:86px}
 .subrow .sub{color:var(--muted);font-size:13px}
 .chip .cic{display:flex;color:var(--teal);flex:0 0 auto}
 .chip .cic svg{display:block}
+.themetog{background:none;border:0;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:var(--teal);cursor:pointer;line-height:0}
 
 /* سطرا الصدقة */
 .banner-note{flex:1 1 100%;min-width:0;max-width:100%;display:flex;flex-direction:column;gap:6px;margin-top:4px;text-align:start}
@@ -818,7 +819,7 @@ body.with-bar #app{padding-bottom:120px}
 .hd-stack .madeby{font-size:14px;font-weight:700;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden}
 .hd-stack .subrow{gap:6px;margin-top:0;align-items:center;flex-wrap:nowrap}
 .hd-stack h1{font-size:23px;line-height:1.2}
-.hd-date{font-size:12.5px;color:var(--muted);line-height:1.25;margin-top:1px;white-space:nowrap}
+.hd-date{font-size:12.5px;font-weight:600;color:var(--ink);opacity:.82;line-height:1.25;margin-top:1px;white-space:nowrap}
 .hd-stack .sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar.idbar .banner-note{margin-top:2px;gap:6px}
 .me{overflow:hidden;border-radius:999px}
