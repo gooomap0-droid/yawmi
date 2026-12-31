@@ -1298,3 +1298,11 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 /* أقسام الأدعية جوه كارت «أدعية» */
 .rmdsec{font-size:13px;font-weight:700;color:var(--teal);margin:14px 4px 6px}
 .rmdsec:first-of-type{margin-top:2px}
+
+
+/* أقسام الأدعية: زرار بيفتح ويقفل */
+.rmdsec{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:13px 2px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--teal);text-align:start;cursor:pointer}
+.rmdsec:first-of-type{border-top:0}
+.rmdsec .rmdst{flex:1 1 auto;min-width:0;line-height:1.5}
+.rmdsec .car{flex:0 0 auto;color:var(--muted);transition:transform .15s}
+.rmdsec .car.on{transform:rotate(-90deg)}
