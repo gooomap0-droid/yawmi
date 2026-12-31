@@ -66,6 +66,12 @@ var RMTASKS = [
   { t: 'أذكار المساء', habit: 'adhkar_e' },
   { t: 'الاستغفار', habit: 'istighfar' }
 ];
+var PRAYERS = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
+function prayerOn(id) {
+  var s = App.state.prayers;
+  var day = s && s.log && s.log[App.key(new Date())];
+  return !!(day && day[id]);
+}
 function habitOn(id) {
   var d = App.state.days && App.state.days[App.key(new Date())];
   return !!(d && d[id]);
@@ -83,8 +89,15 @@ function rmtasksHTML(s, day) {
       '<span class="rmtk-tx">' + esc(item.t) + '</span>' +
       '<span class="rmtk-box" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
   });
-  var pct = Math.round(100 * done / RMTASKS.length);
-  return '<div class="sh"><h2>مهام اليوم</h2><span class="cnt">' + ar(done) + ' من ' + ar(RMTASKS.length) + '</span></div>' +
+  var pdone = PRAYERS.filter(function (x) { return prayerOn(x[0]); }).length;
+  rows += '<div class="rmkh-row"><span>الصلوات الخمس</span><b>' + ar(pdone) + ' من ' + ar(PRAYERS.length) + '</b></div>' +
+    '<div class="rmgrid rm5">' + PRAYERS.map(function (x) {
+      var on = prayerOn(x[0]);
+      return '<button class="rmcell' + (on ? ' on' : '') + '" data-act="rmpray" data-p="' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(x[1]) + '</button>';
+    }).join('') + '</div>';
+  var total = RMTASKS.length + PRAYERS.length, allDone = done + pdone;
+  var pct = Math.round(100 * allDone / total);
+  return '<div class="sh"><h2>مهام اليوم</h2><span class="cnt">' + ar(allDone) + ' من ' + ar(total) + '</span></div>' +
     '<div class="card rmtasks"><div class="pbar"><i style="width:' + pct + '%"></i></div>' + rows + '</div>';
 }
 
@@ -479,6 +492,20 @@ App.actions.rmtask = function (t) {
   var k = 'd' + day;
   if (!s.tasks[k]) s.tasks[k] = {};
   if (s.tasks[k]['t' + i]) delete s.tasks[k]['t' + i]; else s.tasks[k]['t' + i] = 1;
+  App.save(); App.renderKeep();
+};
+App.actions.rmpray = function (t) {
+  var p = t.getAttribute('data-p');
+  var s = App.state.prayers;
+  if (!s || typeof s !== 'object') s = App.state.prayers = {};
+  if (!s.log || typeof s.log !== 'object') s.log = {};
+  var k = App.key(new Date()), day = s.log[k] || (s.log[k] = {});
+  if (day[p]) delete day[p]; else day[p] = 1;
+  if (!Object.keys(day).length) delete s.log[k];
+  /* نفس منطق شاشة الصلوات: عادة «الصلوات الخمس» بتتعلّم لما الخمس يخلصوا */
+  var all = PRAYERS.every(function (x) { return !!day[x[0]]; });
+  if (all) { if (App.tickHabit) App.tickHabit('prayers'); }
+  else if (App.unTickHabit) App.unTickHabit('prayers');
   App.save(); App.renderKeep();
 };
 App.actions.rmfast = function (t) {
