@@ -45,7 +45,7 @@ function applyTheme() {
 App.applyTheme = applyTheme;
 if (window.matchMedia) {
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
-  var onChange = function () { if ((App.state.theme || 'light') === 'auto') { applyTheme(); App.render(); } };
+  var onChange = function () { if ((App.state.theme || 'light') === 'auto') { applyTheme(); App.renderKeep(); } };
   if (mq.addEventListener) mq.addEventListener('change', onChange);
   else if (mq.addListener) mq.addListener(onChange);
 }
@@ -91,7 +91,7 @@ App.screens.settings = function () {
 };
 App.actions['theme'] = function (t) {
   App.state.theme = t.getAttribute('data-mode') || 'light';
-  App.save(); applyTheme(); App.render();
+  App.save(); applyTheme(); App.renderKeep();
 };
 
 /* ---------- timer ---------- */
@@ -123,7 +123,7 @@ function finishTimer() {
   App.save();
   chime();
   App.toast(ticked ? 'خلصت ' + ar(mins) + ' دقيقة ✓ واتعلّم على البادج' : 'خلصت ' + ar(mins) + ' دقيقة ✓');
-  App.render();
+  App.renderKeep();
 }
 function chime() {
   try {
@@ -172,20 +172,20 @@ App.screens.timer = function () {
 App.actions['t-start'] = function () {
   var s = T();
   if (s.acc >= totalMs()) s.acc = 0;
-  s.startedAt = Date.now(); App.save(); App.render();
+  s.startedAt = Date.now(); App.save(); App.renderKeep();
 };
-App.actions['t-pause'] = function () { stopTimer(); App.render(); };
-App.actions['t-reset'] = function () { resetTimer(); App.render(); };
+App.actions['t-pause'] = function () { stopTimer(); App.renderKeep(); };
+App.actions['t-reset'] = function () { resetTimer(); App.renderKeep(); };
 App.actions['t-preset'] = function (t) {
   var m = +t.getAttribute('data-min') || 25;
-  var s = T(); s.preset = m; s.acc = 0; s.startedAt = 0; App.save(); App.render();
+  var s = T(); s.preset = m; s.acc = 0; s.startedAt = 0; App.save(); App.renderKeep();
 };
 App.actions['t-custom'] = function () {
   var v = window.prompt('عدد الدقايق (١ إلى ١٢٠)', '40');
   if (v === null) return;
   var m = parseInt(String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10);
   if (!m || m < 1 || m > 120) { App.toast('اكتب رقم من ١ لـ ١٢٠'); return; }
-  var s = T(); s.preset = m; s.acc = 0; s.startedAt = 0; App.save(); App.render();
+  var s = T(); s.preset = m; s.acc = 0; s.startedAt = 0; App.save(); App.renderKeep();
 };
 
 /* global ticker: updates the clock and finishes the session even after reload */
@@ -335,7 +335,7 @@ function say(text) {
 if (window.speechSynthesis && speechSynthesis.addEventListener) {
   speechSynthesis.addEventListener('voiceschanged', function () {
     var h = location.hash || '';
-    if (h.indexOf('cards') >= 0 || h.indexOf('seen') >= 0) App.render();
+    if (h.indexOf('cards') >= 0 || h.indexOf('seen') >= 0) App.renderKeep();
   });
 }
 App.screens.cards = function () {
@@ -447,31 +447,31 @@ App.actions['say'] = function (t) {
 App.actions['sopen'] = function (t) {
   var i = +t.getAttribute('data-i'), y = window.scrollY;
   logOpen = (logOpen === i ? -1 : i);
-  App.render();
+  App.renderKeep();
   window.scrollTo(0, y);
 };
-App.actions['cback'] = function () { var s = todayQueue(); var v = cardView < 0 ? s.pos - 1 : cardView - 1; cardView = Math.max(0, v); flip = true; s.flip = true; s.fPos = s.pos; App.save(); App.render(); };
-App.actions['cnext'] = function () { var s = todayQueue(); if (cardView < 0) return; cardView = cardView + 1 >= s.pos ? -1 : cardView + 1; App.render(); };
-App.actions['ccurrent'] = function () { cardView = -1; App.render(); };
+App.actions['cback'] = function () { var s = todayQueue(); var v = cardView < 0 ? s.pos - 1 : cardView - 1; cardView = Math.max(0, v); flip = true; s.flip = true; s.fPos = s.pos; App.save(); App.renderKeep(); };
+App.actions['cnext'] = function () { var s = todayQueue(); if (cardView < 0) return; cardView = cardView + 1 >= s.pos ? -1 : cardView + 1; App.renderKeep(); };
+App.actions['ccurrent'] = function () { cardView = -1; App.renderKeep(); };
 App.actions['flip'] = function () {
   var s = todayQueue();
   flip = !(!!s.flip && +s.fPos === s.pos);
   s.flip = flip; s.fPos = s.pos;
-  App.save(); App.render();
+  App.save(); App.renderKeep();
 };
 App.actions['deck'] = function (t) {
   var k = t.getAttribute('data-k') === 'work' ? 'work' : 'gen';
   if (deckKey() === k) return;
   CD().deck = k;
   flip = false; cardView = -1;
-  App.save(); App.render();
+  App.save(); App.renderKeep();
 };
 App.actions['cards-per'] = function (t) { var n = +t.getAttribute('data-n') || 0; if (n) setCardsPer(n); };
 App.actions['cards-perset'] = function () { var el = document.getElementById('cfWords'); setCardsPer(numFrom(el ? el.value : '')); };
 App.actions['knew'] = function () {
   var s = todayQueue();
   markSeen(s.queue[s.pos]);
-  s.knew.push(s.queue[s.pos]); s.pos++; flip = false; s.flip = false; cardView = -1; App.save(); App.render();
+  s.knew.push(s.queue[s.pos]); s.pos++; flip = false; s.flip = false; cardView = -1; App.save(); App.renderKeep();
 };
 App.actions['miss'] = function () {
   var s = todayQueue(), id = s.queue[s.pos];
@@ -480,7 +480,7 @@ App.actions['miss'] = function () {
   /* اللي اتغلط فيه بيرجع تاني بس بعد كارتين على الأقل، ومش بيرجع خالص لو مفيش غير كارت واحد أو مفيش حاجة بعده */
   if (again < 2 && s.queue.length - s.pos >= 2) s.queue.splice(s.pos + 2, 0, id);
   markSeen(id);
-  flip = false; s.flip = false; cardView = -1; App.save(); App.render();
+  flip = false; s.flip = false; cardView = -1; App.save(); App.renderKeep();
 };
 
 /* ---------- money ---------- */
@@ -663,7 +663,7 @@ App.actions['madd'] = function () {
   App.mMonth = day.slice(0, 7);
   App.mForm = false;
   App.mList = true;
-  App.save(); App.render(); App.toast('اتسجل');
+  App.save(); App.renderKeep(); App.toast('اتسجل');
 };
 App.actions['medit'] = function (t) {
   var id = t.getAttribute('data-id'), e = M().entries.filter(function (x) { return x.id === id; })[0];
@@ -692,7 +692,7 @@ App.actions['msave'] = function () {
   App.mEdit = null;
   App.mMonth = day.slice(0, 7);
   App.mForm = false;
-  App.save(); App.render(); App.toast('اتحفظ التعديل');
+  App.save(); App.renderKeep(); App.toast('اتحفظ التعديل');
 };
 App.actions['mcancel'] = function () { App.mEdit = null; App.mForm = false; App.renderKeep(); };
 App.actions['mdel'] = function (t) {
@@ -701,7 +701,7 @@ App.actions['mdel'] = function (t) {
   m.entries = m.entries.filter(function (e) { return e.id !== id; });
   if (App.mEdit === id) App.mEdit = null;
   App.mDel = null;
-  App.save(); App.render(); App.toast('اتشال');
+  App.save(); App.renderKeep(); App.toast('اتشال');
 };
 
 /* ---------- khatma ---------- */
@@ -766,20 +766,20 @@ App.actions['kdone'] = function () {
   var k = tk();
   s.log[k] = (s.log[k] || 0) + p.remaining;
   s.pos = 0;
-  App.save(); App.readPage = 0; App.render(); App.toast('اتسجل ورد اليوم');
+  App.save(); App.readPage = 0; App.renderKeep(); App.toast('اتسجل ورد اليوم');
 };
-App.actions['kplus'] = function () { var s = K(); s.perDay = Math.min(40, s.perDay + 1); App.save(); App.render(); };
-App.actions['kminus'] = function () { var s = K(); s.perDay = Math.max(1, s.perDay - 1); App.save(); App.render(); };
+App.actions['kplus'] = function () { var s = K(); s.perDay = Math.min(40, s.perDay + 1); App.save(); App.renderKeep(); };
+App.actions['kminus'] = function () { var s = K(); s.perDay = Math.max(1, s.perDay - 1); App.save(); App.renderKeep(); };
 App.actions['kadd'] = function (t) {
   var n = +t.getAttribute('data-n') || 1, s = K(), k = tk();
-  s.log[k] = (s.log[k] || 0) + n; App.save(); App.render(); App.toast('اتسجلت ' + n + ' صفحة');
+  s.log[k] = (s.log[k] || 0) + n; App.save(); App.renderKeep(); App.toast('اتسجلت ' + n + ' صفحة');
 };
 App.actions['kundo'] = function () {
   var s = K(), k = tk();
   if (!s.log[k]) { App.toast('مفيش حاجة ترجعها'); return; }
   s.log[k] = Math.max(0, s.log[k] - 1);
   if (!s.log[k]) delete s.log[k];
-  App.save(); App.render();
+  App.save(); App.renderKeep();
 };
 
 
@@ -831,7 +831,7 @@ App.screens.read = function () {
   var rows = qpageRows(cur);
   if (!rows) {
     if (!App.readErr) {
-      qensure(cur).then(function () { App.readErr = false; App.render(); }, function () { App.readErr = true; App.render(); });
+      qensure(cur).then(function () { App.readErr = false; App.renderKeep(); }, function () { App.readErr = true; App.renderKeep(); });
     }
     html += '<div class="card pad center"><div class="hint">' +
       (App.readErr ? 'الصفحة محتاجة نت أول مرة عشان تتنزّل، وبعد كده بتتخزن وتشتغل من غير نت.' : 'بيتحمّل…') + '</div>' +
@@ -874,9 +874,9 @@ App.screens.read = function () {
   return html;
 };
 App.actions['kopen'] = function () { App.readPage = kpos(); App.readErr = false; App.go('#/read'); };
-App.actions['qprev'] = function () { var p = khatmaPortion(); App.readPage = Math.max(p.start, (App.readPage || kpos()) - 1); ksetpage(App.readPage); App.render(); };
-App.actions['qnext'] = function () { var p = khatmaPortion(); App.readPage = Math.min(p.end, (App.readPage || kpos()) + 1); ksetpage(App.readPage); App.render(); };
-App.actions['qretry'] = function () { App.readErr = false; App.render(); };
+App.actions['qprev'] = function () { var p = khatmaPortion(); App.readPage = Math.max(p.start, (App.readPage || kpos()) - 1); ksetpage(App.readPage); App.renderKeep(); };
+App.actions['qnext'] = function () { var p = khatmaPortion(); App.readPage = Math.min(p.end, (App.readPage || kpos()) + 1); ksetpage(App.readPage); App.renderKeep(); };
+App.actions['qretry'] = function () { App.readErr = false; App.renderKeep(); };
 
 /* ---------- weekly share image ---------- */
 function weekData() {
