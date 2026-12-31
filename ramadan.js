@@ -61,6 +61,15 @@ function rmtasksHTML(s, day) {
 }
 /* خطة الختمة: عدد الختمات + موعد القراءة + ٢٩/٣٠ يوم، والباقي بيتوزع على الأيام الباقية */
 /* موعد القراءة: بعد كل صلاة / مرتين / مرة واحدة / وقت معين — والمواعيد من مواقيت الصلاة بتاعتك */
+/* ختمة رمضان نسخة لوحدها: خطة وحفظ مستقل عن خطة الختمة اللي في الأدوات */
+function khS() {
+  var r = st();
+  if (!r.kh || typeof r.kh !== 'object') r.kh = {};
+  var k = r.kh;
+  if (typeof k.perDay !== 'number' || k.perDay < 1) k.perDay = 21;
+  if (!k.log || typeof k.log !== 'object') k.log = {};
+  return k;
+}
 function khWhen() {
   var k = App.state.khatma;
   if (!k || typeof k !== 'object') k = App.state.khatma = {};
@@ -184,7 +193,7 @@ App.screens.ramadan = function () {
 
   /* الختمة — نفس كارت «خطة الختمة» اللي في الأدوات + موعد القراءة */
   html += '<div class="sh"><h2>ختمة رمضان</h2></div>';
-  html += App.khatmaCardHTML ? App.khatmaCardHTML() : '';
+  html += App.khatmaCardHTML ? App.khatmaCardHTML(khS(), 'rmkh') : '';
   html += khWhenHTML();
 
   /* زكاة الفطر */
@@ -221,6 +230,30 @@ App.screens.ramadan = function () {
   return html;
 };
 
+App.actions.rmkhplus = function () { var k = khS(); k.perDay = Math.min(40, k.perDay + 1); App.save(); App.renderKeep(); };
+App.actions.rmkhminus = function () { var k = khS(); k.perDay = Math.max(1, k.perDay - 1); App.save(); App.renderKeep(); };
+App.actions.rmkhadd = function (t) {
+  var k = khS(), n = +t.getAttribute('data-n') || 1, d = App.key(new Date());
+  k.log[d] = (k.log[d] || 0) + n; App.save(); App.renderKeep();
+};
+App.actions.rmkhundo = function () {
+  var k = khS(), d = App.key(new Date());
+  if (!k.log[d]) { App.toast('مفيش حاجة ترجعها'); return; }
+  k.log[d] = Math.max(0, k.log[d] - 1);
+  if (!k.log[d]) delete k.log[d];
+  App.save(); App.renderKeep();
+};
+App.actions.rmkhdone = function () {
+  var k = khS(), p = App.portionOf(k);
+  if (p.remaining <= 0) { App.toast('ورد اليوم خلص خلاص'); return; }
+  var d = App.key(new Date());
+  k.log[d] = (k.log[d] || 0) + p.remaining;
+  App.save(); App.renderKeep();
+};
+App.actions.rmkhopen = function () {
+  var k = khS(), p = App.portionOf(k);
+  App.go('#/page/' + p.start);
+};
 App.actions.rmkwhen = function (t) {
   var k = khWhen();
   var v = t.getAttribute('data-v');
