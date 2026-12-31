@@ -297,15 +297,7 @@ App.screens.ramadan = function () {
   /* ملاحظة الموعد تحت البانر */
   html += '<p class="note">أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.</p>';
 
-  /* ١) مهام اليوم */
-  html += rmtasksHTML(s, started ? today : (n > 0 ? 1 : 30));
-
-  /* ٢) ختمة رمضان */
-  html += '<div class="sh"><h2>ختمة رمضان</h2></div>';
-  html += rmKhHTML();
-  html += khWhenHTML();
-
-  /* ٣) عدّاد الإفطار */
+  /* ١) عدّاد الإفطار */
   html += rmIftarHTML(now);
 
   /* تهنئة اقتراب رمضان */
@@ -318,6 +310,14 @@ App.screens.ramadan = function () {
     '<div class="rmg-tx"><b>بلغنا الله وإياكم رمضان لا فاقدين ولا مفقودين</b>' +
     '<span>وأعاننا فيه على الصيام والقيام، وجعله شهر خير وبركة.</span></div>' +
     '</div>';
+
+  /* ٣) مهام اليوم */
+  html += rmtasksHTML(s, started ? today : (n > 0 ? 1 : 30));
+
+  /* ٤) ختمة رمضان */
+  html += '<div class="sh"><h2>ختمة رمضان</h2></div>';
+  html += rmKhHTML();
+  html += khWhenHTML();
 
   /* الإمساكية */
   var day = started ? now : (n > 0 ? START : new Date(START.getTime() + 29 * DAY));
