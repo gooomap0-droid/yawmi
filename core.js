@@ -495,12 +495,12 @@ function topbar(opts) {
     '</div>';
 }
 App.topbar = topbar;
-function hero(title, sub, art, photo, plain) {
+function hero(title, sub, art, photo, plain, bigSub) {
   var cls = 'hero' + (photo ? ' has-photo' : '') + (plain ? ' plain' : '');
   var img = photo ? '<img class="hero-img" src="./' + photo + '-800.webp" srcset="./' + photo + '-800.webp 800w, ./' + photo + '.webp 1600w" sizes="(max-width:430px) 92vw, 560px" alt="" decoding="async">' : '';
   return '<div class="' + cls + '">' + img +
     (photo ? '' : '<svg class="hero-leaf" viewBox="0 0 120 120" aria-hidden="true"><path d="M8 96c0-40 26-66 66-70-4 40-26 66-66 70z" fill="currentColor" opacity=".22"/><path d="M14 92c18-18 34-30 54-38" stroke="currentColor" stroke-width="2" opacity=".3" fill="none"/></svg>') +
-    '<div class="hero-tx"><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' +
+    '<div class="hero-tx"><b>' + esc(title) + '</b>' + (sub ? '<span' + (bigSub ? ' class="big"' : '') + '>' + esc(sub) + '</span>' : '') + '</div>' +
     (photo ? '' : '<div class="hero-art" aria-hidden="true">' + (ART[art] || '') + '</div>') +
     '</div>';
 }
@@ -796,7 +796,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '229';
+var APP_VER = '230';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
