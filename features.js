@@ -54,6 +54,7 @@ applyTheme();
 App.screens.settings = function () {
   var mode = App.state.theme || 'light';
   var html = bar('الإعدادات', 'الشكل والمواقيت والبيانات');
+  html += '<div class="btns"><button class="btn" data-act="go" data-to="#/notifs">الإشعارات</button></div>';
   html += '<div class="sh"><h2>الوضع الليلي</h2></div><div class="card pad">' +
     '<div class="seg">' +
     ['auto', 'light', 'dark'].map(function (m) {
@@ -82,8 +83,6 @@ App.screens.settings = function () {
     html += '<div class="btns two"><button class="btn" data-act="pgeo">استخدم موقعي</button><button class="btn ghost" data-act="pcairo">القاهرة</button></div>';
     html += '<p class="note">الحساب بيحصل جوه التطبيق من غير نت. لو مسجدك بيختلف عن الحساب، زوّد أو قلل دقايق لكل صلاة على حدة.</p>';
   }
-
-  html += '<div class="btns"><button class="btn" data-act="go" data-to="#/notifs">الإشعارات</button></div>';
 
   html += '<div class="sh"><h2>البيانات</h2></div>';
   html += '<div class="btns"><button class="btn" data-act="export">تصدير البيانات</button><button class="btn" data-act="import">استيراد</button></div>';
