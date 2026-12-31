@@ -1247,10 +1247,11 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .hero-tx span.big{font-size:clamp(26px,8vw,34px);font-weight:800;color:#fff;line-height:1.15;letter-spacing:-.2px;margin-top:2px}
 
 /* ===== مهام رمضان اليومية ===== */
-.rmtasks{padding:10px 12px 6px}
-.rmtasks .pbar{margin:2px 0 10px}
-.rmtask{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;font-size:14.5px;color:var(--ink)}
+.rmtasks{padding:12px 14px 8px}
+.rmtasks .pbar{margin:2px 0 6px}
+.rmtask{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:13px 0;font-size:15px;font-family:inherit;color:var(--ink);text-align:start;cursor:pointer}
 .rmtask:first-of-type{border-top:0}
-.rmtask .tick{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:13px;color:#fff}
-.rmtask.on .tick{background:var(--teal);border-color:var(--teal)}
-.rmtask.on .n{color:var(--muted);text-decoration:line-through}
+.rmtk-tx{flex:1 1 auto;min-width:0}
+.rmtk-box{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:13px;line-height:1;color:#fff}
+.rmtask.on .rmtk-box{background:var(--teal);border-color:var(--teal)}
+.rmtask.on .rmtk-tx{color:var(--muted);text-decoration:line-through}
