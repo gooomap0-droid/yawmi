@@ -572,4 +572,104 @@ function adhkarComplete(part) {
   App.save();
   App.toast('خلصت ' + adhkarName(part) + ' ✓ اتعلّمت العادة');
 }
+
+/* ---------------- البحث في القرآن (أوفلاين) ---------------- */
+var SRCH = { list: null, loading: false, waiters: [] };
+function srchNorm(t) {
+  t = String(t || '').replace(/^\uFEFF/, '');
+  var out = '', i, ch, o;
+  for (i = 0; i < t.length; i++) {
+    ch = t.charAt(i); o = t.charCodeAt(i);
+    if ((o >= 0x064B && o <= 0x065F) || o === 0x0670 || (o >= 0x06D6 && o <= 0x06ED) || (o >= 0x08D3 && o <= 0x08FF) || o === 0x0640) continue;
+    out += ch;
+  }
+  out = out.replace(/\u0671/g, '\u0627').replace(/[\u0622\u0623\u0625]/g, '\u0627')
+           .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+           .replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A');
+  return out.replace(/\s+/g, ' ').trim();
+}
+function srchLoad() {
+  if (SRCH.list) return Promise.resolve(SRCH.list);
+  if (SRCH.loading) return new Promise(function (res) { SRCH.waiters.push(res); });
+  SRCH.loading = true;
+  var pages = [], p;
+  for (p = 1; p <= 604; p += 10) pages.push(p);
+  return Promise.all(pages.map(function (x) { return qload2(x).catch(function () { return null; }); })).then(function () {
+    var out = [], seen = {};
+    Object.keys(window.QP || {}).forEach(function (c) {
+      (window.QP[c] || []).forEach(function (pg) {
+        (pg || []).forEach(function (grp) {
+          (grp || []).forEach(function (t) {
+            if (!t || t.length !== 3) return;
+            var k = t[0] + ':' + t[1];
+            if (seen[k]) return;
+            seen[k] = 1;
+            out.push([t[0], t[1], String(t[2]).replace(/^\uFEFF/, ''), srchNorm(t[2])]);
+          });
+        });
+      });
+    });
+    out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    SRCH.list = out; SRCH.loading = false;
+    SRCH.waiters.forEach(function (f) { f(out); });
+    SRCH.waiters = [];
+    return out;
+  });
+}
+function srchRun(q) {
+  var list = SRCH.list || [], nq = srchNorm(q), toks = nq.split(' ').filter(function (x) { return x.length > 1; });
+  if (!nq || !toks.length) return [];
+  var res = [], i, it, hit;
+  for (i = 0; i < list.length && res.length < 80; i++) {
+    it = list[i];
+    hit = true;
+    for (var j = 0; j < toks.length; j++) { if (it[3].indexOf(toks[j]) < 0) { hit = false; break; } }
+    if (hit) res.push(it);
+  }
+  return res;
+}
+App.screens.search = function () {
+  var q = (App.state.searchQ || '');
+  var html = bar('بحث', '');
+  html += '<div class="card pad"><input id="qsearch" data-draft="1" type="search" autocomplete="off" placeholder="اكتب كلمة" value="' + esc(q) + '" aria-label="بحث في القرآن"></div>';
+  html += '<div id="qres">' + srchResultsHTML(q) + '</div>';
+  return html;
+};
+function srchResultsHTML(q) {
+  if (!SRCH.list) return '<p class="note">بيدوّر في المصحف…</p>';
+  if (!String(q || '').trim()) return '';
+  var r = srchRun(q), QS = window.QS || {};
+  if (!r.length) return '<p class="note">مفيش آية فيها الكلمة دي.</p>';
+  var html = '<div class="list">';
+  r.forEach(function (x) {
+    var nm = (QS[x[0]] || {}).n || '';
+    html += '<button class="row tap" data-act="gosurah" data-s="' + x[0] + '" data-a="' + x[1] + '">' +
+      '<span class="n">سورة ' + nm + ' · ' + ar(x[1]) + '<small>' + esc(x[2].slice(0, 110)) + (x[2].length > 110 ? '…' : '') + '</small></span>' +
+      '<span class="arw">›</span></button>';
+  });
+  return html + '</div>';
+}
+App.actions['gosurah'] = function (t) {
+  var n = +t.getAttribute('data-s') || 1, a = +t.getAttribute('data-a') || 1;
+  state.surah = n; state.pos = a;
+  App.go('#/surah/' + n);
+};
+if (!window.__qsearchBound) {
+  window.__qsearchBound = 1;
+  var qsT = null;
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || t.id !== 'qsearch') return;
+    App.state.searchQ = t.value;
+    var box = document.getElementById('qres');
+    var run = function () {
+      var b2 = document.getElementById('qres');
+      if (b2) b2.innerHTML = srchResultsHTML(App.state.searchQ);
+    };
+    if (!SRCH.list) { run(); srchLoad().then(run); }
+    clearTimeout(qsT);
+    qsT = setTimeout(run, 220);
+  }, true);
+}
+
 })();
