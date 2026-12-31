@@ -1345,5 +1345,5 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .idhead .hd-stack{flex:1 1 auto;min-width:0;align-items:flex-start}
 .idhead .streak-min{position:absolute;left:0;bottom:2px;margin:0;font-size:10.5px;padding:1px 8px;gap:4px}
 .hd-stack .madeby{font-size:15.5px;line-height:1.25}
-.hd-wrap .hd-date{color:#fff;font-weight:800;opacity:1;font-size:13px}
+.hd-wrap .hd-date{color:#fff;font-weight:800;opacity:1;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 @media (max-width:380px){.hd-stack .madeby{font-size:18px!important}}
