@@ -674,7 +674,7 @@ body.with-bar #app{padding-bottom:86px}
 .wm-cal{display:flex;color:var(--teal)}
 .wm{display:flex;flex-direction:column;line-height:1.05}
 .wm b{font-size:25px;font-weight:800;color:var(--teal);letter-spacing:-.4px}
-.wm i{font-size:11px;font-style:normal;font-weight:600;color:var(--muted);letter-spacing:.6px;margin-top:1px}
+.wm i{display:none;font-size:11px;font-style:normal;font-weight:600;color:var(--muted);letter-spacing:.6px;margin-top:1px}
 
 .hero{position:relative;overflow:hidden;border-radius:18px;padding:14px 16px;margin:4px 0 16px;
   min-height:74px;display:flex;align-items:center;gap:12px;
