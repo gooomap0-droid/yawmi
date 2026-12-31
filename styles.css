@@ -1304,7 +1304,7 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 /* عدّاد الإفطار */
 .rmif{padding:18px 14px;text-align:center}
 .rmif-t{font-size:13px;color:var(--muted);margin-bottom:8px}
-.rmif-n{font-size:40px;font-weight:800;letter-spacing:1px;color:var(--ink);line-height:1.05;font-variant-numeric:tabular-nums}
+.rmif-n{font-size:40px;font-weight:800;letter-spacing:1px;color:var(--ink);line-height:1.25;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .rmif-s{font-size:12.5px;color:var(--muted);margin-top:8px}
 
 
