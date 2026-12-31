@@ -614,9 +614,8 @@ App.screens.duas = function (arg) {
     return out;
   }
   var total = DUAS.reduce(function (n, x) { return n + x.items.length; }, 0);
-  var inRm = !!(App.ramadanInWindow && App.ramadanInWindow(new Date()));
   var html = duaHead('أدعية');
-  html += duaBanner(inRm ? 'أدعية رمضان' : 'أدعية', ar(total) + ' دعاء في ' + ar(DUAS.length) + ' أقسام');
+  html += duaBanner('أدعية رمضان', ar(total) + ' دعاء في ' + ar(DUAS.length) + ' أقسام');
   html += '<div class="dlist">';
   DUAS.forEach(function (x, gi) {
     html += '<button class="drow" data-act="go" data-to="#/duas/' + (gi + 1) + '">' +
