@@ -406,7 +406,7 @@ function secBlock(sec, title, withEdit) {
           : h.kind === 'prayers' ? (App.prayerHint ? App.prayerHint() : 'افتح الصلوات')
           : '';
         body = '<button class="open" data-act="open" data-id="' + esc(h.id) + '" data-kind="' + esc(h.kind || '') + '"' + (h.kind === 'adhkar' ? ' data-part="' + App.adhkarPart(h) + '"' : '') + '>' +
-          '<span class="n">' + esc(h.name) + (label ? '<small>' + label + '</small>' : '') + '</span>' + (label ? '<span class="chev" aria-hidden="true">›</span>' : '') + '</button>';
+          '<span class="n">' + esc(h.name) + (label ? '<small>' + label + '</small>' : '') + '</span>' + (label ? '<span class="goch" aria-hidden="true">‹</span>' : '') + '</button>';
       } else {
         body = '<button class="open" data-act="toggle" data-sec="' + sec + '" data-id="' + esc(h.id) + '"><span class="n">' + esc(h.name) + '</span></button>';
       }
@@ -837,7 +837,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '289';
+var APP_VER = '290';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
