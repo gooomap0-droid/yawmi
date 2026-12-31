@@ -1377,7 +1377,7 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 /* ===== v286: مهام رمضان — الصف بيفتح شاشته والصح بيتحدد لوحده ===== */
 .rmtk-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
 .rmtk-box{background:none;padding:0;cursor:pointer;font-family:inherit}
-.rmtk-go{flex:0 0 auto;color:#8aa595;font-size:20px;line-height:1;margin-inline-start:2px}
+.rmtk-go,.goch{flex:0 0 auto;color:#8aa595;font-size:20px;line-height:1;margin-inline-start:2px}
 
 /* ===== v287: تعديل مهام رمضان ===== */
 .rmtask.ed{gap:10px}
