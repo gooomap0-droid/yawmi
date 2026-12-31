@@ -310,6 +310,13 @@ function route() {
   return { name: parts[0], arg: parts[1], arg2: parts[2] ? decodeURIComponent(parts[2]) : undefined };
 }
 
+function themeBtn() {
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var ic = dark
+    ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M18.4 5.6l-1.5 1.5M7.1 16.9l-1.5 1.5"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8z"/></svg>';
+  return '<button class="cic themetog" data-act="theme" data-mode="' + (dark ? 'light' : 'dark') + '" aria-label="' + (dark ? 'الوضع النهاري' : 'الوضع الليلي') + '">' + ic + '</button>';
+}
 function bar(title, sub, opts) {
   opts = opts || {};
   var right = opts.chip || '';
@@ -321,7 +328,7 @@ function bar(title, sub, opts) {
   var head = opts.me
     ? '<div class="grow idhead"><div class="hd-row">' + meBtn +
       '<div class="hd-stack idrow">' + meName +
-      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1></div>' + (sub ? '<span class="hd-date">' + esc(sub) + '</span>' : '') + '</div></div>' + right + '</div></div>'
+      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1></div>' + (sub ? '<span class="hd-date">' + esc(sub) + '</span>' : '') + '</div>' + right + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); }
   if (!opts.me) setTimeout(fitHeadName, 0);
@@ -399,7 +406,7 @@ function homeHTML() {
   var max = App.total(), done = App.ptsOf(tk);
   var st = App.streak();
   var html = bar('يومي', todayLine(),
-    { me: true, chip: '<div class="chip"><span class="cic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.3 3.6 5.2 3.6 8.4s-1.2 6.1-3.6 8.4c-2.4-2.3-3.6-5.2-3.6-8.4S9.6 5.9 12 3.6z"/></svg></span>ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</div>' });
+    { me: true, chip: '<div class="chip">' + themeBtn() + 'ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</div>' });
 
   var C = 2 * Math.PI * 54, pct = max ? Math.min(1, Math.max(0, done) / max) : 0;
   html += '<div class="card today photo">' +
@@ -800,7 +807,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '260';
+var APP_VER = '261';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
