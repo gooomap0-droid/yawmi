@@ -1,22 +1,25 @@
-/* يومي — صفحة رمضان: عدّاد، إمساكية، صيام، ختمة، أدعية بمصادرها */
+/* يومي — صفحة رمضان: مهام اليوم، ختمة، عدّاد الإفطار، إمساكية، صيام، زكاة، أدعية بمصادرها */
 (function () {
 'use strict';
 var App = window.App;
 var ar = App.ar, esc = App.esc, bar = App.bar, hero = App.hero;
 
-var START = new Date(2027, 1, 8);           /* الاثنين ٨ فبراير ٢٠٢۷ */
+var START = new Date(2027, 1, 8);           /* الاثنين ٨ فبراير ٢٠٢٧ */
 var DAY = 86400000;
+var TOTAL = 604;                            /* صفحات المصحف */
+var KH_CAP = 25;                            /* أقصى ورد في اليوم */
+var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+var WDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 function midnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function daysTo(d) { return Math.round((midnight(d) - midnight(new Date())) / DAY); }
 
 /* زكاة الفطر — القيمة في مكان واحد؛ لما دار الإفتاء تعلن قيمة ١٤٤٨ غيّر الرقمين دول وبس */
 var ZAKAT = {
-  /* السنة اللي إحنا بنحسب لها، والسنة اللي القيمة المنشورة بتاعتها */
   year: '١٤٤٨ / ٢٠٢٧',
   lastYear: '١٤٤٧ / ٢٠٢٦',
   amount: 35,
   announced: '١٨ فبراير ٢٠٢٦',
-  current: false   /* true لما دار الإفتاء تعلن قيمة year وتتحط في amount */
+  current: false
 };
 
 var DUAS = [
@@ -40,7 +43,7 @@ var DUAS = [
   }
 ];
 
-/* مهام رمضان اليومية — القايمة لسه بتتستنى من أحمد؛ أول ما تيجي بتتحط هنا وبتظهر أول حاجة في الصفحة */
+/* مهام رمضان اليومية */
 var RMTASKS = ['التراويح', 'ورد القرآن', 'قيام الليل', 'تصدق ولو بالقليل', 'صلة رحم'];
 function rmtasksHTML(s, day) {
   if (!RMTASKS.length) return '';
@@ -59,39 +62,96 @@ function rmtasksHTML(s, day) {
   return '<div class="sh"><h2>مهام اليوم</h2><span class="cnt">' + ar(done) + ' من ' + ar(RMTASKS.length) + '</span></div>' +
     '<div class="card rmtasks"><div class="pbar"><i style="width:' + pct + '%"></i></div>' + rows + '</div>';
 }
-/* خطة الختمة: عدد الختمات + موعد القراءة + ٢٩/٣٠ يوم، والباقي بيتوزع على الأيام الباقية */
-/* موعد القراءة: بعد كل صلاة / مرتين / مرة واحدة / وقت معين — والمواعيد من مواقيت الصلاة بتاعتك */
-/* ختمة رمضان نسخة لوحدها: خطة وحفظ مستقل عن خطة الختمة اللي في الأدوات */
+
+/* ---------- ختمة رمضان: عدد الختمات + أنهي في كام يوم + موعد القراءة + توزيع الباقي ---------- */
+function st() {
+  var s = App.state.ramadan;
+  if (!s || typeof s !== 'object') s = App.state.ramadan = {};
+  if (!s.fast || typeof s.fast !== 'object') s.fast = {};
+  if (!s.tasks || typeof s.tasks !== 'object') s.tasks = {};
+  if (!s.zakat || typeof s.zakat !== 'object') s.zakat = { n: 1 };
+  if (typeof s.zakat.n !== 'number' || s.zakat.n < 1) s.zakat.n = 1;
+  return s;
+}
 function khS() {
   var r = st();
   if (!r.kh || typeof r.kh !== 'object') r.kh = {};
   var k = r.kh;
-  if (typeof k.perDay !== 'number' || k.perDay < 1) k.perDay = 21;
-  if (!k.log || typeof k.log !== 'object') k.log = {};
-  return k;
-}
-function khWhen() {
-  var k = App.state.khatma;
-  if (!k || typeof k !== 'object') k = App.state.khatma = {};
+  if (typeof k.count !== 'number' || k.count < 1 || k.count > 3) k.count = 1;
+  if (k.days !== 29 && k.days !== 30) k.days = 29;
   if (['all', 'two', 'one', 'custom'].indexOf(k.when) < 0) k.when = 'all';
   if (typeof k.at !== 'string') k.at = '';
+  if (!k.log || typeof k.log !== 'object') k.log = {};
+  if (typeof k.man !== 'number') k.man = 0;
+  if (typeof k.manDay !== 'string') k.manDay = '';
   return k;
 }
-function khSlotTimes(when) {
+function khTotal(k) { return TOTAL * k.count; }
+function khRead(k) { var t = 0; for (var d in k.log) t += (+k.log[d] || 0); return Math.min(khTotal(k), t); }
+function khDaysLeft(k) {
+  var today = ramadanDay(new Date());
+  if (today >= 1 && today <= 30) return Math.max(1, k.days - today + 1);
+  return k.days;
+}
+/* الباقي ÷ الأيام الباقية، وبسقف ٢٥ صفحة */
+function khNeed(k) {
+  var left = Math.max(0, khTotal(k) - khRead(k));
+  if (!left) return 0;
+  return Math.min(KH_CAP, Math.max(1, Math.ceil(left / khDaysLeft(k))));
+}
+/* الورد اليومي: اللي أحمد ظبطه النهارده، وإلا الحساب بيتجدد كل يوم لوحده */
+function khPerDay(k) {
+  var d = App.key(new Date());
+  if (k.manDay !== d) { k.man = 0; k.manDay = d; }
+  var need = khNeed(k);
+  if (!need) return k.man ? Math.min(KH_CAP, k.man) : 1;
+  return k.man ? Math.min(KH_CAP, k.man) : need;
+}
+function khSlotsN(when) { return when === 'all' ? 5 : when === 'two' ? 2 : 1; }
+function khSlotTimes(k) {
   var t = App.prayerTimes(new Date());
   var all = [['الفجر', t.fajr], ['الظهر', t.dhuhr], ['العصر', t.asr], ['المغرب', t.maghrib], ['العشاء', t.isha]];
-  if (when === 'all') return all;
-  if (when === 'two') return [all[0], all[2]];
+  if (k.when === 'all') return all;
+  if (k.when === 'two') return [all[0], all[2]];
+  if (k.when === 'custom' && k.at) {
+    var p = String(k.at).split(':'), h = (+p[0] || 0) + (+p[1] || 0) / 60;
+    return [['وقت معين', h]];
+  }
   return [all[0]];
 }
+function khPlan(k) {
+  var total = khTotal(k), read = khRead(k);
+  var tk = App.key(new Date()), today = Math.min(+k.log[tk] || 0, total);
+  var before = Math.max(0, read - today);
+  var per = khPerDay(k);
+  var size = Math.max(0, Math.min(per, total - before));
+  var left = Math.max(0, total - read);
+  var times = khSlotTimes(k), n = khSlotsN(k.when);
+  var base = Math.floor(size / n), extra = size % n, cum = 0, slots = [];
+  for (var i = 0; i < n; i++) {
+    var sz = Math.min(base + (i < extra ? 1 : 0), Math.max(0, size - cum));
+    var tm = times[i] || ['', 0];
+    slots.push({
+      i: i, label: tm[0], time: tm[1], size: sz,
+      start: before + cum + 1, end: before + cum + sz,
+      upto: cum + sz, done: sz > 0 && today >= cum + sz
+    });
+    cum += sz;
+  }
+  return { total: total, read: read, left: left, today: today, before: before, per: per,
+    size: size, done: Math.min(today, size), slots: slots, daysLeft: khDaysLeft(k), capped: khNeed(k) >= KH_CAP };
+}
+function juzToast(a, b) {
+  if (Math.floor(b / 20) > Math.floor(a / 20)) App.toast('تم جزء ✓');
+}
 function khWhenHTML() {
-  var k = khWhen();
+  var k = khS();
   function chip(v, tx) {
     return '<button class="chipsel' + (k.when === v ? ' on' : '') + '" data-act="rmkwhen" data-v="' + v + '">' + tx + '</button>';
   }
   var line = k.when === 'custom'
     ? (k.at ? 'الساعة ' + k.at : '')
-    : khSlotTimes(k.when).map(function (x) { return x[0] + ' ' + fmtTime(x[1]); }).join(' · ');
+    : khSlotTimes(k).map(function (x) { return x[0] + ' ' + fmtTime(x[1]); }).join(' · ');
   return '<div class="card rmkh-when">' +
     '<div class="rmkh-row col"><span>موعد القراءة</span><span class="chips">' +
       chip('all', 'بعد كل صلاة') + chip('two', 'مرتين (بعد الفجر وقبل المغرب)') + chip('one', 'مرة واحدة') + chip('custom', 'وقت معين') +
@@ -100,20 +160,83 @@ function khWhenHTML() {
     (line ? '<div class="rmnote">' + esc(line) + '</div>' : '') +
     '</div>';
 }
-function st() {
-  var s = App.state.ramadan;
-  if (!s || typeof s !== 'object') s = App.state.ramadan = {};
-  if (!s.fast || typeof s.fast !== 'object') s.fast = {};
-  if (!s.khatma || typeof s.khatma !== 'object') s.khatma = {};
-  if (!s.zakat || typeof s.zakat !== 'object') s.zakat = { n: 1 };
-  if (typeof s.zakat.n !== 'number' || s.zakat.n < 1) s.zakat.n = 1;
-  return s;
+function khFinish(p) {
+  var d = new Date();
+  var add = p.per ? Math.ceil(p.left / p.per) : 0;
+  var f = new Date(d.getFullYear(), d.getMonth(), d.getDate() + add);
+  return WDAYS[f.getDay()] + ' ' + ar(f.getDate()) + ' ' + MONTHS[f.getMonth()];
 }
-function inWindow(d) {
-  var t = midnight(d).getTime(), s = START.getTime();
-  return t >= s - 30 * DAY && t <= s + 40 * DAY;
+function rmKhHTML() {
+  var k = khS(), p = khPlan(k);
+  var h = '';
+  h += '<div class="card pad center">' +
+    '<div class="clock small">' + p.read + '<span class="of2"> / ' + p.total + '</span></div>' +
+    '<div class="cbar"><span style="width:' + (p.total ? (p.read / p.total * 100).toFixed(1) : 0) + '%"></span></div>' +
+    '<div class="hint">' + (p.left === 0 ? 'خلصت الختمة، تقبل الله' : 'فاضل ' + p.left + ' صفحة') + '</div></div>';
+
+  h += '<div class="card pad">' +
+    '<div class="kv"><span>عدد الختمات</span><span class="step2">' +
+      '<button data-act="rmkcount" data-d="-1" aria-label="قلل">\u2212</button><b>' + ar(k.count) + '</b><button data-act="rmkcount" data-d="1" aria-label="زود">+</button></span></div>' +
+    '<div class="rmkh-row col"><span>أنهي في</span><span class="chips">' +
+      '<button class="chipsel' + (k.days === 29 ? ' on' : '') + '" data-act="rmkdays" data-d="29">٢٩ يوم</button>' +
+      '<button class="chipsel' + (k.days === 30 ? ' on' : '') + '" data-act="rmkdays" data-d="30">٣٠ يوم</button>' +
+    '</span></div>' +
+    '<div class="kv"><span>صفحات في اليوم</span><span class="step2">' +
+      '<button data-act="rmkhkminus" aria-label="قلل">\u2212</button><b>' + ar(p.per) + '</b><button data-act="rmkhkplus" aria-label="زود">+</button></span></div>' +
+    '<div class="kv"><span>لو مشيت كده تخلص</span><b>' + (p.left === 0 ? 'خلصت' : khFinish(p)) + '</b></div>' +
+    '<div class="kv"><span>النهارده</span><b>' + ar(p.today) + ' صفحة</b></div></div>';
+
+  if (p.left > 0) {
+    var rows = '';
+    p.slots.forEach(function (sl) {
+      if (!sl.size) return;
+      rows += '<button class="rmtask' + (sl.done ? ' on' : '') + '" data-act="rmkslot" data-i="' + sl.i + '" aria-pressed="' + (sl.done ? 'true' : 'false') + '">' +
+        '<span class="rmtk-tx">' + esc(sl.label) + ' · صفحة ' + ar(sl.start) + '\u2013' + ar(sl.end) + '</span>' +
+        '<span class="rmtk-box" aria-hidden="true">' + (sl.done ? '✓' : '') + '</span></button>';
+    });
+    h += '<div class="card rmtasks">' +
+      '<div class="rmkh-row"><span>ورد اليوم</span><b>' + (p.size ? 'من صفحة ' + ar(p.before + 1) + ' إلى ' + ar(p.before + p.size) : '—') + '</b></div>' +
+      '<div class="rmkh-row"><span>تقدمك في الورد</span><b>' + ar(p.done) + ' من ' + ar(p.size) + ' صفحة</b></div>' +
+      rows + '</div>';
+    h += '<div class="btns"><button class="btn block" data-act="rmkhkopen">افتح ورد اليوم واقرا</button></div>';
+    h += p.done >= p.size
+      ? '<div class="btns"><button class="btn block" disabled>خلصت ورد اليوم</button></div>' +
+        '<div class="hint" style="text-align:center;margin-top:8px">ورد اليوم خلص، تقبل الله. بكرة ورد جديد لوحده.</div>'
+      : '<div class="btns"><button class="btn primary block" data-act="rmkhkdone">خلصت ورد اليوم</button></div>';
+  }
+
+  h += '<div class="btns two"><button class="btn" data-act="rmkhkadd" data-n="1">+ صفحة</button>' +
+    '<button class="btn" data-act="rmkhkadd" data-n="5">+ 5 صفحات</button></div>' +
+    '<div class="btns"><button class="btn ghost" data-act="rmkhkundo">رجّع صفحة</button></div>';
+  h += '<p class="note">العدّاد بيسجل اللي قرأته النهارده، وبيتحفظ لوحده. المشروع ده تقديري، مش وعد.</p>';
+  return h;
 }
-function ramadanDay(d) { return Math.floor((midnight(d) - START) / DAY) + 1; }
+
+/* ---------- عدّاد الإفطار ---------- */
+function maghribMs(d) {
+  var t = App.prayerTimes(d);
+  return midnight(d).getTime() + t.maghrib * 3600000;
+}
+function leftText(ms) {
+  if (ms < 0) ms = 0;
+  var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  function p(n) { return n < 10 ? '0' + n : '' + n; }
+  return ar(p(h) + ':' + p(m) + ':' + p(ss));
+}
+function rmIftarHTML(now) {
+  var t = App.prayerTimes(now);
+  return '<div class="sh"><h2>عدّاد الإفطار</h2></div>' +
+    '<div class="card rmif">' +
+    '<div class="rmif-t">باقي للإفطار</div>' +
+    '<div class="rmif-n" id="rmif">' + leftText(maghribMs(now) - now.getTime()) + '</div>' +
+    '<div class="rmif-s">المغرب ' + fmtTime(t.maghrib) + '</div>' +
+    '</div>';
+}
+setInterval(function () {
+  var el = document.getElementById('rmif');
+  if (!el) return;
+  el.textContent = leftText(maghribMs(new Date()) - Date.now());
+}, 1000);
 
 function fmtTime(h) {
   if (isNaN(h) || h === undefined) return '—';
@@ -133,8 +256,9 @@ function imsakiya(date) {
     ['العشاء', t.isha]
   ];
 }
+function ramadanDay(d) { return Math.floor((midnight(d) - START) / DAY) + 1; }
 
-/* كل سطر بيتقاس على عرض الكارت بالظبط: قياس على ١٠٠ بكسل وبعدها نسبة وتناسب */
+/* كل سطر بيتقاس على عرض الكارت بالظبط */
 function fitGreet() {
   var g = document.querySelector('.rmgreet');
   if (!g) return;
@@ -163,8 +287,6 @@ App.screens.ramadan = function () {
   var started = n <= 0 && today >= 1 && today <= 30;
   var s = st();
   var fastCount = Object.keys(s.fast).filter(function (k) { return s.fast[k]; }).length;
-  var khCount = Object.keys(s.khatma).filter(function (k) { return s.khatma[k]; }).length;
-  var pages = Math.ceil(604 / 30);
 
   var pill = started
     ? 'اليوم ' + ar(today) + ' من رمضان'
@@ -174,7 +296,21 @@ App.screens.ramadan = function () {
   var html = App.topbar ? App.topbar() : bar('رمضان ١٤٤٨', '');
   html += hero('رمضان ١٤٤٨', pill, 'ramadan', 'ban-ramadan', true, true);
 
-  /* تهنئة اقتراب رمضان — دعاء بصيغة عامة، من غير نسبة ولا اقتباس قرآني */
+  /* ملاحظة الموعد تحت البانر */
+  html += '<p class="note">أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.</p>';
+
+  /* ١) مهام اليوم */
+  html += rmtasksHTML(s, started ? today : (n > 0 ? 1 : 30));
+
+  /* ٢) ختمة رمضان */
+  html += '<div class="sh"><h2>ختمة رمضان</h2></div>';
+  html += rmKhHTML();
+  html += khWhenHTML();
+
+  /* ٣) عدّاد الإفطار */
+  html += rmIftarHTML(now);
+
+  /* تهنئة اقتراب رمضان */
   html += '<div class="card rmgreet">' +
     '<span class="rmg-ic" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
@@ -185,16 +321,26 @@ App.screens.ramadan = function () {
     '<span>وأعاننا فيه على الصيام والقيام، وجعله شهر خير وبركة.</span></div>' +
     '</div>';
 
-  /* ملاحظة الموعد تحت البانر */
-  html += '<p class="note">أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.</p>';
+  /* الإمساكية */
+  var day = started ? now : (n > 0 ? START : new Date(START.getTime() + 29 * DAY));
+  var rows = imsakiya(day).map(function (r) {
+    return '<div class="rmrow"><span>' + r[0] + '</span><b>' + fmtTime(r[1]) + '</b></div>';
+  }).join('');
+  html += '<div class="sh"><h2>إمساكية ' + (started ? 'النهارده' : (n > 0 ? 'أول يوم' : 'آخر يوم')) + '</h2></div>';
+  html += '<div class="card rmtimes">' + rows + '</div>';
+  html += '<p class="note">محسوبة على الجهاز من مواقيت الصلاة بتاعتك (مدينتك وإعداداتك في شاشة الصلوات)، والإمساك قبل الفجر بعشر دقايق.</p>';
 
-  /* مهام اليوم (أول حاجة في الصفحة) */
-  html += rmtasksHTML(s, started ? today : (n > 0 ? 1 : 30));
-
-  /* الختمة — نفس كارت «خطة الختمة» اللي في الأدوات + موعد القراءة */
-  html += '<div class="sh"><h2>ختمة رمضان</h2></div>';
-  html += App.khatmaCardHTML ? App.khatmaCardHTML(khS(), 'rmkh') : '';
-  html += khWhenHTML();
+  /* الصيام */
+  html += '<div class="sh"><h2>صيام رمضان</h2><span class="cnt">' + ar(fastCount) + ' من ٣٠</span></div>';
+  html += '<div class="card rmgridcard"><div class="rmgrid">';
+  for (var i = 1; i <= 30; i++) {
+    var on = !!s.fast[i];
+    var isToday = started && i === today;
+    html += '<button class="rmcell' + (on ? ' on' : '') + (i >= 21 ? ' last' : '') + (isToday ? ' today' : '') +
+      '" data-act="rmfast" data-d="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + ar(i) + '</button>';
+  }
+  html += '</div></div>';
+  html += '<p class="note">العشر الأواخر ملوّنة. النبي ﷺ قال: «التمسوها في الوتر من العشر الأواخر» — يعني ليلة ٢١ و٢٣ و٢٥ و٢٧ و٢٩.</p>';
 
   /* زكاة الفطر */
   var z = s.zakat, total = z.n * ZAKAT.amount;
@@ -230,11 +376,62 @@ App.screens.ramadan = function () {
   return html;
 };
 
-App.actions.rmkhkplus = function () { var k = khS(); k.perDay = Math.min(40, k.perDay + 1); App.save(); App.renderKeep(); };
-App.actions.rmkhkminus = function () { var k = khS(); k.perDay = Math.max(1, k.perDay - 1); App.save(); App.renderKeep(); };
+/* ---------- أفعال ختمة رمضان ---------- */
+function khBump() {
+  var k = khS();
+  k.man = 0; k.manDay = App.key(new Date());
+}
+App.actions.rmkcount = function (t) {
+  var k = khS(), d = +t.getAttribute('data-d');
+  k.count = Math.max(1, Math.min(3, k.count + d));
+  khBump(); App.save(); App.renderKeep();
+};
+App.actions.rmkdays = function (t) {
+  var k = khS();
+  k.days = +t.getAttribute('data-d') === 30 ? 30 : 29;
+  khBump(); App.save(); App.renderKeep();
+};
+App.actions.rmkhkplus = function () {
+  var k = khS(), p = khPlan(k);
+  k.man = Math.min(KH_CAP, p.per + 1); k.manDay = App.key(new Date());
+  App.save(); App.renderKeep();
+};
+App.actions.rmkhkminus = function () {
+  var k = khS(), p = khPlan(k);
+  k.man = Math.max(1, p.per - 1); k.manDay = App.key(new Date());
+  App.save(); App.renderKeep();
+};
+App.actions.rmkslot = function (t) {
+  var k = khS(), p = khPlan(k), i = +t.getAttribute('data-i');
+  var sl = p.slots[i];
+  if (!sl || !sl.size) return;
+  var d = App.key(new Date()), before = khRead(k);
+  if (sl.done) k.log[d] = Math.max(0, sl.upto - sl.size);
+  else k.log[d] = Math.min(p.size, sl.upto);
+  if (!k.log[d]) delete k.log[d];
+  App.save();
+  if (!sl.done) juzToast(before, khRead(k));
+  App.renderKeep();
+};
+App.actions.rmkhkdone = function () {
+  var k = khS(), p = khPlan(k);
+  if (p.size - p.done <= 0) { App.toast('ورد اليوم خلص خلاص'); return; }
+  var before = khRead(k), d = App.key(new Date());
+  k.log[d] = p.size;
+  App.save(); juzToast(before, khRead(k)); App.renderKeep();
+};
+App.actions.rmkhkopen = function () {
+  var k = khS(), p = khPlan(k), sl = null;
+  for (var i = 0; i < p.slots.length; i++) {
+    if (p.slots[i].size && !p.slots[i].done) { sl = p.slots[i]; break; }
+  }
+  App.go('#/page/' + (sl ? sl.start : Math.min(p.total, p.before + 1)));
+};
 App.actions.rmkhkadd = function (t) {
   var k = khS(), n = +t.getAttribute('data-n') || 1, d = App.key(new Date());
-  k.log[d] = (k.log[d] || 0) + n; App.save(); App.renderKeep();
+  var before = khRead(k);
+  k.log[d] = Math.min(khTotal(k), (k.log[d] || 0) + n);
+  App.save(); juzToast(before, khRead(k)); App.renderKeep();
 };
 App.actions.rmkhkundo = function () {
   var k = khS(), d = App.key(new Date());
@@ -243,29 +440,17 @@ App.actions.rmkhkundo = function () {
   if (!k.log[d]) delete k.log[d];
   App.save(); App.renderKeep();
 };
-App.actions.rmkhkdone = function () {
-  var k = khS(), p = App.portionOf(k);
-  if (p.remaining <= 0) { App.toast('ورد اليوم خلص خلاص'); return; }
-  var d = App.key(new Date());
-  k.log[d] = (k.log[d] || 0) + p.remaining;
-  App.save(); App.renderKeep();
-};
-App.actions.rmkhkopen = function () {
-  var k = khS(), p = App.portionOf(k);
-  App.go('#/page/' + p.start);
-};
 App.actions.rmkwhen = function (t) {
-  var k = khWhen();
+  var k = khS();
   var v = t.getAttribute('data-v');
   k.when = ['two', 'one', 'custom'].indexOf(v) >= 0 ? v : 'all';
   App.save(); App.renderKeep();
 };
 App.actions.rmtask = function (t) {
   var i = +t.getAttribute('data-i');
-  var s = st(), day = App.ramadanDay(new Date());
+  var s = st(), day = ramadanDay(new Date());
   if (!(day >= 1 && day <= 30)) day = 1;
   var k = 'd' + day;
-  if (!s.tasks) s.tasks = {};
   if (!s.tasks[k]) s.tasks[k] = {};
   if (s.tasks[k]['t' + i]) delete s.tasks[k]['t' + i]; else s.tasks[k]['t' + i] = 1;
   App.save(); App.renderKeep();
@@ -274,12 +459,6 @@ App.actions.rmfast = function (t) {
   var d = +t.getAttribute('data-d');
   var s = st();
   if (s.fast[d]) delete s.fast[d]; else s.fast[d] = 1;
-  App.save(); App.renderKeep();
-};
-App.actions.rmkhatma = function (t) {
-  var d = +t.getAttribute('data-d');
-  var s = st();
-  if (s.khatma[d]) delete s.khatma[d]; else s.khatma[d] = 1;
   App.save(); App.renderKeep();
 };
 App.actions.rmz = function (t) {
@@ -293,11 +472,14 @@ if (!window.__rmatBound) {
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (!t || t.id !== 'rmat') return;
-    var k = khWhen();
+    var k = khS();
     k.at = String(t.value || '');
     App.save(); App.renderKeep();
   }, true);
 }
-App.ramadanInWindow = inWindow;
+App.ramadanInWindow = function (d) {
+  var t = midnight(d).getTime(), s = START.getTime();
+  return t >= s - 30 * DAY && t <= s + 40 * DAY;
+};
 App.ramadanDay = ramadanDay;
 })();
