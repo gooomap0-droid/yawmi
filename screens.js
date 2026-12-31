@@ -756,9 +756,12 @@ App.screens.search = function () {
 };
 App.actions['qclear'] = function () {
   App.state.searchQ = '';
-  App.render();
   var i = document.getElementById('qsearch');
-  if (i) { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }
+  if (i) { i.value = ''; try { i.blur(); } catch (e) {} }
+  var w = document.querySelector('.srch');
+  if (w) w.classList.remove('has');
+  var b2 = document.getElementById('qres');
+  if (b2) b2.innerHTML = srchBodyHTML('');
 };
 function srchResultsHTML(q) {
   if (!SRCH.list) return '<p class="note">بيدوّر في المصحف…</p>';
