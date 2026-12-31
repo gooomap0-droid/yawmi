@@ -272,6 +272,8 @@ function fitHeadName() {
   var photo = row.querySelector('.me');
   var avail = row.clientWidth - (photo ? photo.getBoundingClientRect().width : 0) - 9;
   if (avail <= 0) return;
+  var hk = 'H|' + (el.textContent || '').slice(0, 60) + '|' + Math.round(avail);
+  if (FITC[hk]) { el.style.fontSize = FITC[hk] + 'px'; return; }
   var cssPx = parseFloat(getComputedStyle(el).fontSize) || 13;
   el.style.fontSize = '100px';
   el.style.width = 'max-content';
@@ -282,17 +284,8 @@ function fitHeadName() {
   if (!natural) return;
   var fs = Math.min(cssPx, Math.floor((avail * 100 / natural) * 100) / 100);
   if (!(fs > 4)) fs = 4;
+  FITC[hk] = fs;
   el.style.fontSize = fs + 'px';
-}
-function fitDua() {
-  var d = document.querySelector('.dua');
-  if (!d) return;
-  var h2 = d.querySelector('h2'), p = d.querySelector('p');
-  [h2, p].forEach(function (el) {
-    if (!el) return;
-    var avail = el.clientWidth;
-    if (avail) fitLine(el, avail);
-  });
 }
 
 function fitBannerNote() {
@@ -329,7 +322,7 @@ function bar(title, sub, opts) {
       '<div class="hd-stack idrow">' + meName +
       '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div>' + right + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
-  if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); fitDua(); }, 0); setTimeout(function () { fitHeadName(); fitBannerNote(); fitDua(); }, 160); }
+  if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); }
   if (!opts.me) setTimeout(fitHeadName, 0);
   if (!opts.me) setTimeout(function () { if (App.fitHeaderName) App.fitHeaderName(); }, 0);
   var dedication = opts.me ? '<div class="dua">' +
@@ -791,7 +784,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '208';
+var APP_VER = '209';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
