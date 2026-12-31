@@ -192,7 +192,7 @@ function st() {
   if (!s.zakat || typeof s.zakat !== 'object') s.zakat = { n: 1 };
   if (typeof s.open !== 'number') s.open = 0;
   if (typeof s.duasOpen !== 'number') s.duasOpen = 0;
-  if (!s.duaSec || typeof s.duaSec !== 'object') s.duaSec = {};
+  if (!s.duaClosed || typeof s.duaClosed !== 'object') s.duaClosed = {};
   if (typeof s.zakat.n !== 'number' || s.zakat.n < 1) s.zakat.n = 1;
   return s;
 }
@@ -588,12 +588,13 @@ App.screens.duas = function () {
   var dTotal = DUAS.reduce(function (n, g) { return n + g.items.length; }, 0);
   var html = bar('أدعية', duaCount(dTotal), { back: true });
   DUAS.forEach(function (g, gi) {
-    var so = !!s.duaSec[gi];
-    html += '<button class="rmdsec' + (so ? ' on' : '') + '" data-act="rmdsec" data-i="' + gi + '" aria-expanded="' + (so ? 'true' : 'false') + '">' +
+    /* الأقسام مفتوحة في الأول، والضغط بيقفلها — والمحتوى موجود في الصفحة دايمًا */
+    var closed = !!s.duaClosed[gi];
+    html += '<button class="rmdsec' + (closed ? '' : ' on') + '" data-act="rmdsec" data-i="' + gi + '" aria-expanded="' + (closed ? 'false' : 'true') + '">' +
       '<span class="rmdst">' + esc(g.sec) + '</span>' +
-      '<svg class="car' + (so ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '</button>';
-    if (!so) return;
+      '<svg class="car' + (closed ? '' : ' on') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</button>' +
+      '<div class="rmdb" id="rmdb-' + gi + '"' + (closed ? ' hidden' : '') + '>';
     g.items.forEach(function (d) {
       html += '<div class="card rmdua">' +
         (d.title ? '<div class="rmdt">' + esc(d.title) + '</div>' : '') +
@@ -601,13 +602,20 @@ App.screens.duas = function () {
         (d.src ? '<div class="adhref">' + esc(d.src) + '</div>' : '') +
         '</div>';
     });
+    html += '</div>';
   });
   return html;
 };
 App.actions.rmdsec = function (t) {
   var s = st(), i = +t.getAttribute('data-i');
-  if (s.duaSec[i]) delete s.duaSec[i]; else s.duaSec[i] = 1;
-  App.save(); App.renderKeep();
+  var box = document.getElementById('rmdb-' + i);
+  var closed = !s.duaClosed[i];
+  if (closed) s.duaClosed[i] = 1; else delete s.duaClosed[i];
+  App.save();
+  if (box) box.hidden = closed;
+  t.setAttribute('aria-expanded', closed ? 'false' : 'true');
+  if (closed) t.classList.remove('on'); else t.classList.add('on');
+  var car = t.querySelector('.car'); if (car) { if (closed) car.classList.remove('on'); else car.classList.add('on'); }
 };
 App.actions.rmduas = function () {
   var s = st();
