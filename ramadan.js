@@ -583,29 +583,52 @@ App.actions.rmkwhen = function (t) {
   k.when = ['two', 'one', 'custom'].indexOf(v) >= 0 ? v : 'all';
   App.save(); App.renderKeep();
 };
-App.screens.duas = function () {
-  var s = st();
-  var dTotal = DUAS.reduce(function (n, g) { return n + g.items.length; }, 0);
-  var html = bar('أدعية', duaCount(dTotal), { back: true });
-  DUAS.forEach(function (g, gi) {
-    /* الأقسام مفتوحة في الأول، والضغط بيقفلها — والمحتوى موجود في الصفحة دايمًا */
-    var closed = !!s.duaClosed[gi];
-    html += '<button class="rmdsec' + (closed ? '' : ' on') + '" data-act="rmdsec" data-i="' + gi + '" aria-expanded="' + (closed ? 'false' : 'true') + '">' +
-      '<span class="rmdst">' + esc(g.sec) + '</span>' +
-      '<svg class="car' + (closed ? '' : ' on') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '</button>' +
-      '<div class="rmdb" id="rmdb-' + gi + '"' + (closed ? ' hidden' : '') + '>';
-    g.items.forEach(function (d) {
-      html += '<div class="card rmdua">' +
-        (d.title ? '<div class="rmdt">' + esc(d.title) + '</div>' : '') +
-        '<div class="rmdx">' + esc(d.text) + '</div>' +
-        (d.src ? '<div class="adhref">' + esc(d.src) + '</div>' : '') +
-        '</div>';
-    });
-    html += '</div>';
+
+function duaSecTitle(s) { return String(s || '').replace(/^\s*\d+\s*-\s*/, ''); }
+var DUA_SVG = '<svg viewBox="0 0 390 190" class="dban-svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d3b36"/><stop offset="1" stop-color="#3f8a5c"/></linearGradient></defs><rect width="390" height="190" fill="url(#g)"/><circle cx="70" cy="30" r="1.6" fill="#fff4c2"/><circle cx="120" cy="60" r="1.6" fill="#fff4c2"/><circle cx="165" cy="22" r="1.6" fill="#fff4c2"/><circle cx="230" cy="50" r="1.6" fill="#fff4c2"/><circle cx="300" cy="20" r="1.6" fill="#fff4c2"/><circle cx="350" cy="95" r="1.6" fill="#fff4c2"/><circle cx="200" cy="85" r="1.6" fill="#fff4c2"/><circle cx="40" cy="100" r="1.6" fill="#fff4c2"/><path d="M335 22a28 28 0 1 0 22 44 23 23 0 1 1-22-44z" fill="#f6d67c"/><g transform="translate(34,34)"><path d="M0 -34V0" stroke="#e3bd62"/><path d="M-6 0h12l6 8h-24z M-12 8h24l-4 24h-16z M-8 32h16l-8 9z" fill="#e3bd62"/><path d="M-6 12h12l-2 16h-8z" fill="#fff4c2"/></g><g transform="translate(88,20)"><path d="M0 -20V0" stroke="#e3bd62"/><path d="M-6 0h12l6 8h-24z M-12 8h24l-4 24h-16z M-8 32h16l-8 9z" fill="#e3bd62"/><path d="M-6 12h12l-2 16h-8z" fill="#fff4c2"/></g><g fill="#082e22"><path d="M0 190V165h40v-15h8V95l6-14 6 14v55h25v15h30v-20q0-28 40-48 40 20 40 48v20h30v-15h25V95l6-14 6 14v55h8v15h40v-15h80v40H0z"/></g><g fill="#f2cc6b"><path d="M158 190v-18q9-14 18 0v18z M188 190v-24q9-16 18 0v24z M218 190v-18q9-14 18 0v18z"/></g><path d="M197 101V84" stroke="#e3bd62" stroke-width="2"/></svg>';
+function duaHead(title) {
+  return '<div class="dhrow">' +
+    '<button class="dhbtn" data-act="back" aria-label="رجوع">›</button>' +
+    '<b class="dht">' + esc(title) + '</b>' +
+    '<button class="dhbtn" data-act="go" data-to="#/" aria-label="الرئيسية">' + HOMEICON + '</button>' +
+    '</div>';
+}
+function duaBanner(title, sub) {
+  return '<div class="dban">' + DUA_SVG +
+    '<div class="dban-tx"><div class="dban-h">' + esc(title) + '</div><div class="dban-s">' + esc(sub) + '</div></div>' +
+    '</div>';
+}
+function duaCard(d) {
+  return '<div class="card rmdua">' +
+    (d.title ? '<div class="rmdt">' + esc(d.title) + '</div>' : '') +
+    '<div class="rmdx">' + esc(d.text) + '</div>' +
+    (d.src ? '<div class="adhref">' + esc(d.src) + '</div>' : '') +
+    '</div>';
+}
+App.screens.duas = function (arg) {
+  var i = arg ? parseInt(arg, 10) - 1 : -1;
+  if (i >= 0 && DUAS[i]) {
+    var g = DUAS[i];
+    var out = bar(duaSecTitle(g.sec), duaCount(g.items.length), { back: true });
+    g.items.forEach(function (d) { out += duaCard(d); });
+    return out;
+  }
+  var total = DUAS.reduce(function (n, x) { return n + x.items.length; }, 0);
+  var inRm = !!(App.ramadanInWindow && App.ramadanInWindow(new Date()));
+  var html = duaHead('أدعية');
+  html += duaBanner(inRm ? 'أدعية رمضان' : 'أدعية', ar(total) + ' دعاء في ' + ar(DUAS.length) + ' أقسام');
+  html += '<div class="dlist">';
+  DUAS.forEach(function (x, gi) {
+    html += '<button class="drow" data-act="go" data-to="#/duas/' + (gi + 1) + '">' +
+      '<span class="drow-n">' + ar(gi + 1) + '</span>' +
+      '<span class="drow-t">' + esc(duaSecTitle(x.sec)) + '</span>' +
+      '<span class="drow-c" aria-hidden="true">‹</span>' +
+      '</button>';
   });
+  html += '</div>';
   return html;
 };
+
 App.actions.rmdsec = function (t) {
   var s = st(), i = +t.getAttribute('data-i');
   var box = document.getElementById('rmdb-' + i);
