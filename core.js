@@ -780,7 +780,14 @@ document.getElementById('app').addEventListener('click', function (e) {
 });
 document.getElementById('app').addEventListener('input', function (e) {
   var el = e.target;
-  if (!el.getAttribute || !el.getAttribute('data-name')) return;
+  if (!el.getAttribute) return;
+  var rn = el.getAttribute('data-rname');
+  if (rn) {
+    var rl = App.state.ramadan && App.state.ramadan.list;
+    if (rl) rl.forEach(function (x) { if (x.id === rn) x.t = el.value.slice(0, 60); });
+    save(); return;
+  }
+  if (!el.getAttribute('data-name')) return;
   var id = el.getAttribute('data-name');
   var sec = el.getAttribute('data-sec') || 'd';
   secList(sec).forEach(function (h) { if (h.id === id) h.name = el.value.slice(0, 60); });
