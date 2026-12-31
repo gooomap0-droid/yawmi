@@ -338,9 +338,9 @@ function bar(title, sub, opts) {
   var me = meBtn + meName;
   var cal = '<svg class="cal" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>';
   var head = opts.me
-    ? '<div class="grow idhead"><div class="hd-pillrow">' + right + '</div><div class="hd-row">' + meBtn +
-      '<div class="hd-stack idrow">' + meName +
-      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1></div>' + (sub ? '<span class="hd-date">' + esc(sub) + '</span>' : '') + (opts.under || '') + '</div></div></div>'
+    ? '<div class="grow idhead">' + meBtn + '<div class="hd-pillrow">' + right + '</div>' +
+      '<div class="hd-row"><div class="hd-stack idrow">' + meName +
+      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1></div>' + (sub ? '<span class="hd-date">' + esc(sub) + '</span>' : '') + '</div>' + (opts.under || '') + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); }
   if (!opts.me) setTimeout(fitHeadName, 0);
@@ -819,7 +819,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '269';
+var APP_VER = '270';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
