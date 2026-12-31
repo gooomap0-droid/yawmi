@@ -604,7 +604,7 @@ App.screens.page = function (arg) {
       html += '<div class="mbanner">' +
         '<div class="mcirc">' + m.t + '</div>' +
         '<div class="mname">سُورَةُ ' + m.n + '</div>' +
-        '<div class="mcirc">آياتها<br>' + ar(m.c) + '</div>' +
+        '<div class="mcirc"><span>آياتها</span><span>' + ar(m.c) + '</span></div>' +
         '</div>';
       if (ay === 1 && sn !== 1 && sn !== 9) html += '<p class="mbasmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>';
       html += '<p class="mayat">';
