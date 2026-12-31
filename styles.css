@@ -1339,8 +1339,8 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .bar .idhead{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"photo pill" "photo text";align-items:start;column-gap:8px;row-gap:5px}
 .idhead .hd-pillrow{grid-area:pill;width:auto;justify-content:flex-end;margin:0}
 .idhead .me{grid-area:photo;align-self:start;margin:0}
-.idhead .hd-row{grid-area:text;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0;margin:0}
+.idhead .hd-row{grid-area:text;position:relative;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0;margin:0}
 .idhead .hd-stack{flex:1 1 auto;min-width:0;align-items:flex-start}
-.idhead .streak-min{margin:0;flex:0 0 auto;align-self:flex-start;font-size:10.5px;padding:1px 8px;gap:4px}
+.idhead .streak-min{position:absolute;left:0;top:1px;margin:0;font-size:10.5px;padding:1px 8px;gap:4px}
 .hd-stack .madeby{font-size:15.5px;line-height:1.25}
 @media (max-width:380px){.hd-stack .madeby{font-size:14.5px}}
