@@ -230,27 +230,27 @@ App.screens.ramadan = function () {
   return html;
 };
 
-App.actions.rmkhplus = function () { var k = khS(); k.perDay = Math.min(40, k.perDay + 1); App.save(); App.renderKeep(); };
-App.actions.rmkhminus = function () { var k = khS(); k.perDay = Math.max(1, k.perDay - 1); App.save(); App.renderKeep(); };
-App.actions.rmkhadd = function (t) {
+App.actions.rmkhkplus = function () { var k = khS(); k.perDay = Math.min(40, k.perDay + 1); App.save(); App.renderKeep(); };
+App.actions.rmkhkminus = function () { var k = khS(); k.perDay = Math.max(1, k.perDay - 1); App.save(); App.renderKeep(); };
+App.actions.rmkhkadd = function (t) {
   var k = khS(), n = +t.getAttribute('data-n') || 1, d = App.key(new Date());
   k.log[d] = (k.log[d] || 0) + n; App.save(); App.renderKeep();
 };
-App.actions.rmkhundo = function () {
+App.actions.rmkhkundo = function () {
   var k = khS(), d = App.key(new Date());
   if (!k.log[d]) { App.toast('مفيش حاجة ترجعها'); return; }
   k.log[d] = Math.max(0, k.log[d] - 1);
   if (!k.log[d]) delete k.log[d];
   App.save(); App.renderKeep();
 };
-App.actions.rmkhdone = function () {
+App.actions.rmkhkdone = function () {
   var k = khS(), p = App.portionOf(k);
   if (p.remaining <= 0) { App.toast('ورد اليوم خلص خلاص'); return; }
   var d = App.key(new Date());
   k.log[d] = (k.log[d] || 0) + p.remaining;
   App.save(); App.renderKeep();
 };
-App.actions.rmkhopen = function () {
+App.actions.rmkhkopen = function () {
   var k = khS(), p = App.portionOf(k);
   App.go('#/page/' + p.start);
 };
