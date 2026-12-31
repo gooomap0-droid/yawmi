@@ -575,12 +575,12 @@ function adhkarComplete(part) {
 
 /* ---------------- قارئ المصحف بالصفحة (٦٠٤ صفحة) ---------------- */
 var PHL = '';
-var QCORN = '<svg class="qcorn" viewBox="0 0 44 44" aria-hidden="true"><path d="M40 8c0-2.2-1.8-4-4-4H12C6.5 4 4 6.5 4 12v22" fill="none" stroke="currentColor" stroke-width="1"/><path d="M33 11c0-1.7-1.3-3-3-3H17c-2.8 0-5 2.2-5 5v11" fill="none" stroke="currentColor" stroke-width=".7"/></svg>';
+var MSTAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2L25 8L33 7L32 15L38 20L32 25L33 33L25 32L20 38L15 32L7 33L8 25L2 20L8 15L7 7L15 8Z"/></svg>';
 App.screens.page = function (arg) {
   var p = +arg || 1;
   if (!(p >= 1)) p = 1;
   if (p > 604) p = 604;
-  var html = bar('القرآن الكريم', 'صفحة ' + ar(p) + ' من ' + ar(604));
+  var html = bar('القرآن الكريم', '');
   var rows = qrows2(p);
   if (!rows) {
     if (!App.pageErr) {
@@ -592,10 +592,8 @@ App.screens.page = function (arg) {
     return html;
   }
   App.pageErr = false;
-  html += '<div class="mushaf">' +
-    QCORN.replace('qcorn', 'qcorn tl') + QCORN.replace('qcorn', 'qcorn tr') +
-    QCORN.replace('qcorn', 'qcorn bl') + QCORN.replace('qcorn', 'qcorn br') +
-    '<div class="qbody">';
+  html += '<div class="mframe"><div class="mpage">' +
+    '<i class="mcorner c1"></i><i class="mcorner c2"></i><i class="mcorner c3"></i><i class="mcorner c4"></i>';
   var lastS = 0, hit = false;
   rows.forEach(function (r) {
     var sn = +r[0], ay = +r[1], tx = String(r[2] || '');
@@ -603,24 +601,25 @@ App.screens.page = function (arg) {
       if (lastS) html += '</p>';
       lastS = sn;
       var m = (window.QS || {})[sn] || { n: '', c: 0, t: '' };
-      html += '<div class="qsura">' +
-        (m.c ? '<span class="qmed"><i>' + m.t + '</i></span>' : '') +
-        '<span class="qcart"><span class="nm">سُورَةُ ' + m.n + '</span></span>' +
-        (m.c ? '<span class="qmed"><i>آياتها ' + ar(m.c) + '</i></span>' : '') + '</div>';
-      if (ay === 1 && sn !== 1 && sn !== 9) html += '<div class="qbism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
-      html += '<p>';
+      html += '<div class="mbanner">' +
+        '<div class="mcirc">' + m.t + '</div>' +
+        '<div class="mname">سُورَةُ ' + m.n + '</div>' +
+        '<div class="mcirc">آياتها<br>' + ar(m.c) + '</div>' +
+        '</div>';
+      if (ay === 1 && sn !== 1 && sn !== 9) html += '<p class="mbasmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>';
+      html += '<p class="mayat">';
     }
     if (ay === 1 && sn !== 1 && sn !== 9) { var sp = splitBism(tx); if (sp[0]) tx = sp[1]; }
     var on = (PHL === sn + ':' + ay);
     if (on) hit = true;
-    html += '<span class="ay' + (on ? ' on' : '') + '"' + (on ? ' id="ayhl"' : '') + '>' + tx +
-      ' <span class="orn' + (ay > 99 ? ' d3' : '') + '">' + ar(ay) + '</span></span> ';
+    html += '<span class="may' + (on ? ' on' : '') + '"' + (on ? ' id="ayhl"' : '') + '>' + tx +
+      ' <span class="mnum">' + MSTAR + '<b>' + ar(ay) + '</b></span></span> ';
   });
-  html += '</p></div></div>';
+  html += '</p><div class="mpageno">' + ar(p) + '</div></div></div>';
   if (hit) PHL = '';
-  html += '<div class="btns two">' +
-    '<button class="btn" data-act="page-prev"' + (p <= 1 ? ' disabled style="opacity:.4"' : '') + '>الصفحة السابقة</button>' +
-    '<button class="btn primary" data-act="page-next"' + (p >= 604 ? ' disabled style="opacity:.4"' : '') + '>الصفحة التالية</button>' +
+  html += '<div class="mnav">' +
+    '<button data-act="page-prev"' + (p <= 1 ? ' disabled' : '') + '>الصفحة السابقة</button>' +
+    '<button class="next" data-act="page-next"' + (p >= 604 ? ' disabled' : '') + '>الصفحة التالية</button>' +
     '</div>';
   if (hit) setTimeout(function () { var e = document.getElementById('ayhl'); if (e) { try { e.scrollIntoView({ block: 'center' }); } catch (err) { e.scrollIntoView(); } } }, 40);
   return html;
