@@ -1225,3 +1225,7 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .scount{font-size:12.5px;color:var(--muted);margin:0 4px 8px}
 [data-theme="dark"] .srch{box-shadow:none}
 [data-theme="dark"] .srch .sx{background:#2b2829;color:#efe7d6}
+
+/* صورة الهيدر تملأ الدائرة كلها من غير فراغ */
+.hd-wrap .me{padding:0}
+.hd-wrap .me img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit;display:block}
