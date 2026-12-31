@@ -494,36 +494,18 @@ App.screens.ramadan = function () {
     '<li>تُخرج قبل صلاة العيد.</li>' +
     '</ul></div>';
 
-  /* الأدعية — كارت مقفول بيفتح بالضغط، والقايمة بتطول لوحدها لما تتحط أدعية جديدة في DUAS */
-  var dOpen = !!s.duasOpen;
+  /* الأدعية — سطر بيفتح صفحة لوحدها */
   var dTotal = DUAS.reduce(function (n, g) { return n + g.items.length; }, 0);
   html += '<div class="sh sec">' +
-    '<button class="sech" data-act="rmduas" aria-expanded="' + (dOpen ? 'true' : 'false') + '">' +
+    '<button class="sech" data-act="go" data-to="#/duas" aria-label="أدعية">' +
     '<span class="secic">' +
     '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"/></svg>' +
     '</span>' +
     '<h2>أدعية</h2>' +
     '<span class="cnt">' + duaCount(dTotal) + '</span>' +
-    '<svg class="car' + (dOpen ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<svg class="car" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
     '</button></div>';
-  if (dOpen) {
-    DUAS.forEach(function (g, gi) {
-      var so = !!s.duaSec[gi];
-      html += '<button class="rmdsec' + (so ? ' on' : '') + '" data-act="rmdsec" data-i="' + gi + '" aria-expanded="' + (so ? 'true' : 'false') + '">' +
-        '<span class="rmdst">' + esc(g.sec) + '</span>' +
-        '<svg class="car' + (so ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '</button>';
-      if (!so) return;
-      g.items.forEach(function (d) {
-        html += '<div class="card rmdua">' +
-          (d.title ? '<div class="rmdt">' + esc(d.title) + '</div>' : '') +
-          '<div class="rmdx">' + esc(d.text) + '</div>' +
-          (d.src ? '<div class="adhref">' + esc(d.src) + '</div>' : '') +
-          '</div>';
-      });
-    });
-    html += '<p class="note">مفيش دعاء ثابت عن النبي ﷺ لختم القرآن، فمحطّيتوش. والنصوص كلها منقولة من مصادرها زي ما هي.</p>';
-  }
+
   html += rmInfoSheet();
   setTimeout(fitGreet, 0);
   return html;
@@ -600,6 +582,27 @@ App.actions.rmkwhen = function (t) {
   var v = t.getAttribute('data-v');
   k.when = ['two', 'one', 'custom'].indexOf(v) >= 0 ? v : 'all';
   App.save(); App.renderKeep();
+};
+App.screens.duas = function () {
+  var s = st();
+  var dTotal = DUAS.reduce(function (n, g) { return n + g.items.length; }, 0);
+  var html = bar('أدعية', duaCount(dTotal), { back: true });
+  DUAS.forEach(function (g, gi) {
+    var so = !!s.duaSec[gi];
+    html += '<button class="rmdsec' + (so ? ' on' : '') + '" data-act="rmdsec" data-i="' + gi + '" aria-expanded="' + (so ? 'true' : 'false') + '">' +
+      '<span class="rmdst">' + esc(g.sec) + '</span>' +
+      '<svg class="car' + (so ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</button>';
+    if (!so) return;
+    g.items.forEach(function (d) {
+      html += '<div class="card rmdua">' +
+        (d.title ? '<div class="rmdt">' + esc(d.title) + '</div>' : '') +
+        '<div class="rmdx">' + esc(d.text) + '</div>' +
+        (d.src ? '<div class="adhref">' + esc(d.src) + '</div>' : '') +
+        '</div>';
+    });
+  });
+  return html;
 };
 App.actions.rmdsec = function (t) {
   var s = st(), i = +t.getAttribute('data-i');
