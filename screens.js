@@ -580,7 +580,7 @@ App.screens.page = function (arg) {
   var p = +arg || 1;
   if (!(p >= 1)) p = 1;
   if (p > 604) p = 604;
-  var html = bar('القرآن الكريم', '', { back: true });
+  var html = bar('القرآن الكريم', '', '');
   var rows = qrows2(p);
   if (!rows) {
     if (!App.pageErr) {
