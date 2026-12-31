@@ -1,5 +1,5 @@
 /* يومي — offline shell + network-first for the app files */
-var CACHE = 'yawmi-v239';var CACHE = 'yawmi-v240';
+var CACHE = 'yawmi-v241';
 
 /* الملفات الأساسية: الصفحة، الستايل، السكربتات، الأيقونات، الخط */
 var SHELL = [
