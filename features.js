@@ -97,7 +97,7 @@ App.actions['theme'] = function (t) {
 
 /* ---------- الإشعارات ---------- */
 /* ===== إعدادات الإشعارات: عبّي القيمتين دول لما يتبعتوا ===== */
-var PUSH = { endpoint: '', publicKey: '' };
+var PUSH = { endpoint: 'https://yawmi-push.yawmi-arts.workers.dev', publicKey: 'BEnxvq7DNXk8XJXC-tlpTlWD6O4_D9ExKFmFmUFcGPAOeOgsuGw0ZCN4xzBZ08lPKnf-ZASFFujFQzFJ-qUHoCt4' };
 var NOTIFS = [
   { id: 'adhkar_m', t: 'أذكار الصباح', base: 'fajr', body: 'وقت أذكار الصباح', url: './#/adhkar/m' },
   { id: 'adhkar_e', t: 'أذكار المساء', base: 'asr', body: 'وقت أذكار المساء', url: './#/adhkar/e' }
@@ -216,6 +216,18 @@ function pushSubscribe() {
   }).then(function (sub) {
     if (sub) pushSync(sub.toJSON ? sub.toJSON() : sub);
   }).catch(function () {});
+}
+/* تسجيل الاشتراك أول ما التطبيق يفتح (لو الإذن متاح) — من غير أي طلب إذن */
+function pushBoot() {
+  if (!PUSH.endpoint || !PUSH.publicKey) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  pushSubscribe();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(pushBoot, 1500); });
+} else {
+  setTimeout(pushBoot, 1500);
 }
 App.screens.notifs = function () {
   var s = notifStore();
