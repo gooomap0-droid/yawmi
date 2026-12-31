@@ -5,8 +5,8 @@ var ar = App.ar, esc = App.esc, key = App.key;
 
 var state = { hadithOff: 0, ayahOff: 0, duaOff: 0, surah: null, pos: 0, shOpen: false };
 
-function bar(title, sub) {
-  return '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
+function bar(title, sub, backTo) {
+  return '<div class="bar"><button class="back" data-act="' + (backTo ? 'go' : 'back') + '"' + (backTo ? ' data-to="' + backTo + '"' : '') + ' aria-label="رجوع">›</button>' +
     '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div></div>';
 }
 function lat(s) { return String(s).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); }); }
@@ -580,7 +580,7 @@ App.screens.page = function (arg) {
   var p = +arg || 1;
   if (!(p >= 1)) p = 1;
   if (p > 604) p = 604;
-  var html = bar('القرآن الكريم', '');
+  var html = bar('القرآن الكريم', '', '#/search');
   var rows = qrows2(p);
   if (!rows) {
     if (!App.pageErr) {
@@ -701,24 +701,30 @@ function srchSkel(t) {
   return String(t || '').replace(/[\u0627\u0648\u064A]/g, '');
 }
 function srchPass(list, toks, fn) {
-  var res = [], i, j, it, hay, hit;
-  for (i = 0; i < list.length && res.length < 80; i++) {
+  var res = [], total = 0, i, j, it, hay, hit;
+  for (i = 0; i < list.length; i++) {
     it = list[i];
     hay = fn ? fn(it[3]) : it[3];
     hit = true;
     for (j = 0; j < toks.length; j++) { if (hay.indexOf(toks[j]) < 0) { hit = false; break; } }
-    if (hit) res.push(it);
+    if (hit) { total++; if (res.length < 100) res.push(it); }
   }
-  return res;
+  return { list: res, total: total };
 }
 function srchRun(q) {
   var list = SRCH.list || [], nq = srchNorm(q), toks = nq.split(' ').filter(function (x) { return x.length > 1; });
-  if (!nq || !toks.length) return [];
-  var res = srchPass(list, toks);
-  if (res.length) return res;
+  if (!nq || !toks.length) return { list: [], total: 0 };
+  var r = srchPass(list, toks);
+  if (r.total) return r;
   var sk = toks.map(srchSkel);
-  if (sk.some(function (x) { return x.length < 3; })) return [];
+  if (sk.some(function (x) { return x.length < 3; })) return { list: [], total: 0 };
   return srchPass(list, sk, srchSkel);
+}
+function srchCount(n) {
+  if (n === 1) return 'نتيجة واحدة';
+  if (n === 2) return 'نتيجتان';
+  if (n <= 10) return ar(n) + ' نتائج';
+  return ar(n) + ' نتيجة';
 }
 function surahIndexHTML() {
   var QS = window.QS || {}, html = '<div class="list">', i, m;
@@ -736,20 +742,31 @@ function srchBodyHTML(q) {
   if (!String(q || '').trim()) return surahIndexHTML();
   return srchResultsHTML(q);
 }
+var SICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="M16.2 16.2 21 21"/></svg>';
 App.screens.search = function () {
   var q = (App.state.searchQ || '');
-  var html = bar('القرآن الكريم', '');
-  html += '<div class="card pad"><input id="qsearch" data-draft="1" type="search" autocomplete="off" placeholder="اكتب كلمة" value="' + esc(q) + '" aria-label="بحث في القرآن"></div>';
+  var html = bar('القرآن الكريم', '', '#/quran');
+  html += '<div class="srch' + (String(q || '').trim() ? ' has' : '') + '">' +
+    '<span class="sic">' + SICON + '</span>' +
+    '<input id="qsearch" data-draft="1" type="search" autocomplete="off" placeholder="اكتب كلمة" value="' + esc(q) + '" aria-label="بحث في القرآن">' +
+    '<button class="sx" data-act="qclear" aria-label="مسح">×</button>' +
+    '</div>';
   html += '<div id="qres">' + srchBodyHTML(q) + '</div>';
   return html;
+};
+App.actions['qclear'] = function () {
+  App.state.searchQ = '';
+  App.render();
+  var i = document.getElementById('qsearch');
+  if (i) { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }
 };
 function srchResultsHTML(q) {
   if (!SRCH.list) return '<p class="note">بيدوّر في المصحف…</p>';
   if (!String(q || '').trim()) return '';
-  var r = srchRun(q), QS = window.QS || {};
-  if (!r.length) return '<p class="note">مفيش آية فيها الكلمة دي.</p>';
-  var html = '<div class="list">';
-  r.forEach(function (x) {
+  var rr = srchRun(q), QS = window.QS || {};
+  if (!rr.total) return '<p class="note">مفيش آية فيها الكلمة دي.</p>';
+  var html = '<div class="scount">' + srchCount(rr.total) + '</div><div class="list">';
+  rr.list.forEach(function (x) {
     var nm = (QS[x[0]] || {}).n || '';
     html += '<button class="row tap" data-act="gosurah" data-s="' + x[0] + '" data-a="' + x[1] + '">' +
       '<span class="n">سورة ' + nm + ' · ' + ar(x[1]) + '<small>' + esc(x[2].slice(0, 110)) + (x[2].length > 110 ? '…' : '') + '</small></span>' +
@@ -774,6 +791,8 @@ if (!window.__qsearchBound) {
     var run = function () {
       var b2 = document.getElementById('qres');
       if (b2) b2.innerHTML = srchBodyHTML(App.state.searchQ);
+      var w = document.querySelector('.srch');
+      if (w) w.classList.toggle('has', !!String(App.state.searchQ || '').trim());
     };
     if (String(App.state.searchQ || '').trim() && !SRCH.list) { run(); srchLoad().then(run); }
     clearTimeout(qsT);
