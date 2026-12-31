@@ -327,7 +327,7 @@ function unitScreen(u) {
   var rows = App.hfText;
   if (!rows || !rows.length) {
     if (!App.hfErr) {
-      ayahText(u.s, u.a1, u.a2).then(function (r) { App.hfText = r; App.hfErr = !r.length; App.render(); });
+      ayahText(u.s, u.a1, u.a2).then(function (r) { App.hfText = r; App.hfErr = !r.length; App.renderKeep(); });
     }
     return html + '<div class="card pad center"><div class="hint">' + (App.hfErr ? 'مش عارف أحمّل الآيات دلوقتي. جرّب تاني.' : 'بيتحمّل…') + '</div>' +
       (App.hfErr ? '<div class="btns"><button class="btn" data-act="hf-retry">جرّب تاني</button></div>' : '') + '</div>';
@@ -412,7 +412,7 @@ function planFor(surah, per) {
   var wards = applyPlan(surah, per);
   App.save();
   leaveUnit(); App.hfEdit = null; App.hfDel = null;
-  App.render();
+  App.renderKeep();
   planToast(wards, per, 'الخطة جاهزة');
 }
 /* تعديل سورة موجودة: تغيير السورة أو عدد الآيات */
@@ -427,7 +427,7 @@ function editPlan(oldS, newS, per) {
   App.hfPick = newS;
   App.save();
   leaveUnit(); App.hfEdit = null; App.hfDel = null;
-  App.render();
+  App.renderKeep();
   planToast(wards, per, 'اتحفظ التعديل');
 }
 
@@ -465,11 +465,11 @@ App.actions['hf-edit'] = function (el) {
   if (!n) return;
   App.hfEdit = n; App.hfPick = n; App.hfDel = null;
   leaveUnit();
-  App.render();
+  App.renderKeep();
 };
 App.actions['hf-editback'] = function () {
   App.hfEdit = null; App.hfDel = null;
-  App.render();
+  App.renderKeep();
 };
 App.actions['hf-editsave'] = function (el) {
   var oldS = +el.getAttribute('data-s') || 0;
@@ -493,7 +493,7 @@ App.actions['hf-review'] = function (el) {
   App.hfText = null; App.hfShown = false; App.hfErr = false;
   S().shown = null; S().open = { id: first.id, day: t };
   App.save();
-  App.render();
+  App.renderKeep();
 };
 App.actions['hf-del'] = function (el) {
   var n = +el.getAttribute('data-s') || 0;
@@ -514,7 +514,7 @@ App.actions['hf-delok'] = function (el) {
   if (App.hfPick === n) App.hfPick = null;
   App.hfDel = null; App.hfEdit = null;
   leaveUnit();
-  App.save(); App.render();
+  App.save(); App.renderKeep();
   App.toast('اتشالت ' + smeta(n).name + ' من خطتك');
 };
 App.actions['hf-start'] = function () {
@@ -534,21 +534,21 @@ App.actions['hf-open'] = function (el) {
   App.hfText = null; App.hfShown = false; App.hfErr = false;
   S().shown = null; S().open = { id: App.hfUnit, day: tk() };
   App.save();
-  App.render();
+  App.renderKeep();
 };
 App.actions['hf-back'] = function () {
   leaveUnit(); App.hfErr = false;
-  App.render();
+  App.renderKeep();
 };
 App.actions['hf-retry'] = function () {
   App.hfErr = false; App.hfText = null;
-  App.render();
+  App.renderKeep();
 };
 App.actions['hf-show'] = function () {
   App.hfShown = true;
   S().shown = App.hfUnit || null;
   App.save();
-  App.render();
+  App.renderKeep();
 };
 App.actions['hf-ok'] = function (el) {
   var u = unitById(el.getAttribute('data-id'));
@@ -562,7 +562,7 @@ App.actions['hf-ok'] = function (el) {
   markDone();
   App.save();
   leaveUnit();
-  App.render();
+  App.renderKeep();
   App.toast(u.stage >= 5 ? 'تمّت، ربنا يثبّتها' : 'تمام، هترجعلك ' + daysWord(STEPS[Math.min(u.stage - 1, STEPS.length - 1)]));
 };
 App.actions['hf-no'] = function (el) {
@@ -573,7 +573,7 @@ App.actions['hf-no'] = function (el) {
   markDone();
   App.save();
   leaveUnit();
-  App.render();
+  App.renderKeep();
   App.toast('مفيش مشكلة، هترجعلك بكرة');
 };
 })();
