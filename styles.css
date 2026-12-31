@@ -1278,3 +1278,13 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .rmif-t{font-size:13px;color:var(--muted);margin-bottom:8px}
 .rmif-n{font-size:40px;font-weight:800;letter-spacing:1px;color:var(--ink);line-height:1.05;font-variant-numeric:tabular-nums}
 .rmif-s{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+
+/* ملاحظة الموعد: أيقونة فوق البانر + شيت */
+.rmherowrap{position:relative}
+.rminfo{position:absolute;top:10px;left:10px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#0d6b5f;font-family:inherit;font-size:20px;font-weight:800;line-height:1;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.22);cursor:pointer;z-index:3}
+.rminfo:active{transform:scale(.94)}
+.rmsheet{position:fixed;inset:0;background:rgba(37,31,33,.36);display:none;align-items:flex-end;z-index:60}
+.rmsheet.open{display:flex}
+.rmsheet-in{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px var(--pad) calc(18px + env(safe-area-inset-bottom))}
+.rmsheet-in p{margin:0 0 14px;font-size:14px;line-height:1.9;color:var(--ink)}
