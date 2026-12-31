@@ -1161,3 +1161,9 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .tabbar .tab.on{background:#e6f5ec;color:#0a7a3b}
 .tabbar .tab.on .lb{color:#0a7a3b}
 .tabbar .tab.on .lb::after{background:#0a7a3b;bottom:-4px;inset-inline:-4px;height:2.5px}
+
+/* ===== v208: خط فاصل رفيع بين تابات الشريط السفلي زي الموك ===== */
+.tabbar .tab{position:relative}
+.tabbar .tab+.tab::before{content:"";position:absolute;inset-inline-start:0;top:24%;bottom:20%;
+  width:1px;background:#e4eae6;border-radius:1px;pointer-events:none}
+@media (max-width:360px){.tabbar .tab+.tab::before{top:22%;bottom:18%}}
