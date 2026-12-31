@@ -317,7 +317,7 @@ function homePill() {
     ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M18.4 5.6l-1.5 1.5M7.1 16.9l-1.5 1.5"/></svg>'
     : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8z"/></svg>';
   return '<div class="hpill hpill-one">' +
-    '<button class="hp-btn hp-tog" data-act="theme" data-mode="' + (dark ? 'light' : 'dark') + '" aria-label="' + (dark ? 'الوضع النهاري' : 'الوضع الليلي') + '">' + ic + '<span>' + (dark ? 'نهار' : 'ليلا') + '</span></button>' +
+    '<button class="hp-btn hp-tog" data-act="theme" data-mode="' + (dark ? 'light' : 'dark') + '" aria-label="' + (dark ? 'الوضع النهاري' : 'الوضع الليلي') + '">' + ic + '</button>' +
     '</div>';
 }
 function themeBtn() {
@@ -337,7 +337,8 @@ function bar(title, sub, opts) {
   var cal = '<svg class="cal" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/></svg>';
   var head = opts.me
     ? '<div class="grow idhead">' + meBtn + '<div class="hd-pillrow">' + right + '</div>' +
-      '<div class="hd-row"><div class="hd-stack idrow">' + meName +
+      '<span class="madeby hd-name">الشيخ عاشور رحمة الله عليه</span>' +
+      '<div class="hd-row"><div class="hd-stack idrow">' +
       '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1></div>' + (sub ? '<span class="hd-date">' + esc(sub) + '</span>' : '') + '</div>' + (opts.under || '') + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) { setTimeout(function () { fitBannerNote(); }, 0); }
@@ -817,7 +818,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '279';
+var APP_VER = '280';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
