@@ -46,7 +46,7 @@ App.actions['mark'] = function (t) {
   var day = App.state.days[k] || (App.state.days[k] = {});
   if (day[id]) { App.toast('متعلّم عليها خلاص'); return; }
   day[id] = 1;
-  App.save(); App.toast('اتعلّم عليها ✓'); App.render();
+  App.save(); App.toast('اتعلّم عليها ✓'); App.renderKeep();
 };
 
 function pick(list, off) { return list[((App.dayIndex() + off) % list.length + list.length) % list.length]; }
@@ -77,12 +77,12 @@ App.screens.hadith = function () {
 App.actions['sh-toggle'] = function () {
   var y = window.scrollY;
   state.shOpen = !state.shOpen;
-  App.render();
+  App.renderKeep();
   window.scrollTo(0, y);
 };
-App.actions['hadith-next'] = function () { state.hadithOff++; state.shOpen = false; App.render(); };
-App.actions['hadith-prev'] = function () { state.hadithOff--; state.shOpen = false; App.render(); };
-App.actions['hadith-today'] = function () { state.hadithOff = 0; App.render(); };
+App.actions['hadith-next'] = function () { state.hadithOff++; state.shOpen = false; App.renderKeep(); };
+App.actions['hadith-prev'] = function () { state.hadithOff--; state.shOpen = false; App.renderKeep(); };
+App.actions['hadith-today'] = function () { state.hadithOff = 0; App.renderKeep(); };
 
 /* ---------------- ayah ---------------- */
 App.screens.ayah = function () {
@@ -95,9 +95,9 @@ App.screens.ayah = function () {
   html += '<p class="note">الآية من نص المصحف، والتفسير من «التفسير الميسر» — مجمع الملك فهد لطباعة المصحف الشريف.</p>';
   return html;
 };
-App.actions['ayah-next'] = function () { state.ayahOff++; App.render(); };
-App.actions['ayah-prev'] = function () { state.ayahOff--; App.render(); };
-App.actions['ayah-today'] = function () { state.ayahOff = 0; App.render(); };
+App.actions['ayah-next'] = function () { state.ayahOff++; App.renderKeep(); };
+App.actions['ayah-prev'] = function () { state.ayahOff--; App.renderKeep(); };
+App.actions['ayah-today'] = function () { state.ayahOff = 0; App.renderKeep(); };
 
 /* ---------------- dua ---------------- */
 function duaPool() {
@@ -164,9 +164,9 @@ App.screens['dua-cat'] = function (arg) {
   html += '<div class="btns"><button class="btn block" data-act="go" data-to="#/duas">باقي الأقسام</button></div>';
   return html;
 };
-App.actions['dua-next'] = function () { state.duaOff++; App.render(); };
-App.actions['dua-prev'] = function () { state.duaOff--; App.render(); };
-App.actions['dua-today'] = function () { state.duaOff = 0; App.render(); };
+App.actions['dua-next'] = function () { state.duaOff++; App.renderKeep(); };
+App.actions['dua-prev'] = function () { state.duaOff--; App.renderKeep(); };
+App.actions['dua-today'] = function () { state.duaOff = 0; App.renderKeep(); };
 
 /* ---------------- surah list ---------------- */
 /* ---------------- فهرس صفحات الآيات (quran/apages.js) ---------------- */
@@ -294,7 +294,7 @@ App.screens.surah = function (arg) {
   var tx = ayahText(n, a);
   if (tx == null) {
     if (!App.surahErr) {
-      qload2(apageOf(n, a)).then(function () { App.surahErr = false; App.render(); }, function () { App.surahErr = true; App.render(); });
+      qload2(apageOf(n, a)).then(function () { App.surahErr = false; App.renderKeep(); }, function () { App.surahErr = true; App.renderKeep(); });
     }
     html += '<div class="card pad center"><div class="hint">' +
       (App.surahErr ? 'الصفحة محتاجة نت أول مرة عشان تتنزّل، وبعد كده بتتخزن وتشتغل من غير نت.' : 'بيتحمّل…') + '</div>' +
@@ -305,7 +305,7 @@ App.screens.surah = function (arg) {
 
   var f = tafsirOf(n, a);
   if (f === null) {
-    tfLoad(tfChunkOf(n)).then(function () { App.render(); }, function () { App.render(); });
+    tfLoad(tfChunkOf(n)).then(function () { App.renderKeep(); }, function () { App.renderKeep(); });
   }
   var sp = (a === 1 && n !== 1 && n !== 9 && n !== 95 && n !== 97) ? splitBism(tx) : ['', tx];
   if (sp[0]) html += '<div class="qbism">' + esc(sp[0]) + '</div>';
@@ -344,11 +344,11 @@ App.screens.surah = function (arg) {
 };
 App.actions['surah-next'] = function () {
   var m = (window.QS || {})[state.surah];
-  if (m && state.pos < m.c) { state.pos++; App.render(); }
+  if (m && state.pos < m.c) { state.pos++; App.renderKeep(); }
 };
-App.actions['surah-prev'] = function () { if (state.pos > 1) { state.pos--; App.render(); } };
-App.actions['surah-goto'] = function (t) { state.pos = +t.getAttribute('data-a') || 1; App.render(); };
-App.actions['surah-retry'] = function () { App.surahErr = false; App.render(); };
+App.actions['surah-prev'] = function () { if (state.pos > 1) { state.pos--; App.renderKeep(); } };
+App.actions['surah-goto'] = function (t) { state.pos = +t.getAttribute('data-a') || 1; App.renderKeep(); };
+App.actions['surah-retry'] = function () { App.surahErr = false; App.renderKeep(); };
 
 /* ---------------- istighfar counter ---------------- */
 App.screens.counter = function (arg) {
@@ -409,7 +409,7 @@ function setCount(id, v, silent) {
   else delete ticks[id];
   if (!Object.keys(ticks).length) delete App.state.days[today];
   App.save();
-  if (silent && document.getElementById('cnum')) paintCounter(id); else App.render();
+  if (silent && document.getElementById('cnum')) paintCounter(id); else App.renderKeep();
 }
 App.actions['count'] = function (t) {
   var id = t.getAttribute('data-id');
@@ -584,7 +584,7 @@ App.screens.page = function (arg) {
   var rows = qrows2(p);
   if (!rows) {
     if (!App.pageErr) {
-      qload2(p).then(function () { App.pageErr = false; App.render(); }, function () { App.pageErr = true; App.render(); });
+      qload2(p).then(function () { App.pageErr = false; App.renderKeep(); }, function () { App.pageErr = true; App.renderKeep(); });
     }
     html += '<div class="card pad center"><div class="hint">' +
       (App.pageErr ? 'الصفحة محتاجة نت أول مرة عشان تتنزّل، وبعد كده بتتخزن وتشتغل من غير نت.' : 'بيتحمّل…') + '</div>' +
@@ -633,7 +633,7 @@ App.actions['bm-toggle'] = function () {
   var p = +((location.hash || '').split('/')[2]) || 1;
   if (+App.state.qbm === p) { try { delete App.state.qbm; } catch (e) { App.state.qbm = 0; } }
   else App.state.qbm = p;
-  App.save(); App.render();
+  App.save(); App.renderKeep();
 };
 App.actions['bm-go'] = function () {
   var b = +App.state.qbm || 0;
@@ -649,7 +649,7 @@ App.actions['page-next'] = function () {
   PHL = '';
   App.go('#/page/' + p);
 };
-App.actions['page-retry'] = function () { App.pageErr = false; App.render(); };
+App.actions['page-retry'] = function () { App.pageErr = false; App.renderKeep(); };
 App.actions['open-page'] = function (t) {
   var n = +t.getAttribute('data-n') || 1;
   PHL = '';
