@@ -1,5 +1,5 @@
 /* يومي — offline shell + network-first for the app files */
-var CACHE = 'yawmi-v297';
+var CACHE = 'yawmi-v298';
 
 /* الملفات الأساسية: الصفحة، الستايل، السكربتات، الأيقونات، الخط */
 var SHELL = [
@@ -72,6 +72,35 @@ self.addEventListener('install', function (event) {
       return putAll(cache, SHELL).then(function () { return putAll(cache, QURAN); });
     }).then(function () { return self.skipWaiting(); })
   );
+});
+
+
+/* ---------- الإشعارات (Push) ---------- */
+self.addEventListener('push', function (event) {
+  var d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }
+  var title = d.title || 'يومي';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: d.body || '',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: d.tag || 'yawmi',
+    data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var url = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.url.indexOf(self.registration.scope) === 0) {
+        if (c.navigate) c.navigate(url);
+        return c.focus();
+      }
+    }
+    return self.clients.openWindow(url);
+  }));
 });
 
 self.addEventListener('activate', function (event) {
