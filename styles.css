@@ -1105,10 +1105,11 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .homewrap .hd-wrap{width:100vw!important;max-width:100vw;
   margin-inline:calc(-1 * var(--pad));margin-block-start:calc(-1 * var(--pad));
   background:url(home-header-bg.webp) left bottom/cover no-repeat}
+/* ===== v196: مساحة فوق الهيدر زي الموك ===== */
 /* ===== v195: الهيدر هو الصورة نفسها بنسبها، والعناصر فوقها بمقاس الموك ===== */
 .homewrap .hd-wrap{aspect-ratio:845/465!important;height:auto!important;min-height:0!important;max-height:none!important;
   background:url(home-header-bg.webp) center/100% 100% no-repeat!important;
-  padding-top:10px!important;margin-bottom:8px!important}
+  padding-top:20px!important;margin-bottom:8px!important}
 .hd-wrap .me{width:58px!important;height:58px!important}
 .hd-stack .madeby{font-size:12px!important}
 .hd-stack h1{font-size:24px!important}
