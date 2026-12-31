@@ -454,7 +454,7 @@ App.screens.quran = function () {
     ['#/hadith', 'حديث اليوم', 'حديث مختلف كل يوم بمصدره', '📜'],
     ['#/dua', 'دعاء اليوم', 'دعاء بدليله', '🤲'],
     ['#/surahs', 'تفسير القرآن', 'اقرا اية اية بالتفسير', '📚'],
-    ['#/search', 'بحث', 'دوّر على كلمة في المصحف', '🔍']
+    ['#/search', 'القرآن الكريم', 'دوّر على كلمة في المصحف', '🔍']
   ];
   html += '<div class="list">' + items.map(function (x) {
     return '<button class="row tap" data-act="go" data-to="' + x[0] + '">' +
@@ -785,7 +785,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '218';
+var APP_VER = '219';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
