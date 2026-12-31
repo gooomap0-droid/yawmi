@@ -588,6 +588,9 @@ function renderKeep(sel) {
   render(true);
   window.scrollTo(0, y);
   if (sel) { var el = document.querySelector(sel); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }
+  /* بعض المتصفحات بتعدّل مكان السكرول بعد إعادة الرسم، فبنثبّته تاني */
+  if (window.requestAnimationFrame) requestAnimationFrame(function () { if (Math.abs((window.scrollY || 0) - y) > 2) window.scrollTo(0, y); });
+  setTimeout(function () { if (Math.abs((window.scrollY || 0) - y) > 2) window.scrollTo(0, y); }, 80);
 }
 /* أي إعادة رسم بتمسح اللي المستخدم بيكتبه في الخانات، فبنشيل نسخة منه قبل الرسم ونرجّعها بعده.
    الخانات المعلّمة data-draft (زي فورم المصاريف) بتتحفظ دايمًا، وأي خانة عليها المؤشر بتتحفظ كمان. */
