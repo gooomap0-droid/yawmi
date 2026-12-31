@@ -328,7 +328,7 @@ function bar(title, sub, opts) {
   var head = opts.me
     ? '<div class="grow idhead"><div class="hd-row">' + meBtn +
       '<div class="hd-stack idrow">' + meName +
-      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1></div>' + (sub ? '<span class="hd-date">' + esc(sub) + '</span>' : '') + '</div>' + right + '</div></div>'
+      '<div class="subrow">' + cal + '<h1>' + esc(title) + '</h1></div>' + (sub ? '<span class="hd-date">' + esc(sub) + '</span>' : '') + (opts.under || '') + '</div>' + right + '</div></div>'
     : '<div class="grow"><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
   if (opts.me) { setTimeout(function () { fitHeadName(); fitBannerNote(); }, 0); }
   if (!opts.me) setTimeout(fitHeadName, 0);
@@ -406,7 +406,7 @@ function homeHTML() {
   var max = App.total(), done = App.ptsOf(tk);
   var st = App.streak();
   var html = bar('يومي', todayLine(),
-    { me: true, chip: '<div class="chip">' + themeBtn() + 'ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</div>' });
+    { me: true, chip: themeBtn(), under: '<span class="streak-min">ستريك <b>' + ar(st) + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + '</span>' });
 
   var C = 2 * Math.PI * 54, pct = max ? Math.min(1, Math.max(0, done) / max) : 0;
   html += '<div class="card today photo">' +
@@ -807,7 +807,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '263';
+var APP_VER = '264';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
