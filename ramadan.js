@@ -40,6 +40,25 @@ var DUAS = [
   }
 ];
 
+/* مهام رمضان اليومية — القايمة لسه بتتستنى من أحمد؛ أول ما تيجي بتتحط هنا وبتظهر أول حاجة في الصفحة */
+var RMTASKS = [];
+function rmtasksHTML(s, day) {
+  if (!RMTASKS.length) return '';
+  var k = 'd' + day;
+  if (!s.tasks || typeof s.tasks !== 'object') s.tasks = {};
+  if (!s.tasks[k] || typeof s.tasks[k] !== 'object') s.tasks[k] = {};
+  var done = 0, rows = '';
+  RMTASKS.forEach(function (tx, i) {
+    var on = !!s.tasks[k]['t' + i];
+    if (on) done++;
+    rows += '<button class="row tap rmtask' + (on ? ' on' : '') + '" data-act="rmtask" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      '<span class="n">' + esc(tx) + '</span>' +
+      '<span class="tick" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
+  });
+  var pct = Math.round(100 * done / RMTASKS.length);
+  return '<div class="sh"><h2>مهام اليوم</h2><span class="cnt">' + ar(done) + ' من ' + ar(RMTASKS.length) + '</span></div>' +
+    '<div class="card rmtasks"><div class="pbar"><i style="width:' + pct + '%"></i></div>' + rows + '</div>';
+}
 function st() {
   var s = App.state.ramadan;
   if (!s || typeof s !== 'object') s = App.state.ramadan = {};
@@ -128,6 +147,20 @@ App.screens.ramadan = function () {
   /* ملاحظة الموعد تحت البانر */
   html += '<p class="note">أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.</p>';
 
+  /* مهام اليوم (أول حاجة في الصفحة) */
+  html += rmtasksHTML(s, started ? today : (n > 0 ? 1 : 30));
+
+  /* الختمة */
+  html += '<div class="sh"><h2>ختمة رمضان</h2><span class="cnt">' + ar(khCount) + ' من ٣٠</span></div>';
+  html += '<div class="card rmkhatma"><b>وردك اليومي: ' + ar(pages) + ' صفحة</b>' +
+    '<div class="rmnote">المصحف ٦٠٤ صفحة على ٣٠ يوم. دوس على اليوم لما تخلص وردك.</div></div>';
+  html += '<div class="card rmgridcard"><div class="rmgrid">';
+  for (var j = 1; j <= 30; j++) {
+    var kon = !!s.khatma[j];
+    html += '<button class="rmcell k' + (kon ? ' on' : '') + '" data-act="rmkhatma" data-d="' + j + '" aria-pressed="' + (kon ? 'true' : 'false') + '">' + ar(j) + '</button>';
+  }
+  html += '</div></div>';
+
   /* الإمساكية */
   var day = started ? now : (n > 0 ? START : new Date(START.getTime() + 29 * DAY));
   var rows = imsakiya(day).map(function (r) {
@@ -149,16 +182,6 @@ App.screens.ramadan = function () {
   html += '</div></div>';
   html += '<p class="note">العشر الأواخر ملوّنة. النبي ﷺ قال: «التمسوها في الوتر من العشر الأواخر» — يعني ليلة ٢١ و٢٣ و٢٥ و٢٧ و٢٩.</p>';
 
-  /* الختمة */
-  html += '<div class="sh"><h2>ختمة رمضان</h2><span class="cnt">' + ar(khCount) + ' من ٣٠</span></div>';
-  html += '<div class="card rmkhatma"><b>وردك اليومي: ' + ar(pages) + ' صفحة</b>' +
-    '<div class="rmnote">المصحف ٦٠٤ صفحة على ٣٠ يوم. دوس على اليوم لما تخلص وردك.</div></div>';
-  html += '<div class="card rmgridcard"><div class="rmgrid">';
-  for (var j = 1; j <= 30; j++) {
-    var kon = !!s.khatma[j];
-    html += '<button class="rmcell k' + (kon ? ' on' : '') + '" data-act="rmkhatma" data-d="' + j + '" aria-pressed="' + (kon ? 'true' : 'false') + '">' + ar(j) + '</button>';
-  }
-  html += '</div></div>';
 
   /* زكاة الفطر */
   var z = s.zakat, total = z.n * ZAKAT.amount;
@@ -194,6 +217,16 @@ App.screens.ramadan = function () {
   return html;
 };
 
+App.actions.rmtask = function (t) {
+  var i = +t.getAttribute('data-i');
+  var s = st(), day = App.ramadanDay(new Date());
+  if (!(day >= 1 && day <= 30)) day = 1;
+  var k = 'd' + day;
+  if (!s.tasks) s.tasks = {};
+  if (!s.tasks[k]) s.tasks[k] = {};
+  if (s.tasks[k]['t' + i]) delete s.tasks[k]['t' + i]; else s.tasks[k]['t' + i] = 1;
+  App.save(); App.renderKeep();
+};
 App.actions.rmfast = function (t) {
   var d = +t.getAttribute('data-d');
   var s = st();
