@@ -1343,7 +1343,8 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .idhead .me{grid-area:photo;align-self:start;margin:0}
 .idhead .hd-row{grid-area:text;position:relative;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0;margin:0}
 .idhead .hd-stack{flex:1 1 auto;min-width:0;align-items:flex-start}
-.idhead .streak-min{position:absolute;left:0;bottom:2px;margin:0;font-size:10.5px;padding:1px 8px;gap:4px}
+.idhead .streak-min{position:absolute;left:0;bottom:0;margin:0;font-size:10.5px;padding:1px 8px;gap:4px;background:rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+[data-theme="dark"] .idhead .streak-min{background:rgba(20,19,20,.92);color:#dfeae3;box-shadow:0 1px 4px rgba(0,0,0,.55)}
 .hd-stack .madeby{font-size:15.5px;line-height:1.25}
-.hd-wrap .hd-date{color:#fff;font-weight:800;opacity:1;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hd-wrap .hd-date{color:#fff;font-weight:800;opacity:1;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6);margin-top:6px}
 @media (max-width:380px){.hd-stack .madeby{font-size:18px!important}}
