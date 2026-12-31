@@ -63,7 +63,8 @@ var RMTASKS = [
   { t: 'صلة رحم' },
   /* دول مربوطين بعادتي الأذكار نفسهم في التطبيق، مش نسخة لوحدهم */
   { t: 'أذكار الصباح', habit: 'adhkar_m' },
-  { t: 'أذكار المساء', habit: 'adhkar_e' }
+  { t: 'أذكار المساء', habit: 'adhkar_e' },
+  { t: 'الاستغفار', habit: 'istighfar' }
 ];
 function habitOn(id) {
   var d = App.state.days && App.state.days[App.key(new Date())];
