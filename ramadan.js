@@ -112,7 +112,7 @@ App.screens.ramadan = function () {
       : 'خلص رمضان';
 
   var html = App.topbar ? App.topbar() : bar('رمضان ١٤٤٨', '');
-  html += hero('رمضان ١٤٤٨', pill, 'ramadan', 'ban-ramadan', true);
+  html += hero('رمضان ١٤٤٨', pill, 'ramadan', 'ban-ramadan', true, true);
 
   /* تهنئة اقتراب رمضان — دعاء بصيغة عامة، من غير نسبة ولا اقتباس قرآني */
   html += '<div class="card rmgreet">' +
@@ -125,17 +125,7 @@ App.screens.ramadan = function () {
     '<span>وأعاننا فيه على الصيام والقيام، وجعله شهر خير وبركة.</span></div>' +
     '</div>';
 
-  /* العدّاد */
-  html += '<div class="card rmhero">' +
-    '<img class="rmhero-bg" src="./ban-ramadan-800.webp" alt="" decoding="async">' +
-    '<span class="rmhero-scrim" aria-hidden="true"></span>' +
-    '<div class="rmhero-in">' +
-    (started
-      ? '<div class="rmbig">' + ar(30 - today + 1) + '</div><div class="rmlab">يوم فاضل في رمضان</div>'
-      : n > 0
-        ? '<div class="rmbig">' + ar(n) + '</div><div class="rmlab">يوم على أول رمضان</div>'
-        : '<div class="rmbig">' + ar(Math.abs(n)) + '</div><div class="rmlab">يوم من آخر رمضان</div>') +
-    '</div></div>';
+  /* ملاحظة الموعد تحت البانر */
   html += '<p class="note">أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.</p>';
 
   /* الإمساكية */
