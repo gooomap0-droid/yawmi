@@ -434,6 +434,14 @@ function fitGreet() {
 App.fitRamadanGreet = fitGreet;
 window.addEventListener('resize', function () { setTimeout(fitGreet, 0); });
 
+
+/* صفحة ختمة رمضان: كل حاجة بتخص الختمة في مكان واحد */
+App.screens.rmkhatma = function () {
+  var html = duaHead('ختمة رمضان');
+  html += rmKhHTML();
+  html += khWhenHTML();
+  return html;
+};
 App.screens.ramadan = function () {
   var now = new Date();
   var n = daysTo(START);
@@ -480,10 +488,17 @@ App.screens.ramadan = function () {
     '<svg class="car" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
     '</button></div>';
 
-  /* ٤) ختمة رمضان */
-  html += '<div class="sh"><h2>ختمة رمضان</h2></div>';
-  html += rmKhHTML();
-  html += khWhenHTML();
+  /* ٤) ختمة رمضان — سطر بيفتح صفحة لوحده */
+  var _k = khS();
+  html += '<div class="sh sec">' +
+    '<button class="sech" data-act="go" data-to="#/rmkhatma" aria-label="ختمة رمضان">' +
+    '<span class="secic">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg>' +
+    '</span>' +
+    '<h2>ختمة رمضان</h2>' +
+    '<span class="cnt">' + ar(khRead(_k)) + ' من ' + ar(khTotal(_k)) + '</span>' +
+    '<svg class="car" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '</button></div>';
 
   /* الإمساكية */
   var day = started ? now : (n > 0 ? START : new Date(START.getTime() + 29 * DAY));
