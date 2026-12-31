@@ -172,15 +172,54 @@ function notifItems() {
   });
   return out;
 }
-function pushPost(path, payload) {
+function pushDiag(stage, e) {
+  if (!PUSH.endpoint) return;
+  try {
+    fetch(PUSH.endpoint.replace(/\/+$/, '') + '/diag', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        stage: stage,
+        err: String(e && e.message || e || ''),
+        permission: (window.Notification && Notification.permission) || 'none',
+        hasSW: 'serviceWorker' in navigator,
+        hasPush: 'PushManager' in window,
+        endpointSet: !!PUSH.endpoint
+      })
+    }).catch(function () {});
+  } catch (x) {}
+}
+function pushPost(path, payload, okStage, failStage) {
   if (!PUSH.endpoint) return;
   try {
     fetch(PUSH.endpoint.replace(/\/+$/, '') + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
-    }).catch(function () {});
-  } catch (e) {}
+    }).then(function (r) {
+      if (okStage && r && r.ok) pushDiag(okStage);
+    }).catch(function (e) {
+      if (failStage) pushDiag(failStage, e);
+    });
+  } catch (e) {
+    if (failStage) pushDiag(failStage, e);
+  }
+}
+function pushStatus() {
+  var el = document.getElementById('nstat');
+  if (!el) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') {
+    el.textContent = Notification.permission === 'denied' ? 'الإشعارات مقفولة من إعدادات المتصفح' : 'محتاج تسمح بالإشعارات من المتصفح';
+    return;
+  }
+  el.textContent = 'محتاج تسمح بالإشعارات من المتصفح';
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  navigator.serviceWorker.ready.then(function (reg) {
+    return reg.pushManager.getSubscription();
+  }).then(function (s) {
+    var e2 = document.getElementById('nstat');
+    if (e2) e2.textContent = s ? 'الإشعارات مفعّلة على الجهاز ✓' : 'محتاج تسمح بالإشعارات من المتصفح';
+  }).catch(function () {});
 }
 function pushUnsub() {
   if (!PUSH.endpoint || !('serviceWorker' in navigator)) return;
@@ -189,40 +228,42 @@ function pushUnsub() {
   }).then(function (old) {
     if (!old) return;
     var ep = old.endpoint;
-    return old.unsubscribe().then(function () { pushPost('/unsubscribe', { endpoint: ep }); });
-  }).catch(function () {});
+    return old.unsubscribe().then(function () { pushPost('/unsubscribe', { endpoint: ep }, null, 'sync-fail'); });
+  }).catch(function (e) { pushDiag('sync-fail', e); });
 }
 function pushSync(sub) {
   if (!PUSH.endpoint) return;
   var items = notifItems();
   var any = items.some(function (x) { return x.enabled; });
   if (!any) { pushUnsub(); return; }
-  if (sub) { pushPost('/subscribe', { subscription: sub, tz: 'Africa/Cairo', items: items }); return; }
+  if (sub) { pushPost('/subscribe', { subscription: sub, tz: 'Africa/Cairo', items: items }, 'subscribe-ok', 'sync-fail'); return; }
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.ready.then(function (reg) {
     return reg.pushManager.getSubscription();
   }).then(function (old) {
-    if (old) pushPost('/subscribe', { subscription: old.toJSON ? old.toJSON() : old, tz: 'Africa/Cairo', items: items });
+    if (old) pushPost('/subscribe', { subscription: old.toJSON ? old.toJSON() : old, tz: 'Africa/Cairo', items: items }, 'subscribe-ok', 'sync-fail');
     else pushSubscribe();
-  }).catch(function () {});
+  }).catch(function (e) { pushDiag('sync-fail', e); });
 }
 function pushSubscribe() {
   if (!PUSH.endpoint || !PUSH.publicKey) return;
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { pushDiag('subscribe-fail', 'no push support'); return; }
   navigator.serviceWorker.ready.then(function (reg) {
     return reg.pushManager.getSubscription().then(function (old) {
       return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(PUSH.publicKey) });
     });
   }).then(function (sub) {
     if (sub) pushSync(sub.toJSON ? sub.toJSON() : sub);
-  }).catch(function () {});
+  }).catch(function (e) { pushDiag('subscribe-fail', e); });
 }
 /* تسجيل الاشتراك أول ما التطبيق يفتح (لو الإذن متاح) — من غير أي طلب إذن */
 function pushBoot() {
-  if (!PUSH.endpoint || !PUSH.publicKey) return;
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-  pushSubscribe();
+  try {
+    if (!PUSH.endpoint || !PUSH.publicKey) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) { pushDiag('boot-fail', 'no push support'); return; }
+    pushSubscribe();
+  } catch (e) { pushDiag('boot-fail', e); }
 }
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () { setTimeout(pushBoot, 1500); });
@@ -237,9 +278,8 @@ App.screens.notifs = function () {
   s.custom.forEach(function (c) { html += notifRow(c.id, c.t, c.at, c.on, true); });
   html += '</div>';
   html += '<div class="btns"><button class="btn" data-act="nadd">+ أضف إشعار</button></div>';
-  if (!('Notification' in window) || Notification.permission !== 'granted') {
-    html += '<p class="note">عشان الإشعارات توصل، لازم تسمح بيها للتطبيق من المتصفح.</p>';
-  }
+  html += '<p class="note" id="nstat">' + (('Notification' in window && Notification.permission === 'granted') ? '' : (('Notification' in window && Notification.permission === 'denied') ? 'الإشعارات مقفولة من إعدادات المتصفح' : 'محتاج تسمح بالإشعارات من المتصفح')) + '</p>';
+  setTimeout(pushStatus, 0);
   return html;
 };
 App.actions['ntog'] = function (t) {
