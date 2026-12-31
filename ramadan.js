@@ -313,9 +313,9 @@ function rmKhHTML() {
   var k = khS(), p = khPlan(k);
   var h = '';
   h += '<div class="card pad center">' +
-    '<div class="clock small">' + p.read + '<span class="of2"> / ' + p.total + '</span></div>' +
+    '<div class="clock small">' + ar(p.read) + '<span class="of2"> / ' + ar(p.total) + '</span></div>' +
     '<div class="cbar"><span style="width:' + (p.total ? (p.read / p.total * 100).toFixed(1) : 0) + '%"></span></div>' +
-    '<div class="hint">' + (p.left === 0 ? 'خلصت الختمة، تقبل الله' : 'فاضل ' + p.left + ' صفحة') + '</div></div>';
+    '<div class="hint">' + (p.left === 0 ? 'خلصت الختمة، تقبل الله' : 'فاضل ' + ar(p.left) + ' صفحة') + '</div></div>';
 
   h += '<div class="card pad">' +
     '<div class="kv"><span>عدد الختمات</span><span class="step2">' +
@@ -349,7 +349,7 @@ function rmKhHTML() {
   }
 
   h += '<div class="btns two"><button class="btn" data-act="rmkhkadd" data-n="1">+ صفحة</button>' +
-    '<button class="btn" data-act="rmkhkadd" data-n="5">+ 5 صفحات</button></div>' +
+    '<button class="btn" data-act="rmkhkadd" data-n="5">+ ٥ صفحات</button></div>' +
     '<div class="btns"><button class="btn ghost" data-act="rmkhkundo">رجّع صفحة</button></div>';
   h += '<p class="note">العدّاد بيسجل اللي قرأته النهارده، وبيتحفظ لوحده. المشروع ده تقديري، مش وعد.</p>';
   return h;
