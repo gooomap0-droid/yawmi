@@ -1130,11 +1130,9 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .today.photo .ring{position:relative!important;top:auto!important;bottom:auto!important;
   left:auto!important;right:auto!important;transform:none!important;
   flex:0 0 auto;width:110px;height:110px;z-index:3}
-.today.photo .ring svg{width:110px;height:110px;transform:rotate(-90deg);display:block;
-  filter:drop-shadow(0 2px 7px rgba(0,40,20,.35))}
+.today.photo .ring svg{width:110px;height:110px;transform:rotate(-90deg);display:block}
 .today.photo .ring .track{fill:none;stroke:rgba(3,40,24,.36);stroke-width:12}
-.today.photo .ring .bar{fill:none;stroke:#a9ecc6;stroke-width:13;stroke-linecap:round;
-  filter:drop-shadow(0 0 5px rgba(150,245,195,.85))}
+.today.photo .ring .bar{fill:none;stroke:#a9ecc6;stroke-width:13;stroke-linecap:round}
 .today.photo .ring .mid{display:flex!important;flex-direction:column;align-items:center;justify-content:center;
   position:absolute;inset:12px;background:rgba(4,44,26,.34);border-radius:50%}
 .today.photo .ring .big{font-size:20px;font-weight:800;color:#fff;line-height:1;letter-spacing:-.5px}
