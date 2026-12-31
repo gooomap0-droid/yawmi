@@ -145,15 +145,30 @@ function habitOn(id) {
   var d = App.state.days && App.state.days[App.key(new Date())];
   return !!(d && d[id]);
 }
+function rmList(s) {
+  s = s || st();
+  if (!Array.isArray(s.list) || !s.list.length) {
+    s.list = RMTASKS.map(function (x, i) { return { id: String(i), t: x.t, habit: x.habit || null, to: x.to || null, act: x.act || null }; });
+  }
+  return s.list;
+}
 function rmtasksHTML(s, day) {
   if (!RMTASKS.length) return '';
   var k = 'd' + day;
   if (!s.tasks || typeof s.tasks !== 'object') s.tasks = {};
   if (!s.tasks[k] || typeof s.tasks[k] !== 'object') s.tasks[k] = {};
   var done = 0, rows = '';
-  RMTASKS.forEach(function (item, i) {
-    var on = item.habit ? habitOn(item.habit) : !!s.tasks[k]['t' + i];
+  var LIST = rmList(s);
+  LIST.forEach(function (item, i) {
+    var on = item.habit ? habitOn(item.habit) : !!s.tasks[k]['t' + item.id];
     if (on) done++;
+    if (App.rmEdit) {
+      rows += '<div class="rmtask ed">' +
+        '<input class="rmtk-in" data-rname="' + esc(item.id) + '" value="' + esc(item.t) + '" aria-label="اسم المهمة">' +
+        '<button class="rmtk-del" data-act="rmdel" data-id="' + esc(item.id) + '" aria-label="حذف">×</button>' +
+        '</div>';
+      return;
+    }
     var jump = item.to ? ' data-act="go" data-to="' + item.to + '"' : (item.act ? ' data-act="' + item.act + '"' : ' data-act="rmtask" data-i="' + i + '"');
     rows += '<div class="rmtask' + (on ? ' on' : '') + '">' +
       '<button class="rmtk-main"' + jump + '>' +
@@ -163,13 +178,14 @@ function rmtasksHTML(s, day) {
       '<button class="rmtk-box" data-act="rmtask" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="تحديد المهمة">' + (on ? '✓' : '') + '</button>' +
       '</div>';
   });
+  if (App.rmEdit) rows += '<button class="add rmtk-add" data-act="rmadd">+ أضف مهمة</button>';
   var pdone = PRAYERS.filter(function (x) { return prayerOn(x[0]); }).length;
   rows += '<div class="rmkh-row"><span>الصلوات الخمس</span><b>' + ar(pdone) + ' من ' + ar(PRAYERS.length) + '</b></div>' +
     '<div class="rmgrid rm5">' + PRAYERS.map(function (x) {
       var on = prayerOn(x[0]);
       return '<button class="rmcell' + (on ? ' on' : '') + '" data-act="rmpray" data-p="' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(x[1]) + '</button>';
     }).join('') + '</div>';
-  var total = RMTASKS.length + PRAYERS.length, allDone = done + pdone;
+  var total = LIST.length + PRAYERS.length, allDone = done + pdone;
   var pct = Math.round(100 * allDone / total);
   var open = !!s.open;
   /* نفس شكل مجموعات الرئيسية: سطر مقفول فيه العدّاد، وتفتح بالضغط، والحالة بتتحفظ */
@@ -180,6 +196,7 @@ function rmtasksHTML(s, day) {
     '</span>' +
     '<h2>مهام اليوم</h2>' +
     '<span class="cnt">' + ar(allDone) + ' من ' + ar(total) + '</span>' +
+    '<span class="editp" role="button" tabindex="0" data-act="rmedit">' + (App.rmEdit ? 'تم' : 'تعديل') + '</span>' +
     '<svg class="car' + (open ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
     '</button>' +
     '<div class="pbar"><i style="width:' + pct + '%"></i></div>' +
@@ -657,14 +674,30 @@ App.actions.rmopen = function () {
 };
 App.actions.rmtask = function (t) {
   var i = +t.getAttribute('data-i');
-  var item = RMTASKS[i];
-  if (item && item.habit) { App.toggle(item.habit, 'd'); return; }
-  var s = st(), day = ramadanDay(new Date());
+  var s = st(), item = rmList(s)[i];
+  if (!item) return;
+  if (item.habit) { App.toggle(item.habit, 'd'); return; }
+  var day = ramadanDay(new Date());
   if (!(day >= 1 && day <= 30)) day = 1;
   var k = 'd' + day;
   if (!s.tasks[k]) s.tasks[k] = {};
-  if (s.tasks[k]['t' + i]) delete s.tasks[k]['t' + i]; else s.tasks[k]['t' + i] = 1;
+  var kk = 't' + item.id;
+  if (s.tasks[k][kk]) delete s.tasks[k][kk]; else s.tasks[k][kk] = 1;
   App.save(); App.renderKeep();
+};
+App.actions.rmedit = function () { App.rmEdit = !App.rmEdit; App.renderKeep(); };
+App.actions.rmdel = function (t) {
+  var s = st(), id = t.getAttribute('data-id');
+  s.list = rmList(s).filter(function (x) { return x.id !== id; });
+  App.save(); App.renderKeep();
+};
+App.actions.rmadd = function () {
+  var s = st();
+  s.list = rmList(s);
+  s.list.push({ id: 'n' + Date.now(), t: '' });
+  App.save(); App.renderKeep();
+  var ins = document.querySelectorAll('input[data-rname]');
+  if (ins.length) { var last = ins[ins.length - 1]; last.focus(); last.select(); }
 };
 App.actions.rmpray = function (t) {
   var p = t.getAttribute('data-p');
