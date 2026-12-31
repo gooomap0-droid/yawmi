@@ -592,7 +592,11 @@ App.screens.page = function (arg) {
     return html;
   }
   App.pageErr = false;
-  html += '<div class="mframe"><div class="mpage">' +
+  var bm = +App.state.qbm || 0;
+  html += '<div class="mframe">' +
+    '<button class="mrib' + (bm === p ? ' on' : '') + '" data-act="bm-toggle" aria-label="إشارة مرجعية" aria-pressed="' + (bm === p ? 'true' : 'false') + '">' +
+    '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M3 3h18v26l-9-6.4L3 29z"/></svg></button>' +
+    '<div class="mpage">' +
     '<i class="mcorner c1"></i><i class="mcorner c2"></i><i class="mcorner c3"></i><i class="mcorner c4"></i>';
   var lastS = 0, hit = false;
   rows.forEach(function (r) {
@@ -620,9 +624,20 @@ App.screens.page = function (arg) {
   html += '<div class="mnav">' +
     '<button data-act="page-prev"' + (p <= 1 ? ' disabled' : '') + '>الصفحة السابقة</button>' +
     '<button class="next" data-act="page-next"' + (p >= 604 ? ' disabled' : '') + '>الصفحة التالية</button>' +
+    (bm && bm !== p ? '<button class="bmjump" data-act="bm-go" aria-label="إشارة مرجعية"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M3 3h18v26l-9-6.4L3 29z"/></svg></button>' : '') +
     '</div>';
   if (hit) setTimeout(function () { var e = document.getElementById('ayhl'); if (e) { try { e.scrollIntoView({ block: 'center' }); } catch (err) { e.scrollIntoView(); } } }, 40);
   return html;
+};
+App.actions['bm-toggle'] = function () {
+  var p = +((location.hash || '').split('/')[2]) || 1;
+  if (+App.state.qbm === p) { try { delete App.state.qbm; } catch (e) { App.state.qbm = 0; } }
+  else App.state.qbm = p;
+  App.save(); App.render();
+};
+App.actions['bm-go'] = function () {
+  var b = +App.state.qbm || 0;
+  if (b) App.go('#/page/' + b);
 };
 App.actions['page-prev'] = function () {
   var p = Math.max(1, (+((location.hash || '').split('/')[2]) || 1) - 1);
