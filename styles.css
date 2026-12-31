@@ -599,8 +599,10 @@ body.with-bar #app{padding-bottom:86px}
 .chip .cic svg{display:block}
 .themetog{background:none;border:0;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:var(--teal);cursor:pointer;line-height:0}
 .hd-row .themetog{width:36px;height:36px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--teal);box-shadow:0 1px 2px rgba(24,80,45,.06);flex:0 0 auto}
-.streak-min{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;line-height:1.2}
-.streak-min b{font-weight:800;color:var(--ink)}
+.streak-min{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;font-size:11px;color:#0b5c33;background:rgba(255,255,255,.86);border-radius:999px;padding:2px 9px;margin-top:5px;white-space:nowrap;line-height:1.35;font-weight:600}
+.streak-min b{font-weight:800;color:#064E32}
+[data-theme="dark"] .streak-min{background:rgba(18,17,18,.78);color:#dfeae3}
+[data-theme="dark"] .streak-min b{color:#ffffff}
 
 /* سطرا الصدقة */
 .banner-note{flex:1 1 100%;min-width:0;max-width:100%;display:flex;flex-direction:column;gap:6px;margin-top:4px;text-align:start}
