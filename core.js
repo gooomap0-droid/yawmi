@@ -837,7 +837,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '290';
+var APP_VER = '291';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
@@ -854,8 +854,9 @@ App.yawmiHardRefresh = yawmiHardRefresh;
 function yawmiHardRefresh(force) {
   if (!force && typingBusy()) { pendingRefresh = true; return; }
   try {
-    if (sessionStorage.getItem('yawmi-refresh') === '1') return;
-    sessionStorage.setItem('yawmi-refresh', '1');
+    var _lr = +sessionStorage.getItem('yawmi-refresh') || 0;
+    if (Date.now() - _lr < 90000) return;
+    sessionStorage.setItem('yawmi-refresh', String(Date.now()));
   } catch (e) {}
   var jobs = [];
   if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
@@ -870,21 +871,24 @@ function yawmiHardRefresh(force) {
   }
   Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
 }
+/* لو النسخة اللي على النت أحدث من اللي شغالة، ننضف الكاش ونعمل reload */
+function probeBuild() {
+  fetch('sw.js?probe=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = /yawmi-v(\d+)/.exec(t);
+    if (m && m[1] !== APP_VER) yawmiHardRefresh();
+  }).catch(function () {});
+}
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
       reg.update().catch(function () {});
     }).catch(function () {});
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      try { if (sessionStorage.getItem('yawmi-refresh') === '1') return; } catch (e) {}
       yawmiHardRefresh();
     });
-    // version probe: if the deployed build is newer than this one, drop the cache once and reload
-    fetch('sw.js?probe=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-      var m = /yawmi-v(\d+)/.exec(t);
-      if (m && m[1] !== APP_VER) yawmiHardRefresh();
-      else setTimeout(function () { try { sessionStorage.removeItem('yawmi-refresh'); } catch (e) {} }, 4000);
-    }).catch(function () {});
+    probeBuild();
+    setInterval(function () { if (!document.hidden) probeBuild(); }, 300000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) probeBuild(); });
   });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && navigator.serviceWorker.controller) {
