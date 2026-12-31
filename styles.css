@@ -603,8 +603,8 @@ body.with-bar #app{padding-bottom:86px}
 .streak-min b{font-weight:800;color:#064E32}
 .hd-pillrow{display:flex;justify-content:flex-end;width:100%;margin:0 0 6px}
 .hpill{display:flex;align-items:center;gap:9px;background:#fff;border-radius:999px;padding:7px 12px;border:1px solid rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(11,92,50,.16)}
-.hpill-one{padding:7px 14px}
-.hpill-one .hp-tog{font-size:13.5px}
+.hpill-one{padding:7px}
+.hpill-one .hp-tog{width:18px;height:18px;justify-content:center}
 .hp-btn{display:flex;align-items:center;gap:5px;background:none;border:0;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:#0b5c33;cursor:pointer;line-height:1;white-space:nowrap}
 .hp-btn svg{flex:0 0 auto}
 .hp-div{width:1px;height:18px;background:#cfe0d5;display:block;flex:0 0 auto}
@@ -1338,12 +1338,13 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 .rmdsec .car.on{transform:rotate(-90deg)}
 
 /* ===== v272: هيدر الرئيسية — الصورة فوق يمين، الستريك شمال، الاسم أكبر ===== */
-.bar .idhead{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"photo pill" "photo text";align-items:start;column-gap:8px;row-gap:5px}
+.bar .idhead{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"photo name pill" "text text text";align-items:center;column-gap:8px;row-gap:6px}
 .idhead .hd-pillrow{grid-area:pill;width:auto;justify-content:flex-end;margin:0}
-.idhead .me{grid-area:photo;align-self:start;margin:0}
+.idhead .me{grid-area:photo;align-self:center;margin:0}
+.idhead .hd-name{grid-area:name;justify-self:start;font-size:16.5px!important;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .idhead .hd-row{grid-area:text;position:relative;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0;margin:0}
 .idhead .hd-stack{flex:1 1 auto;min-width:0;align-items:flex-start}
-.idhead .streak-min{position:absolute;left:0;bottom:0;margin:0;font-size:10.5px;padding:1px 8px;gap:4px;background:rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.idhead .streak-min{position:absolute;left:0;top:0;margin:0;font-size:10.5px;padding:1px 8px;gap:4px;background:rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 [data-theme="dark"] .idhead .streak-min{background:rgba(20,19,20,.92);color:#dfeae3;box-shadow:0 1px 4px rgba(0,0,0,.55)}
 .hd-stack .madeby{font-size:15.5px;line-height:1.25}
 .hd-wrap .hd-date{color:#fff;font-weight:800;opacity:1;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6);margin-top:6px}
