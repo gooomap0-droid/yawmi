@@ -131,13 +131,20 @@ function hhmm(m) {
   m = Math.max(0, Math.min(1439, Math.round(m)));
   return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
 }
+function notifLabel(m) {
+  m = Math.max(0, Math.min(1439, Math.round(m)));
+  var hh = Math.floor(m / 60), mm = m % 60, h12 = hh % 12;
+  if (h12 === 0) h12 = 12;
+  return ar(h12) + ':' + (mm < 10 ? '\u0660' : '') + ar(mm) + ' ' + (hh < 12 ? '\u0635' : '\u0645');
+}
 App.screens.notifs = function () {
   var html = bar('الإشعارات', '');
   html += '<div class="card pad">';
   NOTIFS.forEach(function (d) {
     var st = notifGet(d.id);
     html += '<div class="kv"><span>' + esc(d.t) + '</span><span class="nrow">' +
-      '<input class="ntime" type="time" value="' + hhmm(st.at) + '" data-ntime="' + d.id + '" aria-label="' + esc(d.t) + '">' +
+      '<span class="ntimewrap"><span class="ntimelbl">' + notifLabel(st.at) + '</span>' +
+      '<input class="ntime" type="time" value="' + hhmm(st.at) + '" data-ntime="' + d.id + '" aria-label="' + esc(d.t) + '"></span>' +
       '<button class="nsw" data-act="ntog" data-nid="' + d.id + '" data-on="' + (st.on ? 1 : 0) + '" aria-pressed="' + (st.on ? 'true' : 'false') + '" aria-label="' + esc(d.t) + '"></button>' +
       '</span></div>';
   });
@@ -156,8 +163,11 @@ document.getElementById('app').addEventListener('change', function (e) {
   if (!nid) return;
   var m = /^(\d{1,2}):(\d{2})$/.exec(el.value || '');
   if (!m) return;
-  notifGet(nid).at = (+m[1]) * 60 + (+m[2]);
+  var _st = notifGet(nid);
+  _st.at = (+m[1]) * 60 + (+m[2]);
   App.save();
+  var _lbl = el.parentNode && el.parentNode.querySelector('.ntimelbl');
+  if (_lbl) _lbl.textContent = notifLabel(_st.at);
 });
 
 /* ---------- timer ---------- */
