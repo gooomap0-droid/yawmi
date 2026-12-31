@@ -1211,3 +1211,17 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 [data-theme="dark"] .mpageno{color:#e8d59a}
 [data-theme="dark"] .mnav button{background:#15130f;color:#e8d59a;border-color:#b8933f}
 [data-theme="dark"] .mnav button.next{background:#123f34;color:#e8d59a}
+
+/* ===== خانة البحث في «القرآن الكريم» ===== */
+.srch{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 14px;height:52px;box-shadow:0 2px 10px rgba(18,63,52,.07);margin:2px 0 14px}
+.srch:focus-within{border-color:#087C43;box-shadow:0 0 0 3px rgba(8,124,67,.12)}
+.srch .sic{flex:0 0 auto;width:20px;height:20px;color:var(--muted);display:grid;place-items:center}
+.srch .sic svg{width:20px;height:20px}
+.srch input{flex:1 1 auto;min-width:0;border:0;background:none;outline:none;font-family:var(--font);font-size:15.5px;color:var(--ink);height:100%;padding:0;text-align:right}
+.srch input::placeholder{color:var(--muted)}
+.srch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.srch .sx{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:0;background:var(--soft);color:var(--ink2);font-size:17px;line-height:1;display:none;place-items:center;padding:0;cursor:pointer}
+.srch.has .sx{display:grid}
+.scount{font-size:12.5px;color:var(--muted);margin:0 4px 8px}
+[data-theme="dark"] .srch{box-shadow:none}
+[data-theme="dark"] .srch .sx{background:#2b2829;color:#efe7d6}
