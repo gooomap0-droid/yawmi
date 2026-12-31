@@ -111,8 +111,8 @@ App.screens.ramadan = function () {
     : n > 0 ? 'باقي ' + ar(n) + ' يوم'
       : 'خلص رمضان';
 
-  var html = bar('رمضان ١٤٤٨', '', {});
-  html += hero('رمضان ١٤٤٨', pill, 'ramadan', 'ban-ramadan');
+  var html = App.topbar ? App.topbar() : bar('رمضان ١٤٤٨', '');
+  html += hero('رمضان ١٤٤٨', pill, 'ramadan', 'ban-ramadan', true);
 
   /* تهنئة اقتراب رمضان — دعاء بصيغة عامة، من غير نسبة ولا اقتباس قرآني */
   html += '<div class="card rmgreet">' +
@@ -126,14 +126,17 @@ App.screens.ramadan = function () {
     '</div>';
 
   /* العدّاد */
-  html += '<div class="card rmcount">' +
+  html += '<div class="card rmhero">' +
+    '<img class="rmhero-bg" src="./ban-ramadan-800.webp" alt="" decoding="async">' +
+    '<span class="rmhero-scrim" aria-hidden="true"></span>' +
+    '<div class="rmhero-in">' +
     (started
       ? '<div class="rmbig">' + ar(30 - today + 1) + '</div><div class="rmlab">يوم فاضل في رمضان</div>'
       : n > 0
         ? '<div class="rmbig">' + ar(n) + '</div><div class="rmlab">يوم على أول رمضان</div>'
         : '<div class="rmbig">' + ar(Math.abs(n)) + '</div><div class="rmlab">يوم من آخر رمضان</div>') +
-    '<div class="rmnote">أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.</div>' +
-    '</div>';
+    '</div></div>';
+  html += '<p class="note">أول رمضان: الاثنين ٨ فبراير ٢٠٢٧ — والموعد الرسمي بيتحدد بإعلان دار الإفتاء بعد استطلاع الهلال مساء الأحد ٧ فبراير.</p>';
 
   /* الإمساكية */
   var day = started ? now : (n > 0 ? START : new Date(START.getTime() + 29 * DAY));
@@ -146,26 +149,26 @@ App.screens.ramadan = function () {
 
   /* الصيام */
   html += '<div class="sh"><h2>صيام رمضان</h2><span class="cnt">' + ar(fastCount) + ' من ٣٠</span></div>';
-  html += '<div class="rmgrid">';
+  html += '<div class="card rmgridcard"><div class="rmgrid">';
   for (var i = 1; i <= 30; i++) {
     var on = !!s.fast[i];
     var isToday = started && i === today;
     html += '<button class="rmcell' + (on ? ' on' : '') + (i >= 21 ? ' last' : '') + (isToday ? ' today' : '') +
       '" data-act="rmfast" data-d="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + ar(i) + '</button>';
   }
-  html += '</div>';
+  html += '</div></div>';
   html += '<p class="note">العشر الأواخر ملوّنة. النبي ﷺ قال: «التمسوها في الوتر من العشر الأواخر» — يعني ليلة ٢١ و٢٣ و٢٥ و٢٧ و٢٩.</p>';
 
   /* الختمة */
   html += '<div class="sh"><h2>ختمة رمضان</h2><span class="cnt">' + ar(khCount) + ' من ٣٠</span></div>';
   html += '<div class="card rmkhatma"><b>وردك اليومي: ' + ar(pages) + ' صفحة</b>' +
     '<div class="rmnote">المصحف ٦٠٤ صفحة على ٣٠ يوم. دوس على اليوم لما تخلص وردك.</div></div>';
-  html += '<div class="rmgrid">';
+  html += '<div class="card rmgridcard"><div class="rmgrid">';
   for (var j = 1; j <= 30; j++) {
     var kon = !!s.khatma[j];
     html += '<button class="rmcell k' + (kon ? ' on' : '') + '" data-act="rmkhatma" data-d="' + j + '" aria-pressed="' + (kon ? 'true' : 'false') + '">' + ar(j) + '</button>';
   }
-  html += '</div>';
+  html += '</div></div>';
 
   /* زكاة الفطر */
   var z = s.zakat, total = z.n * ZAKAT.amount;
