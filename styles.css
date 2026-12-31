@@ -1232,3 +1232,13 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 
 /* شيل النقطة الخضراء اللي كانت مرسومة فوق صورة الهيدر */
 .me .dot{display:none!important}
+
+/* ===== رمضان: كارت العدّاد بالصورة + كروت الشبكة ===== */
+.rmhero{position:relative;overflow:hidden;min-height:172px;display:flex;align-items:center;justify-content:center;padding:22px 16px;margin-top:10px;border-radius:var(--radius-lg)}
+.rmhero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.rmhero-scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(4,40,26,.10) 0%,rgba(4,40,26,.52) 100%)}
+.rmhero-in{position:relative;z-index:2;text-align:center;color:#fff}
+.rmhero .rmbig{color:#fff;font-size:54px;line-height:1.05;text-shadow:0 2px 12px rgba(0,0,0,.38)}
+.rmhero .rmlab{color:#eaf7ee;font-size:13.5px;margin-top:4px;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.rmgridcard{padding:12px 12px 6px;margin:6px 0 4px}
+.rmgridcard .rmgrid{margin:0 0 6px}
