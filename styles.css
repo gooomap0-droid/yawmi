@@ -1229,3 +1229,6 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
 /* صورة الهيدر تملأ الدائرة كلها من غير فراغ */
 .hd-wrap .me{padding:0}
 .hd-wrap .me img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit;display:block}
+
+/* شيل النقطة الخضراء اللي كانت مرسومة فوق صورة الهيدر */
+.me .dot{display:none!important}
