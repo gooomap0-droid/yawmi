@@ -51,9 +51,9 @@ function rmtasksHTML(s, day) {
   RMTASKS.forEach(function (tx, i) {
     var on = !!s.tasks[k]['t' + i];
     if (on) done++;
-    rows += '<button class="row tap rmtask' + (on ? ' on' : '') + '" data-act="rmtask" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      '<span class="n">' + esc(tx) + '</span>' +
-      '<span class="tick" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
+    rows += '<button class="rmtask' + (on ? ' on' : '') + '" data-act="rmtask" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      '<span class="rmtk-tx">' + esc(tx) + '</span>' +
+      '<span class="rmtk-box" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
   });
   var pct = Math.round(100 * done / RMTASKS.length);
   return '<div class="sh"><h2>مهام اليوم</h2><span class="cnt">' + ar(done) + ' من ' + ar(RMTASKS.length) + '</span></div>' +
