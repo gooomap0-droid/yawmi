@@ -986,10 +986,10 @@ body.art::after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none
 body.art::after{background-size:130px,130px,100% 100%;
   background-position:left -16px bottom 74px,right -16px bottom 74px,top center}
 /* ===== v182: تثبيت الشكل بعد ما اتكسر في 181 ===== */
-body.art::after{background-image:url(dua-leaf.png),url(dua-leaf.png),linear-gradient(180deg,#e8f5eb 0%,#f7fcf8 44%,#eaf6ec 100%);
-  background-repeat:no-repeat,no-repeat,no-repeat;
-  background-size:120px,120px,100% 100%;
-  background-position:left -16px bottom 80px,right -16px bottom 80px,top center}
+body.art::after{background-image:linear-gradient(180deg,#e8f5eb 0%,#f7fcf8 44%,#eaf6ec 100%);
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  background-position:top center}
 .hd-wrap{background:url(home-header-bg.webp) center bottom/cover no-repeat;aspect-ratio:auto;
   height:calc(100vw * 465 / 845);max-height:300px;min-height:172px;
   display:flex;align-items:flex-start;padding:12px var(--pad) 10px;border-radius:0}
@@ -1095,10 +1095,8 @@ body.art{background:transparent}
 .today.photo .txt{order:1;width:100%;padding-inline-start:0;padding-inline-end:72px}
 .today.photo .v{font-size:17px}
 body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;z-index:-2;pointer-events:none;
- background-image:linear-gradient(180deg,rgba(238,247,240,0) 0%,rgba(180,220,190,.45) 30%,rgba(140,199,155,.92) 62%,#7fbe8f 100%),url(dua-leaf.png),url(dua-leaf.png);
- background-repeat:no-repeat,repeat-x,repeat-x;
- background-size:100% 100%,112px auto,112px auto;
- background-position:top center,left bottom -2px,right bottom 40px}
+ background-image:linear-gradient(180deg,rgba(238,247,240,0) 0%,rgba(206,232,214,.5) 34%,rgba(176,214,187,.9) 66%,#a8cfb4 100%);
+ background-repeat:no-repeat;background-size:100% 100%;background-position:top center}
 /* ===== v193: المشهد يملأ الشريط من الحرف للحرف — القص من ناحية النخل يمين، والمسجد كامل ===== */
 .hd-wrap{background:url(home-header-bg.webp) left bottom/cover no-repeat}
 /* ===== v194: مشهد الهيدر يملأ الشريط من الحرف للحرف زي الموك ===== */
@@ -1156,3 +1154,10 @@ body.art::before{content:"";position:fixed;left:0;right:0;bottom:0;height:122px;
   .today.photo .v{font-size:19px}
   .today.photo .k{font-size:11px}
 }
+
+/* ===== v207: الشريط السفلي زي الموك — من غير فواصل، والتاب المفتوح بيب أخضر فاتح ===== */
+.tabbar .tab+.tab{border-inline-start:0!important}
+.tabbar .tab{border-radius:15px;padding:5px 1px 6px;background:transparent;color:#8d9a93}
+.tabbar .tab.on{background:#e6f5ec;color:#0a7a3b}
+.tabbar .tab.on .lb{color:#0a7a3b}
+.tabbar .tab.on .lb::after{background:#0a7a3b;bottom:-4px;inset-inline:-4px;height:2.5px}
