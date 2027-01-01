@@ -662,6 +662,8 @@ body.with-bar #app{padding-bottom:86px}
 .sech .car{flex:0 0 auto;color:#9aa79f;transform:none;transition:transform .15s}
 .sech .car.on{transform:rotate(-90deg)}
 .sech:active{background:var(--soft)}
+.sech .tt{display:flex;flex-direction:column;min-width:0}
+.sech .s2{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* الفوتر */
 .credit{display:flex;align-items:center;gap:10px;margin:auto 0 4px;padding:14px 0 2px;border-top:0;direction:rtl;text-align:center}
