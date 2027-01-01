@@ -15,6 +15,12 @@ function S() {
   if (!Array.isArray(s.items)) s.items = [];
   if (!s.log || typeof s.log !== 'object') s.log = {};
   if (typeof s.haptics !== 'boolean') s.haptics = true;
+  /* العداد بيكمل من غير ما يتصفّر مع اليوم: الرقم بيتخزن على المسبحة نفسها */
+  var _tk = key(new Date()), _tc = s.log[_tk] || {};
+  for (var _i = 0; _i < s.items.length; _i++) {
+    var _it = s.items[_i];
+    if (typeof _it.n !== 'number' || _it.n < 0) _it.n = +(_tc[_it.id] || 0) || 0;
+  }
   return s;
 }
 function dayCounts(s) {
@@ -71,7 +77,7 @@ function formHTML() {
 }
 
 function cardHTML(it, c) {
-  var n = +c[it.id] || 0, t = +it.target || 0;
+  var n = +it.n || 0, t = +it.target || 0;
   var pct = t > 0 ? Math.min(100, Math.round(n / t * 100)) : 0;
   var done = t > 0 && n >= t;
   var del = App.tbDel === it.id;
@@ -118,7 +124,7 @@ App.screens.tasbih = function () {
       (s.haptics && !vibOK() ? '<p class="hint warn">المتصفح ده مش بيدعم الهزة، فالتطبيق مش هيقدر يهزّ. جرّب من Chrome على الأندرويد.</p>' : '') +
       (s.haptics && s.vibBlocked ? '<p class="hint warn">المتصفح رفض يشغّل الهزة على الجهاز ده. اتأكد إن اهتزاز اللمس شغال في إعدادات الموبايل.</p>' : '') +
       '</div>';
-    html += '<p class="note">العداد بيبدأ من الصفر كل يوم لوحده، والإجمالي اللي فوق بيجمع كل مسبحاتك النهارده.</p>';
+    html += '<p class="note">الإجمالي اللي فوق بيجمع كل مسبحاتك النهارده.</p>';
   }
   return html;
 };
@@ -127,7 +133,8 @@ App.actions.tbtap = function (el) {
   var id = el.getAttribute('data-id'), s = S(), c = dayCounts(s), it = itemById(id);
   if (!it) return;
   c[id] = (+c[id] || 0) + 1;
-  var hit = !!(it.target && c[id] === +it.target);
+  it.n = (+it.n || 0) + 1;
+  var hit = !!(it.target && it.n === +it.target);
   buzz(hit ? 'done' : 'tap');
   App.save();
   if (hit) App.toast('تم الهدف — ' + it.name);
@@ -152,14 +159,14 @@ App.actions.tbsave = function () {
     var it = itemById(f.id);
     if (it) { it.name = name; it.target = target; }
   } else {
-    s.items.push({ id: App.uid(), name: name, target: target });
+    s.items.push({ id: App.uid(), name: name, target: target, n: 0 });
   }
   App.tbForm = null; App.save(); App.renderKeep();
   App.toast('اتحفظت');
 };
 App.actions.tbzero = function (el) {
   var id = el.getAttribute('data-id'), s = S();
-  delete dayCounts(s)[id];
+  var _z = itemById(id); if (_z) _z.n = 0;
   App.tbDel = null; App.save(); App.renderKeep();
 };
 App.actions.tbdel = function (el) {
