@@ -837,7 +837,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '306';
+var APP_VER = '307';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
@@ -859,11 +859,8 @@ function yawmiHardRefresh(force) {
     sessionStorage.setItem('yawmi-refresh', String(Date.now()));
   } catch (e) {}
   var jobs = [];
-  if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
-    jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
-      return Promise.all(rs.map(function (r) { return r.unregister(); }));
-    }));
-  }
+  /* مبنلغيش تسجيل الـservice worker: إلغاؤه بيمسح اشتراك الإشعارات.
+     التحديث بينضف الكاش بس، والـsw بيحدّث نفسه من reg.update() */
   if (window.caches && caches.keys) {
     jobs.push(caches.keys().then(function (ks) {
       return Promise.all(ks.map(function (k) { return caches.delete(k); }));
@@ -875,7 +872,7 @@ function yawmiHardRefresh(force) {
 function probeBuild() {
   fetch('sw.js?probe=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = /yawmi-v(\d+)/.exec(t);
-    if (m && m[1] !== APP_VER) yawmiHardRefresh();
+    if (m && +m[1] > +APP_VER) yawmiHardRefresh();
   }).catch(function () {});
 }
 if ('serviceWorker' in navigator) {
@@ -883,9 +880,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
       reg.update().catch(function () {});
     }).catch(function () {});
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      yawmiHardRefresh();
-    });
+    /* مفيش reload عند controllerchange: كان بيعمل حلقة تحديث كل ما الـsw يتغيّر */
     probeBuild();
     setInterval(function () { if (!document.hidden) probeBuild(); }, 300000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) probeBuild(); });
