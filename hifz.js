@@ -232,9 +232,9 @@ function surahPicker(cur) {
 function perPicker(cur, quiet) {
   var custom = PER_CHOICES.indexOf(cur) < 0;
   var act = quiet ? 'hf-ewords' : 'hf-words', setAct = quiet ? 'hf-ewordsset' : 'hf-wordsset';
-  var o = '<div class="chips wrap hfw">';
+  var o = '<div class="seg adhseg">';
   PER_CHOICES.forEach(function (n) {
-    o += '<button class="chip-btn" data-act="' + act + '" data-n="' + n + '" data-on="' + (cur === n ? 1 : 0) + '">' + ar(n) + '</button>';
+    o += '<button class="segbtn" data-act="' + act + '" data-n="' + n + '" data-on="' + (cur === n ? 1 : 0) + '">' + ar(n) + '</button>';
   });
   o += '</div>';
   o += '<div class="hfwe"><input id="hfWords" inputmode="numeric" maxlength="3" placeholder="رقم تاني" value="' + (custom ? ar(cur) : '') + '" aria-label="عدد الآيات في الجلسة">' +
