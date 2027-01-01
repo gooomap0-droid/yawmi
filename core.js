@@ -561,14 +561,15 @@ App.screens.tools = function () {
   };
   var html = topbar();
   html += hero('أدوات', '', 'tools', 'ban-tools', true);
-  html += '<div class="tools">' + [
+  html += [
     ['#/timer', 'مؤقت التركيز', 'timer'], ['#/cards', 'فلاش كاردز', 'cards'], ['#/money', 'المصروفات', 'money'],
     ['#/khatma', 'خطة الختمة', 'khatma'], ['#/hifz', 'حفظ القرآن', 'hifz'], ['#/share', 'صورة الأسبوع', 'share'], ['#/prayers', 'الصلوات الخمس', 'prayers'], ['#/tasbih', 'المسبحة', 'tasbih'], ['#/holidays', 'الإجازات الرسمية', 'calendar']
   ].map(function (x) {
-    return '<button class="tcard" data-act="go" data-to="' + x[0] + '"><span class="tc-i" aria-hidden="true">' + IC[x[2]] + '</span>' +
-      '<span class="tc-n">' + x[1] + '</span>' +
-      '<svg class="tc-c" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-  }).join('') + '</div>';
+    return '<div class="sh sec"><button class="sech" data-act="go" data-to="' + x[0] + '">' +
+      '<span class="secic">' + IC[x[2]] + '</span>' +
+      '<h2>' + x[1] + '</h2>' +
+      '<svg class="car" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  }).join('');
 
   html += '<div class="sh"><h2>الأسبوع ده</h2><span class="s">' + shortDate(week[0]) + ' إلى ' + shortDate(week[6]) + '</span></div><div class="list">';
   week.forEach(function (d, idx) {
@@ -837,7 +838,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '308';
+var APP_VER = '309';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
