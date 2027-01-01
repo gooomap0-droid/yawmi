@@ -863,11 +863,12 @@ App.screens.money = function () {
 
   /* السجلات ورا خانة تتضغط — تفتح وتقفل */
   var listOpen = !!App.mList;
-  html += '<button class="card pad" data-act="mlist" aria-expanded="' + (listOpen ? 'true' : 'false') + '" ' +
-    'style="display:flex;align-items:center;gap:10px;width:100%;font-family:inherit;text-align:right;margin-top:12px">' +
-    '<span style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink)">السجلات</span>' +
-    '<span style="font-size:12.5px;color:var(--muted)">' + (inMonth.length ? ar(inMonth.length) + ' حركة · ' + monthLabel(ym) : 'مفيش حركات · ' + monthLabel(ym)) + '</span>' +
-    '<span aria-hidden="true" style="font-size:11px;color:var(--muted)">' + (listOpen ? '▲' : '▼') + '</span></button>';
+  var recCnt = inMonth.length ? ar(inMonth.length) + ' حركة' : 'مفيش حركات';
+  html += '<div class="sh sec"><button class="sech" data-act="mlist" aria-expanded="' + (listOpen ? 'true' : 'false') + '">' +
+    '<span class="secic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6.5h14M5 12h14M5 17.5h9"/></svg></span>' +
+    '<span class="tt"><h2>السجلات</h2><span class="s2">' + monthLabel(ym) + '</span></span>' +
+    '<span class="cnt">' + recCnt + '</span>' +
+    '<svg class="car' + (listOpen ? ' on' : '') + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 
   if (listOpen) {
   html += '<div class="btns two mnav" style="margin-top:10px"><button class="btn" data-act="mmonth" data-d="-1">‹ الشهر اللي فات</button>' +
