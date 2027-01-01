@@ -625,9 +625,9 @@ App.screens.cards = function () {
   /* الكشف محفوظ في بيانات جلسة النهارده، فأي إعادة تحميل أو إعادة رسم ما تقلبش الكارت تاني */
   flip = !!s.flip && +s.fPos === s.pos;
   var html = bar('فلاش كاردز', deckName(deckKey()) + ' · ' + perLabel(s.want || Math.min(cardsPer(), deck.length)));
-  html += '<div class="chips wrap deckpick">' +
-    '<button class="chip-btn" data-act="deck" data-k="gen" data-on="' + (deckKey() === 'gen' ? 1 : 0) + '">تعبيرات عامة</button>' +
-    '<button class="chip-btn" data-act="deck" data-k="work" data-on="' + (deckKey() === 'work' ? 1 : 0) + '">شغل وQC</button>' +
+  html += '<div class="seg adhseg">' +
+    '<button class="segbtn" data-act="deck" data-k="gen" data-on="' + (deckKey() === 'gen' ? 1 : 0) + '">تعبيرات عامة</button>' +
+    '<button class="segbtn" data-act="deck" data-k="work" data-on="' + (deckKey() === 'work' ? 1 : 0) + '">شغل وQC</button>' +
     '</div>';
   var pastBtn = '<div class="btns"><button class="btn ghost block" data-act="go" data-to="#/seen">' +
     (n ? 'سجل الكلمات (' + ar(n) + ')' : 'سجل الكلمات') + '</button></div>';
