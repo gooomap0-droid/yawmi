@@ -255,27 +255,32 @@ function pushKey(done) {
     else pushDiag('subscribe-fail', 'no vapid key');
   }).catch(function (e) { pushDiag('subscribe-fail', e); });
 }
+var pushBusy = false;
 function pushSubscribe(tried) {
   if (!PUSH.endpoint) return;
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) { pushDiag('subscribe-fail', 'no push support'); return; }
+  if (pushBusy) return;
+  pushBusy = true;
+  setTimeout(function () { pushBusy = false; }, 20000);
   pushKey(function () {
     navigator.serviceWorker.ready.then(function (reg) {
       return reg.pushManager.getSubscription().then(function (old) {
-        return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(PUSH.publicKey) });
+        /* اشتراك موجود على الجهاز؟ بنستخدمه زي ما هو — مفيش subscribe جديد */
+        if (old) { pushSync(old.toJSON ? old.toJSON() : old); return; }
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(PUSH.publicKey) })
+          .then(function (sub) { pushDiag('sub-new'); pushSync(sub.toJSON ? sub.toJSON() : sub); });
       });
-    }).then(function (sub) {
-      if (sub) pushSync(sub.toJSON ? sub.toJSON() : sub);
     }).catch(function (e) {
       /* لو فيه اشتراك قديم بمفتاح تاني، نلغيه ونجرب مرة واحدة */
       if (!tried && e && e.name === 'InvalidStateError') {
         navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); })
           .then(function (old) { return old ? old.unsubscribe() : null; })
-          .then(function () { pushSubscribe(true); })
-          .catch(function (e2) { pushDiag('subscribe-fail', e2); });
+          .then(function () { pushBusy = false; pushSubscribe(true); })
+          .catch(function (e2) { pushBusy = false; pushDiag('subscribe-fail', e2); });
         return;
       }
       pushDiag('subscribe-fail', e);
-    });
+    }).then(function () { pushBusy = false; }, function () { pushBusy = false; });
   });
 }
 /* تسجيل الاشتراك أول ما التطبيق يفتح (لو الإذن متاح) — من غير أي طلب إذن */
@@ -284,8 +289,11 @@ function pushBoot() {
     if (!PUSH.endpoint) return;
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) { pushDiag('boot-fail', 'no push support'); return; }
-    fetch(PUSH.endpoint.replace(/\/+$/, '') + '/vapid').then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.publicKey) PUSH.publicKey = j.publicKey;
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (old) {
+      /* الاشتراك موجود؟ بنبعته للـworker يحدّث المواعيد — مفيش اشتراك جديد */
+      if (old) { pushSync(old.toJSON ? old.toJSON() : old); return; }
       pushSubscribe();
     }).catch(function (e) { pushDiag('boot-fail', e); });
   } catch (e) { pushDiag('boot-fail', e); }
