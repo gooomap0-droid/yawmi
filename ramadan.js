@@ -479,7 +479,7 @@ App.screens.ramadan = function () {
   /* الأدعية — سطر بيفتح صفحة لوحدها */
   var dTotal = DUAS.reduce(function (n, g) { return n + g.items.length; }, 0);
   html += '<div class="sh sec">' +
-    '<button class="sech" data-act="go" data-to="#/duas" aria-label="أدعية">' +
+    '<button class="sech" data-act="go" data-to="#/rmduas" aria-label="أدعية">' +
     '<span class="secic">' +
     '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"/></svg>' +
     '</span>' +
@@ -642,7 +642,7 @@ function duaCard(d) {
     (d.src ? '<div class="adhref">' + esc(d.src) + '</div>' : '') +
     '</div>';
 }
-App.screens.duas = function (arg) {
+App.screens.rmduas = function (arg) {
   var i = arg ? parseInt(arg, 10) - 1 : -1;
   if (i >= 0 && DUAS[i]) {
     var g = DUAS[i];
@@ -656,7 +656,7 @@ App.screens.duas = function (arg) {
   html += duaBanner('أدعية رمضان', ar(total) + ' دعاء في ' + ar(DUAS.length) + ' أقسام');
   html += '<div class="dlist">';
   DUAS.forEach(function (x, gi) {
-    html += '<button class="drow" data-act="go" data-to="#/duas/' + (gi + 1) + '">' +
+    html += '<button class="drow" data-act="go" data-to="#/rmduas/' + (gi + 1) + '">' +
       '<span class="drow-n">' + ar(gi + 1) + '</span>' +
       '<span class="drow-t">' + esc(duaSecTitle(x.sec)) + '</span>' +
       '<span class="drow-c" aria-hidden="true">‹</span>' +
