@@ -463,18 +463,17 @@ function adhHomeBtn() {
 function adhkarIndex() {
   var m = adhkarDone('m'), e = adhkarDone('e');
   var html = '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
-    '<div class="grow"><h1>الأذكار</h1><div class="sub">تم ' + ar(m.done + e.done) + ' من ' + ar(m.total + e.total) + '</div></div></div>';
-  html += '<div class="adhgrid">';
-  [['m', 'أذكار الصباح', 'الصبح', m], ['e', 'أذكار المساء', 'بعد العصر', e]].forEach(function (x) {
+    '<div class="grow"><h1>الأذكار</h1><div class="sub">تم ' + ar(m.done + e.done) + ' من ' + ar(m.total + e.total) + '</div></div>' + adhHomeBtn() + '</div>';
+  var SUN = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 5.8l-1.4 1.4M7.2 16.8l-1.4 1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>';
+  html += [['m', 'أذكار الصباح', 'الصبح', m, SUN], ['e', 'أذكار المساء', 'بعد العصر', e, MOON]].map(function (x) {
     var full = x[3].total && x[3].done >= x[3].total;
-    html += '<button class="adhsec' + (x[0] === 'e' ? ' eve' : '') + (full ? ' full' : '') + '" data-act="go" data-to="#/adhkar/' + x[0] + '">' +
-      '<span class="adhsec-main"><span class="adhsec-t">' + x[1] + '</span>' +
-      '<span class="adhsec-s">' + x[2] + '</span></span>' +
-      '<span class="adhsec-side"><span class="adhsec-n">' + ar(x[3].total) + ' ذكر</span>' +
-      '<span class="adhsec-p">' + (full ? 'خلص ✓' : 'تم ' + ar(x[3].done) + ' من ' + ar(x[3].total)) + '</span></span>' +
-      '</button>';
-  });
-  html += '</div>';
+    return '<div class="sh sec"><button class="sech" data-act="go" data-to="#/adhkar/' + x[0] + '">' +
+      '<span class="secic">' + x[4] + '</span>' +
+      '<span class="tt"><h2>' + x[1] + '</h2><span class="s2">' + x[2] + ' · ' + (full ? 'خلص ✓' : 'تم ' + ar(x[3].done) + ' من ' + ar(x[3].total)) + '</span></span>' +
+      '<span class="cnt">' + ar(x[3].total) + ' ذكر</span>' +
+      '<svg class="car" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  }).join('');
   html += '<p class="note">النصوص منقولة حرفيًا من حصن المسلم. افتح القسم ودوس على الذكر لقراءته وعدّه.</p>';
   return html;
 }
