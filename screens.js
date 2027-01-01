@@ -147,7 +147,7 @@ App.screens.duas = function () {
     var n = C.duaList.filter(function (x) { return x.cat === c.id; }).length;
     html += '<button class="row tap" data-act="go" data-to="#/dua-cat/' + esc(c.id) + '">' +
       '<span class="n">' + esc(c.name) + '<small>' + esc(c.sub) + '</small></span>' +
-      '<span class="pts">' + n + '</span><span class="arw">›</span></button>';
+      '<span class="pts">' + ar(n) + '</span><span class="arw">›</span></button>';
   });
   html += '</div>';
   html += '<p class="note">كل دعاء بمصدره: الكتاب ورقم الحديث، أو السورة والآية. النصوص منقولة حرفيًا من المصدر.</p>';
@@ -157,7 +157,7 @@ App.screens['dua-cat'] = function (arg) {
   var c = C.duaCats.filter(function (x) { return x.id === arg; })[0];
   if (!c) { App.go('#/duas'); return ''; }
   var list = C.duaList.filter(function (x) { return x.cat === c.id; });
-  var html = bar(c.name, list.length + ' أدعية · ' + c.sub);
+  var html = bar(c.name, ar(list.length) + ' أدعية · ' + c.sub);
   list.forEach(function (d) {
     html += duaCard(d, d.when || '', d.kind === 'quran' ? 'قرآن' : 'سنة', false);
   });
