@@ -3,6 +3,7 @@
 'use strict';
 var App = window.App;
 var ar = App.ar, esc = App.esc, key = App.key;
+var IBR = "اللهم صلِّ على محمد وعلى آل محمد كما صليت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد\nاللهم بارك على محمد وعلى آل محمد كما باركت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد\nاللهم صلِّ وسلم وبارك على نبينا محمد ﷺ";
 
 function bar(title, sub) {
   return '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">›</button>' +
@@ -63,7 +64,8 @@ function formHTML() {
   var target = it ? it.target : 33;
   return '<div class="card tbform">' +
     '<div class="tblab">الذكر</div>' +
-    '<input id="tb-name" class="tbinput" type="text" maxlength="120" placeholder="اكتب اللي عايز تقوله" value="' + esc(name) + '">' +
+    '<div class="chips wrap tbpick"><button class="chip-btn" data-act="tbpre">الصلاة الإبراهيمية</button></div>' +
+    '<textarea id="tb-name" class="tbinput tbname" rows="3" maxlength="600" placeholder="اكتب اللي عايز تقوله">' + esc(name) + '</textarea>' +
     '<div class="tblab">العدد اللي عايز توصله</div>' +
     '<div class="tbrow"><input id="tb-target" class="tbinput tbn" type="text" inputmode="numeric" maxlength="5" value="' + ar(target) + '">' +
     '<div class="tbchips">' +
@@ -82,7 +84,7 @@ function cardHTML(it, c) {
   var done = t > 0 && n >= t;
   var del = App.tbDel === it.id;
   return '<div class="card tbi' + (done ? ' done' : '') + '">' +
-    '<div class="tbi-h"><div class="tbi-n">' + esc(it.name) + '</div>' +
+    '<div class="tbi-h"><div class="tbi-n' + (it.name.length > 60 ? ' long' : '') + '">' + esc(it.name) + '</div>' +
     '<div class="tbi-x">' +
     '<button class="mini" data-act="tbedit" data-id="' + it.id + '">تعديل</button>' +
     '<button class="mini" data-act="tbzero" data-id="' + it.id + '">تصفير</button>' +
@@ -140,6 +142,12 @@ App.actions.tbtap = function (el) {
   if (hit) App.toast('تم الهدف — ' + it.name);
   App.renderKeep();
 };
+App.actions.tbpre = function () {
+  var el = document.getElementById('tb-name');
+  if (!el) return;
+  el.value = IBR;
+  el.focus();
+};
 App.actions.tbnew = function () { App.tbDel = null; App.tbForm = {}; App.renderKeep(); };
 App.actions.tbedit = function (el) { App.tbDel = null; App.tbForm = { id: el.getAttribute('data-id') }; App.renderKeep(); };
 App.actions.tbcancel = function () { App.tbForm = null; App.renderKeep(); };
@@ -149,7 +157,7 @@ App.actions.tbnum = function (el) {
 };
 App.actions.tbsave = function () {
   var nameEl = document.getElementById('tb-name'), tEl = document.getElementById('tb-target');
-  var name = ((nameEl && nameEl.value) || '').trim().slice(0, 120);
+  var name = ((nameEl && nameEl.value) || '').trim().slice(0, 600);
   var target = num(tEl && tEl.value);
   if (!name) { App.toast('اكتب الذكر الأول'); if (nameEl) nameEl.focus(); return; }
   if (!target) { App.toast('اكتب عدد أكبر من صفر'); if (tEl) tEl.focus(); return; }
