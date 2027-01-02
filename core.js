@@ -678,6 +678,7 @@ function render(keepScroll) {
   document.body.classList.toggle('art', r.name === 'home');
   if (!keepScroll) { var _mem = App.scrollMem && App.scrollMem[location.hash]; window.scrollTo(0, _mem || (drafts ? drafts.y : 0)); }
   if (deferred) { var b = document.getElementById('installBtn'); if (b) b.hidden = false; }
+  instMount();
   putDrafts(drafts);
 }
 App.renderKeep = renderKeep;
@@ -787,6 +788,7 @@ document.getElementById('app').addEventListener('click', function (e) {
   }
   if (act === 'back') { history.length > 1 ? history.back() : App.go('#/'); return; }
   if (act === 'install') { promptInstall(); return; }
+  if (act === 'instclose') { instClose(); return; }
   if (act === 'go') { App.go(t.getAttribute('data-to')); return; }
   var fn = App.actions[act];
   if (fn) fn(t);
@@ -813,13 +815,47 @@ window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault(); deferred = e;
   var b = document.getElementById('installBtn');
   if (b) b.hidden = false;
+  instMount();
 });
 function promptInstall() {
   if (!deferred) { App.toast('من قائمة المتصفح: إضافة إلى الشاشة الرئيسية'); return; }
   deferred.prompt();
+  instClose();
   deferred.userChoice.then(function () { deferred = null; });
 }
 window.addEventListener('appinstalled', function () { deferred = null; var b = document.getElementById('installBtn'); if (b) b.hidden = true; App.toast('اتضاف على الشاشة الرئيسية'); });
+
+/* شريط التثبيت */
+var instClosed = false;
+function instStandalone() {
+  try {
+    if (window.navigator.standalone === true) return true;
+    if (window.matchMedia) {
+      if (window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia('(display-mode: fullscreen)').matches) return true;
+      if (window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function instMount() {
+  if (instClosed || instStandalone() || !deferred) return;
+  var el = document.getElementById('instbar');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'instbar'; el.id = 'instbar';
+    el.innerHTML = '<img class="instic" src="icon-192.png" alt="">' +
+      '<button class="btn primary instgo" data-act="install">ثبّت التطبيق</button>' +
+      '<button class="instx" data-act="instclose" aria-label="اقفل">&times;</button>';
+    document.body.appendChild(el);
+  }
+  el.hidden = false;
+}
+function instClose() {
+  instClosed = true;
+  var el = document.getElementById('instbar');
+  if (el) el.hidden = true;
+}
 
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) return;
@@ -838,7 +874,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '319';
+var APP_VER = '320';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
