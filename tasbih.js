@@ -99,7 +99,7 @@ function cardHTML(it, c) {
 
 App.screens.tasbih = function () {
   var s = S(), c = dayCounts(s), tot = totalToday();
-  var unit = tot === 1 ? ' عدّة' : (tot >= 2 && tot <= 10 ? ' عدّات' : ' عدّة');
+  var unit = tot === 1 ? ' تسبيحة' : (tot >= 2 && tot <= 10 ? ' تسبيحات' : ' تسبيحة');
   var sub = s.items.length ? 'إجمالي النهارده ' + ar(tot) + unit : 'اكتب ذكرك وحدد العدد';
   var html = bar('المسبحة', sub);
 
