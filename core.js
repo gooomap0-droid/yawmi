@@ -818,7 +818,7 @@ window.addEventListener('beforeinstallprompt', function (e) {
   instMount();
 });
 function promptInstall() {
-  if (!deferred) { App.toast('من قائمة المتصفح: إضافة إلى الشاشة الرئيسية'); return; }
+  if (!deferred) { instSteps(); return; }
   deferred.prompt();
   instClose();
   deferred.userChoice.then(function () { deferred = null; });
@@ -838,15 +838,23 @@ function instStandalone() {
   } catch (e) {}
   return false;
 }
+function instAndroid() {
+  var ua = (navigator.userAgent || '');
+  if (!/Android/i.test(ua)) return false;
+  if (/Firefox\/|OPR\/|Opera/i.test(ua)) return false;
+  return /Chrome\/|SamsungBrowser\//i.test(ua);
+}
 function instMount() {
-  if (instClosed || instStandalone() || !deferred) return;
+  if (instClosed || instStandalone()) return;
+  if (!deferred && !instAndroid()) return;
   var el = document.getElementById('instbar');
   if (!el) {
     el = document.createElement('div');
     el.className = 'instbar'; el.id = 'instbar';
     el.innerHTML = '<img class="instic" src="icon-192.png" alt="">' +
       '<button class="btn primary instgo">ثبّت التطبيق</button>' +
-      '<button class="instx" aria-label="اقفل">&times;</button>';
+      '<button class="instx" aria-label="اقفل">&times;</button>' +
+      '<div class="insttip" hidden>من قائمة المتصفح: إضافة إلى الشاشة الرئيسية</div>';
     document.body.appendChild(el);
     el.querySelector('.instgo').addEventListener('click', function () { promptInstall(); });
     el.querySelector('.instx').addEventListener('click', function () { instClose(); });
@@ -858,6 +866,14 @@ function instClose() {
   instClosed = true;
   var el = document.getElementById('instbar');
   if (el) el.hidden = true;
+}
+function instSteps() {
+  var el = document.getElementById('instbar');
+  if (!el) { App.toast('من قائمة المتصفح: إضافة إلى الشاشة الرئيسية'); return; }
+  el.hidden = false;
+  el.classList.add('open');
+  var tip = el.querySelector('.insttip');
+  if (tip) tip.hidden = false;
 }
 
 document.addEventListener('visibilitychange', function () {
@@ -877,7 +893,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '322';
+var APP_VER = '323';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
