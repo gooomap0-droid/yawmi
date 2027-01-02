@@ -845,9 +845,11 @@ function instMount() {
     el = document.createElement('div');
     el.className = 'instbar'; el.id = 'instbar';
     el.innerHTML = '<img class="instic" src="icon-192.png" alt="">' +
-      '<button class="btn primary instgo" data-act="install">ثبّت التطبيق</button>' +
-      '<button class="instx" data-act="instclose" aria-label="اقفل">&times;</button>';
+      '<button class="btn primary instgo">ثبّت التطبيق</button>' +
+      '<button class="instx" aria-label="اقفل">&times;</button>';
     document.body.appendChild(el);
+    el.querySelector('.instgo').addEventListener('click', function () { promptInstall(); });
+    el.querySelector('.instx').addEventListener('click', function () { instClose(); });
   }
   el.hidden = false;
   document.body.classList.add('has-inst');
@@ -875,7 +877,7 @@ if (pvEl) {
 }
 window.addEventListener('hashchange', render);
 
-var APP_VER = '321';
+var APP_VER = '322';
 /* لو فيه فورم مفتوح أو خانة بيتكتب فيها، منعملش reload دلوقتي — بنستنى لما يخلص */
 function typingBusy() {
   var host = document.getElementById('app');
