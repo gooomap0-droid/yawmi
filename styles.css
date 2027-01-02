@@ -524,10 +524,11 @@ body.with-bar #app{padding-bottom:86px}
 /* ---- المسبحة ---- */
 .tbi{padding:14px 16px}
 .tbi.done{border-color:#bcd9c6;background:#f5fbf7}
-.tbi-h{display:flex;align-items:flex-start;gap:10px}
+.tbi-h{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .tbi-n{flex:1;font-weight:700;font-size:15.5px;line-height:1.6;overflow-wrap:break-word}
 .tbi-n{white-space:pre-line}
-.tbi-n.long{font-size:13.5px;line-height:1.95;font-weight:600}
+.tbi-n.long{flex:1 1 100%;font-size:15px;line-height:2;font-weight:600}
+.tbi-n.long + .tbi-x{margin-inline-start:auto}
 .tbname{display:block;min-height:92px;line-height:1.9;resize:vertical}
 .tbpick{padding:0 0 8px}
 .tbi-x{display:flex;gap:6px;flex:0 0 auto}
