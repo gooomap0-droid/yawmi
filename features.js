@@ -67,10 +67,11 @@ App.screens.settings = function () {
     var c = App.prayerCfg();
     html += '<div class="sh"><h2>مواقيت الصلاة</h2><span class="s">' + (c.auto ? 'موقعك' : 'القاهرة') + '</span></div>';
     html += '<div class="card pad">';
-    html += '<div class="field"><label>طريقة الحساب</label><div class="chips wrap">' +
+    html += '<div class="field"><label>طريقة الحساب</label>' +
+      '<select id="pm-method" class="tbinput hfsel">' +
       Object.keys(App.METHODS).map(function (k) {
-        return '<button class="chip-btn" data-act="pmethod" data-m="' + k + '" data-on="' + (c.method === k ? 1 : 0) + '">' + esc(App.METHODS[k].name) + '</button>';
-      }).join('') + '</div></div>';
+        return '<option value="' + k + '"' + (c.method === k ? ' selected' : '') + '>' + esc(App.METHODS[k].name) + '</option>';
+      }).join('') + '</select></div>';
     html += '<div class="kv"><span>مذهب العصر</span><span class="seg small">' +
       [['shafi', 'شافعي'], ['hanafi', 'حنفي']].map(function (x) {
         return '<button class="segbtn" data-act="pasr" data-v="' + x[0] + '" data-on="' + (c.asr === x[0] ? 1 : 0) + '">' + x[1] + '</button>';
@@ -798,6 +799,11 @@ function dayLabel(k) {
   return App.DAYS[(d.getDay() + 1) % 7] + ' ' + ar(+p[2]) + ' ' + App.MONTHS[+p[1] - 1];
 }
 document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'pm-method') {
+    var pm = e.target.value;
+    if (App.METHODS && App.METHODS[pm] && App.prayerCfg) { App.prayerCfg().method = pm; App.save(); App.renderKeep(); }
+    return;
+  }
   if (e.target && e.target.id === 'mDate') {
     var lbl = document.getElementById('mDateLbl');
     if (lbl) lbl.textContent = dayLabel(e.target.value || tk());
